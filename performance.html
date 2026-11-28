@@ -164,13 +164,26 @@
   const t_ = k => (I18N[LANG][k] ?? I18N.ar[k] ?? k);
   const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const TOOL_EN = { 'الدخول':'Login', 'تقرير الحوادث':'Accident Report', 'محضر المخالفة':'Violation Report', 'تسليم الوردية':'Shift Handover',
-    'تقييم السائقين':'Driver Evaluation', 'مسار الرحلة':'Trip Route', 'استلام الزي':'Uniform Receipt', 'لوحة السائقين':'Drivers Dashboard', 'المهام':'Tasks' };
+    'تقييم السائقين':'Driver Evaluation', 'مسار الرحلة':'Trip Route', 'استلام الزي':'Uniform Receipt', 'لوحة السائقين':'Drivers Dashboard', 'المهام':'Tasks',
+    'الروستر':'Roster', 'إدارة السائقين':'Drivers Management', 'سكن السائقين':'Drivers Housing', 'housing':'Drivers Housing',
+    'نظام المخالفات':'Traffic Violations', 'نظام المخالفات المرورية':'Traffic Violations', 'مراجعة البيانات':'Data Review', 'الإعدادات':'Settings' };
+  const TOOL_AR = { 'housing':'سكن السائقين' };   // برامج تنحفظ في السجل بالرمز الإنجليزي
   const OP_EN = { 'تسجيل دخول':'Login', 'محاولة دخول فاشلة':'Failed login', 'تسليم وردية':'Shift handover', 'تعديل تسليم':'Edit handover',
     'استلام وردية':'Shift received', 'حذف تسليم':'Delete handover', 'تقرير حادث':'Accident report', 'تقييم سائق':'Driver evaluation', 'حذف تقييم':'Delete evaluation',
     'تكليف مهمة':'Assign task', 'بدء مهمة':'Start task', 'إنجاز مهمة':'Complete task', 'إلغاء مهمة':'Cancel task', 'بند القائمة اليومية':'Checklist item',
-    'إرسال مسار رحلة':'Send trip route', 'إرسال بطاقة جدول رحلة':'Send duty card', 'اختبار السجل':'Log test' };
-  const toolName = x => LANG === 'en' ? (TOOL_EN[String(x).trim()] || x) : x;
-  const opName = x => LANG === 'en' ? (OP_EN[String(x).trim()] || x) : x;
+    'إرسال مسار رحلة':'Send trip route', 'إرسال بطاقة جدول رحلة':'Send duty card', 'اختبار السجل':'Log test',
+    'تحديث سائق':'Update driver', 'إضافة سائق':'Add driver', 'تحديث كروت التشغيل':'Update operation cards', 'تحديث تواريخ التعيين':'Update hire dates',
+    'تحديث الكراج تلقائياً':'Auto depot update', 'تحميل كرت تشغيل':'Download operation card', 'رفع كرت تشغيل':'Upload operation card', 'استيراد السائقين':'Import drivers',
+    'تبادل رحلات':'Trip exchange', 'تبديل سائق':'Driver swap', 'إلغاء تبديل سائق':'Cancel driver swap', 'إلغاء الحالة اليومية':'Clear daily status',
+    'تعديل صلاحيات إدارة السائقين':'Edit drivers permissions', 'رفع روستر':'Upload roster', 'فتح رحلة إضافية':'Open extra trip', 'تعديل رحلة إضافية':'Edit extra trip',
+    'إلغاء رحلة إضافية':'Cancel extra trip', 'تفعيل رحلات':'Activate trips', 'إيقاف رحلات':'Stop trips', 'رفع جدول الرحلات':'Upload trip schedule',
+    'تعيين حافلة':'Assign bus', 'إلغاء تعيين حافلة':'Unassign bus', 'حذف غرفة':'Delete room', 'تعديل غرفة':'Edit room', 'إضافة غرف':'Add rooms',
+    'تسكين تلقائي':'Auto housing', 'نقل سكن':'Move housing', 'تسكين سائق':'House driver', 'دخول ترانزيت':'Transit check-in', 'خروج ترانزيت':'Transit check-out',
+    'إخلاء سكن':'Vacate housing', 'تصدير مراجعة البيانات':'Export data review', 'محضر مخالفة':'Violation report' };
+  const OP_RX = [[/^تحويل إلى (.+)$/, 'Set to $1']];
+  const toolName = x => { const k = String(x).trim(); return LANG === 'en' ? (TOOL_EN[k] || TOOL_EN[TOOL_AR[k]] || x) : (TOOL_AR[k] || x); };
+  const opName = x => { const k = String(x).trim(); if (LANG !== 'en') return x; if (OP_EN[k]) return OP_EN[k];
+    for (const [r, v] of OP_RX) if (r.test(k)) return k.replace(r, v).replace(/استعداد/, 'Standby').replace(/راحة/, 'Rest').replace(/إجازة/, 'Leave'); return x; };
   function applyLang() {
     const h = document.documentElement; h.lang = LANG; h.dir = LANG === 'en' ? 'ltr' : 'rtl';
     document.querySelectorAll('[data-i]').forEach(e => e.textContent = t_(e.dataset.i));
