@@ -434,7 +434,7 @@
         (TOOL || !/\/all-op\/(index\.html)?$/.test(location.pathname) ? '<a class="nwum-i" href="' + HOME_URL + '">🏠 ' + (en ? 'Operations Tools' : 'أدوات التشغيل') + '</a>' : '') +
         '<button class="nwum-i" type="button" data-um="lang">🌐 ' + (en ? 'Language' : 'اللغة') + '<span class="v">' + (en ? 'English' : 'العربية') + ' ⇄ ' + (en ? 'العربية' : 'English') + '</span></button>' +
         '<button class="nwum-i" type="button" data-um="theme">' + (dark ? '🌙' : '☀️') + ' ' + (en ? 'Appearance' : 'الوضع') + '<span class="v">' + (dark ? (en ? 'Dark' : 'ليلي') : (en ? 'Light' : 'نهاري')) + ' ⇄ ' + (dark ? (en ? 'Light' : 'نهاري') : (en ? 'Dark' : 'ليلي')) + '</span></button>' +
-        (user.r === 'مدير' ? '<a class="nwum-i" href="' + HOME_URL + 'settings.html">⚙️ ' + (en ? 'Settings' : 'الإعدادات') + '</a>' : '') +
+        (user.r === 'مدير' || user.r === 'مدير تنفيذي' ? '<a class="nwum-i" href="' + HOME_URL + 'settings.html">⚙️ ' + (en ? 'Settings' : 'الإعدادات') + '</a>' : '') +
         '<div class="nwum-sep"></div><button class="nwum-i out" type="button" data-um="out">🚪 ' + (en ? 'Sign out' : 'تسجيل الخروج') + '</button></div>';
       UM.classList.toggle('open', open);
     }
@@ -490,7 +490,7 @@
       var lastG = -1;
       SIDE_ITEMS.forEach(function (it) {
         if (it.t && !can(user, it.t)) return;
-        if (it.adm && user.r !== 'مدير') return;
+        if (it.adm && user.r !== 'مدير' && user.r !== 'مدير تنفيذي') return;
         if (it.g !== lastG && SIDE_GROUPS[it.g]) h += '<div class="nws-g">' + SIDE_GROUPS[it.g][en ? 1 : 0] + '</div>';
         lastG = it.g;
         var name = en ? it.en : it.ar;

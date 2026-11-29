@@ -341,7 +341,7 @@
   });
 })();
 </script>
-<script>try{ if(window.NWAuth&&NWAuth.role==='مدير') document.getElementById('set-btn').hidden=false; }catch(e){}</script>
+<script>try{ if(window.NWAuth&&(NWAuth.role==='مدير'||NWAuth.role==='مدير تنفيذي')) document.getElementById('set-btn').hidden=false; }catch(e){}</script>
 <script>
 (function(){
   var btn=document.getElementById('lang-btn');

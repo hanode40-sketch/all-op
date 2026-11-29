@@ -89,7 +89,7 @@ const SECTIONS = [
   { id: 'fines-users', grp: 'نظام المخالفات المرورية', ic: '🚦', ar: 'المستخدمون والصلاحيات', desc: 'منح وتعديل صلاحيات المستخدمين في نظام المخالفات المرورية', view: vFinesUsers },
   { id: 'drivers-perms', grp: 'إدارة السائقين', ic: '🧑‍✈️', ar: 'المستخدمون والصلاحيات', desc: 'من يشوف ويعدّل بيانات السائقين وكروت التشغيل والاستيراد والتقارير', view: vDrvPerms },
 ];
-const isAdmin = () => window.NWAuth && NWAuth.role === 'مدير';
+const isAdmin = () => window.NWAuth && (NWAuth.role === 'مدير' || NWAuth.role === 'مدير تنفيذي');
 
 function render() {
   const m = $('main');
