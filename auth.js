@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-11-25.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-11-29.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -378,6 +378,89 @@
     'html.nws-mini .nws-i{justify-content:center;padding:8px 0}html.nws-mini .nws-foot{justify-content:center}' +
     '@media print{.nws{display:none!important}html.nws-on body{margin:0!important}}';
 
+  function toggleTheme() {
+    var pb = document.getElementById('theme-btn');           // الصفحة الرئيسية لها زرها الخاص
+    if (pb) pb.click();
+    else { var t = themeNow() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} applyTheme(); }
+    try { window.dispatchEvent(new Event('nw-theme')); } catch (e) {}
+  }
+  function toggleLang() {
+    var en = false; try { en = localStorage.getItem('hubLang') === 'en'; } catch (e) {}
+    var pb = document.getElementById('lang-btn');
+    if (pb) { pb.click(); }
+    else {
+      var v = en ? 'ar' : 'en'; try { localStorage.setItem('hubLang', v); } catch (e) {}
+      // نفس التبويب ما يوصله حدث storage تلقائياً — نرسله للبرنامج عشان يغيّر لغته
+      try { window.dispatchEvent(new StorageEvent('storage', { key: 'hubLang', newValue: v })); } catch (e) {}
+    }
+    try { window.dispatchEvent(new Event('nw-lang')); } catch (e) {}
+  }
+
+  /* ---------- قائمة المستخدم أعلى الصفحة (الكمبيوتر): الاسم + اللغة + الوضع + الإعدادات + الخروج ----------
+     تنحط في الشريط العلوي (الصفحة الرئيسية #nw-top-menu أو شريط البرنامج)، وتشيل الأزرار والاسم من القائمة الجانبية */
+  var UM = null;
+  var umCss =
+    '.nwum{display:none;position:relative;flex-shrink:0;font:14px/1.35 var(--nw-font,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif)}' +
+    '@media screen and (min-width:1100px){html.nws-on .nwum{display:block}html.nws-on.nws-um .nws-top,html.nws-on.nws-um .nws-foot{display:none}}' +
+    '.nwum *{box-sizing:border-box}' +
+    '.nwum-b{display:flex;align-items:center;gap:9px;background:var(--nw-card,#fff);color:var(--nw-ink,#0f1e3d);border:1px solid var(--nw-line,#dbe3ef);border-radius:999px;' +
+      'padding:4px 12px 4px 4px;cursor:pointer;font:inherit;transition:box-shadow .15s}' +
+    '[dir="rtl"] .nwum-b,.nwum[dir="rtl"] .nwum-b{padding:4px 4px 4px 12px}' +
+    '.nwum-b:hover,.nwum.open .nwum-b{box-shadow:0 0 0 3px rgba(249,115,22,.25)}' +
+    '.nwum-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1f3f7a,#2f5aa8);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}' +
+    '.nwum-n{display:flex;flex-direction:column;text-align:start;line-height:1.15;max-width:170px}.nwum-n b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.nwum-n small{font-size:11px;color:var(--nw-muted,#64748b);font-weight:600}.nwum-c{font-size:11px;color:var(--nw-muted,#64748b);transition:transform .15s}.nwum.open .nwum-c{transform:rotate(180deg)}' +
+    '.nwum-m{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:230px;z-index:99995;background:var(--nw-card,#fff);color:var(--nw-ink,#0f1e3d);' +
+      'border:1px solid var(--nw-line,#dbe3ef);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:6px;display:none}' +
+    '.nwum.open .nwum-m{display:block}' +
+    '.nwum-h{padding:10px 12px 10px;border-bottom:1px solid var(--nw-line,#dbe3ef);margin-bottom:4px}.nwum-h b{display:block;font-size:14px}.nwum-h small{color:var(--nw-muted,#64748b);font-size:12px}' +
+    '.nwum-i{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;font-weight:600;padding:9px 12px;border-radius:9px;cursor:pointer;text-align:start;text-decoration:none}' +
+    '.nwum-i:hover{background:rgba(127,127,127,.12)}.nwum-i .v{margin-inline-start:auto;font-size:12px;color:var(--nw-muted,#64748b);font-weight:700}' +
+    '.nwum-i.out{color:#dc2626}.nwum-sep{height:1px;background:var(--nw-line,#dbe3ef);margin:4px 6px}' +
+    '@media screen and (min-width:1100px){html.nws-on .nwum-host{display:flex!important;align-items:center;gap:10px}html.nws-on .nwum-host>:first-child{margin-inline-end:auto}}' +
+    '@media print{.nwum{display:none!important}}';
+  function buildUserMenu(user) {
+    var st = el('style'); st.textContent = umCss; document.head.appendChild(st);
+    UM = el('div', 'nwum');
+    function render() {
+      var en = false; try { en = localStorage.getItem('hubLang') === 'en'; } catch (e) {}
+      var dark = themeNow() === 'dark', nm = String(user.n || ''), role = user.r || '', rl = esc(en ? (ROLE_EN[role] || role) : role), open = UM.classList.contains('open');
+      UM.setAttribute('dir', en ? 'ltr' : 'rtl');
+      UM.innerHTML = '<button class="nwum-b" type="button" aria-haspopup="true"><span class="nwum-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</span>' +
+        '<span class="nwum-n"><b dir="auto">' + esc(nm) + '</b><small>' + rl + '</small></span><span class="nwum-c">▾</span></button>' +
+        '<div class="nwum-m" role="menu"><div class="nwum-h"><b dir="auto">' + esc(nm) + '</b><small>' + rl + (user.u ? ' · ' + esc(user.u) : '') + '</small></div>' +
+        '<button class="nwum-i" type="button" data-um="lang">🌐 ' + (en ? 'Language' : 'اللغة') + '<span class="v">' + (en ? 'English' : 'العربية') + ' ⇄ ' + (en ? 'العربية' : 'English') + '</span></button>' +
+        '<button class="nwum-i" type="button" data-um="theme">' + (dark ? '🌙' : '☀️') + ' ' + (en ? 'Appearance' : 'الوضع') + '<span class="v">' + (dark ? (en ? 'Dark' : 'ليلي') : (en ? 'Light' : 'نهاري')) + ' ⇄ ' + (dark ? (en ? 'Light' : 'نهاري') : (en ? 'Dark' : 'ليلي')) + '</span></button>' +
+        (user.r === 'مدير' ? '<a class="nwum-i" href="' + HOME_URL + 'settings.html">⚙️ ' + (en ? 'Settings' : 'الإعدادات') + '</a>' : '') +
+        '<div class="nwum-sep"></div><button class="nwum-i out" type="button" data-um="out">🚪 ' + (en ? 'Sign out' : 'تسجيل الخروج') + '</button></div>';
+      UM.classList.toggle('open', open);
+    }
+    UM.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('nwum-b')) { UM.classList.toggle('open'); return; }
+      var a = b.getAttribute('data-um');
+      if (a === 'lang') { toggleLang(); setTimeout(render, 80); }
+      else if (a === 'theme') { toggleTheme(); setTimeout(render, 40); }
+      else if (a === 'out') { UM.classList.remove('open'); var en = false; try { en = localStorage.getItem('hubLang') === 'en'; } catch (x) {} if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); }
+    });
+    document.addEventListener('click', function (e) { if (UM && !UM.contains(e.target)) UM.classList.remove('open'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') UM.classList.remove('open'); });
+    window.addEventListener('storage', function (ev) { if (ev.key === 'hubLang' || ev.key === THEME_KEY) setTimeout(render, 60); });
+    window.addEventListener('nw-theme', function () { setTimeout(render, 40); });
+    new MutationObserver(function () { render(); }).observe(root, { attributes: true, attributeFilter: ['dir', 'lang', 'data-theme', 'data-nw-dark'] });
+    render();
+  }
+  function mountUserMenu() {
+    if (!UM) return false;
+    var slot = document.getElementById('nw-top-menu') || document.querySelector('header.nwh');
+    if (!slot) {   // صفحات لها شريطها الخاص (إدارة السائقين، الأداء، الإحصائيات، المؤشرات، المراجعة، الإعدادات)
+      slot = document.querySelector('body>.wrap>.top,body>.top,body>.wrap>header.top');
+      if (slot) slot.classList.add('nwum-host');
+    }
+    if (!slot) return false;
+    slot.appendChild(UM); root.classList.add('nws-um'); return true;
+  }
+
   function buildSide(user) {
     var st = el('style'); st.textContent = sideCss; document.head.appendChild(st);
     var nav = el('nav', 'nws'); nav.setAttribute('aria-label', 'menu');
@@ -415,22 +498,8 @@
         '</b><small>' + esc(en ? (ROLE_EN[role] || role) : role) + '</small></div><button class="nws-out" type="button">' + (en ? 'Sign out' : 'خروج') + '</button></div>';
       nav.innerHTML = h;
       nav.querySelector('.nws-out').onclick = function () { if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); };
-      nav.querySelector('.nws-theme').onclick = function () {
-        var pb = document.getElementById('theme-btn');           // الصفحة الرئيسية لها زرها الخاص
-        if (pb) pb.click();
-        else { var t = themeNow() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} applyTheme(); }
-        setTimeout(render, 30);
-      };
-      nav.querySelector('.nws-lang').onclick = function () {
-        var pb = document.getElementById('lang-btn');
-        if (pb) { pb.click(); }
-        else {
-          var v = en ? 'ar' : 'en'; try { localStorage.setItem('hubLang', v); } catch (e) {}
-          // نفس التبويب ما يوصله حدث storage تلقائياً — نرسله للبرنامج عشان يغيّر لغته
-          try { window.dispatchEvent(new StorageEvent('storage', { key: 'hubLang', newValue: v })); } catch (e) {}
-        }
-        setTimeout(render, 60);
-      };
+      nav.querySelector('.nws-theme').onclick = function () { toggleTheme(); setTimeout(render, 30); };
+      nav.querySelector('.nws-lang').onclick = function () { toggleLang(); setTimeout(render, 60); };
       nav.querySelector('.nws-tog').onclick = function () {
         var mini = !root.classList.contains('nws-mini'); root.classList.toggle('nws-mini', mini);
         try { localStorage.setItem(SIDE_KEY, mini ? '1' : '0'); } catch (e) {}
@@ -469,6 +538,8 @@
 
     // شريط العنوان الثابت (لكل البرامج) — يُلغى بـ data-head="off"
     try { buildHead(); } catch (e) { console.error(e); }
+    // قائمة المستخدم فوق (بدل الاسم والأزرار في القائمة الجانبية) — لو الصفحة فيها مكان لها
+    if (root.classList.contains('nws-on')) { try { buildUserMenu(user); mountUserMenu(); } catch (e) { console.error(e); } }
 
     // تعبئة اسم الموظف تلقائيًا: <input data-auth="name"> أو <span data-auth="name">
     document.querySelectorAll('[data-auth]').forEach(function (n) {
@@ -559,6 +630,7 @@
     '.nwh small{display:block;font-size:12px;opacity:.8;font-weight:500}' +
     '.nwh-back{color:#fff!important;text-decoration:none!important;font-size:14px;font-weight:600;background:rgba(255,255,255,.16);padding:8px 14px;border-radius:999px;white-space:nowrap;flex-shrink:0}' +
     '.nwh-back:hover{background:rgba(255,255,255,.26)}' +
+    '.nwh .nwh-back{margin-inline-start:auto}.nwh .nwum-b{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#fff}.nwh .nwum-n small{color:rgba(255,255,255,.75)}' +
     'html[data-nw-dark] .nwh,html[data-theme="dark"] .nwh{background:rgba(11,18,32,.88);border-bottom:1px solid #263042}' +
     '@media (max-width:600px){.nwh{padding:10px 12px}.nwh h1{font-size:17px}.nwh-back{font-size:13px;padding:7px 11px}}' +
     '@media print{.nwh{display:none!important}}';
@@ -576,6 +648,7 @@
       h.innerHTML = '<div class="nwh-t"><span class="nwh-ic">' + (icon(it.ik, 22) || it.ic) + '</span><div style="min-width:0"><h1>' + esc(en ? it.en : it.ar) +
         '</h1><small>' + esc(en ? it.ar : it.en) + '</small></div></div>' +
         '<a class="nwh-back" href="' + HOME_URL + '">' + (en ? '← Operations Tools' : '← أدوات التشغيل') + '</a>';
+      if (UM && root.classList.contains('nws-um')) h.appendChild(UM);
     }
     render();
     document.body.insertBefore(h, document.body.firstChild);
