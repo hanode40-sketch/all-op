@@ -121,6 +121,22 @@
     .att { grid-template-columns: 1fr 1fr; } .att a { flex-wrap: wrap; gap: 4px 10px; padding: 10px 12px; } .att em { display: none; } .att b { font-size: 22px; }
   }
   @media (min-width: 1100px) { body { padding-top: 22px; } }
+
+  /* الشريط العلوي ثابت فوق — المحتوى يمر تحته، ويصغر مع النزول ويطلع فيه ملخص الوردية */
+  .top { position: sticky; top: 0; z-index: 60; margin: -18px -16px 16px; padding: 10px 16px;
+    background: color-mix(in srgb, var(--nw-bg, #eef2f8) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent; transition: padding .2s, box-shadow .2s, border-color .2s; }
+  .top.stuck { padding-block: 6px; border-bottom-color: var(--nw-line); box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+  .top .logo-wrap img { transition: height .2s; }
+  .top.stuck .logo-wrap img { height: 34px; }
+  .top.stuck .brand-s { display: none; }
+  .top-shift { display: none; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; background: var(--nw-card); border: 1px solid var(--nw-line);
+    border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  .top-shift b { font-variant-numeric: tabular-nums; } .top-shift i { width: 54px; height: 5px; border-radius: 9px; background: var(--nw-line); overflow: hidden; display: inline-block; }
+  .top-shift i u { display: block; height: 100%; width: 0; background: var(--nw-acc, #f97316); }
+  .top.stuck .top-shift { display: inline-flex; }
+  @media (min-width: 1100px) { .top { margin-top: -22px; } }
+  @media (max-width: 640px) { .top { margin: -12px -12px 12px; padding: 8px 12px; } .top.stuck .top-shift { display: none; } }
 </style>
 </head>
 <body>
@@ -136,6 +152,7 @@
         <div class="brand-s">Northwest Bus · <span data-ar="منصة العمليات" data-en="Operations platform">منصة العمليات</span></div>
       </div>
     </div>
+    <div class="top-shift" id="top-shift" aria-hidden="true">⏱ <span id="ts-name"></span> · <b id="ts-clock"></b> <i><u id="ts-fill"></u></i></div>
     <div class="lang-bar"><div id="nw-user-slot"></div><a class="lang-btn" id="set-btn" href="settings.html" hidden style="text-decoration:none">⚙️ <span data-ar="الإعدادات" data-en="Settings">الإعدادات</span></a><button class="lang-btn theme-btn" id="theme-btn" type="button" aria-label="الوضع الليلي">🌙</button><button class="lang-btn" id="lang-btn" type="button">English</button></div>
   </header>
 
@@ -379,6 +396,7 @@
     $('sc-clock').textContent=d.toLocaleTimeString(en?'en-GB':'ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
     $('sc-name').textContent=(en?['','Shift 1','Shift 2','Shift 3']:['','الوردية الأولى','الوردية الثانية','الوردية الثالثة'])[sh];
     $('sc-fill').style.width=Math.round(mins/480*100)+'%';
+    $('ts-name').textContent=$('sc-name').textContent; $('ts-clock').textContent=$('sc-clock').textContent; $('ts-fill').style.width=$('sc-fill').style.width;
     var pad=function(n){return String(n).padStart(2,'0')};
     var rng=pad(start)+':00 – '+pad(start+8===24?24:start+8)+':00';
     var lt=Math.floor(left/60)+(en?'h ':' س ')+(left%60)+(en?'m left':' د متبقية');
@@ -420,6 +438,10 @@
     box.innerHTML=items.map(function(x){ return '<a href="drivers.html" style="--c:'+x[0]+'"><b>'+x[1]+'</b><div><strong>'+esc(x[2])+'</strong><small>'+esc(x[3])+'</small></div><em>'+(en?'Open →':'فتح ←')+'</em></a>'; }).join('');
   }
   upd(); groups(); att(); icons(); setInterval(upd,20000);
+  // الشريط العلوي: يصغر لما تنزل، وملخص الوردية يطلع فيه لما تختفي بطاقة الوردية
+  (function(){ var top=document.querySelector('.top'), hero=document.querySelector('.hero'), on=false;
+    function chk(){ var v=hero?hero.getBoundingClientRect().bottom<(top.offsetHeight+4):window.scrollY>60; if(v!==on){ on=v; top.classList.toggle('stuck',v); } }
+    window.addEventListener('scroll',chk,{passive:true}); window.addEventListener('resize',chk); chk(); })();
   var n=0, t=setInterval(function(){ upd(); groups(); att(); icons(); if(++n>20) clearInterval(t); },250);  // بعد ما يجهز auth.js
   new MutationObserver(function(){ upd(); att(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
