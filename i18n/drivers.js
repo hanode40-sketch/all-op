@@ -25,7 +25,7 @@ NWI18N.add({
   'السائقون على رأس العمل': 'Drivers in operation', 'المتاحون للتشغيل': 'Available for operation', 'السائقون في إجازات': 'Drivers on leave', 'السائقون العاملون في الكراجات': 'Drivers working in depots',
   'الاستعداد والراحة في الكراجات': 'Standby and rest in depots', 'تعذّر تحميل أداة الصور — استخدم الطباعة': 'Could not load the image tool — use print', 'اسمح بالنوافذ المنبثقة لفتح الداش بورد': 'Allow pop-ups to open the dashboard',
   'على رحلة': 'On trip', 'اعتذر / تم تبديله': 'Excused / swapped', 'الأحد': 'Sunday', 'الاثنين': 'Monday', 'الثلاثاء': 'Tuesday', 'الأربعاء': 'Wednesday', 'الخميس': 'Thursday', 'الجمعة': 'Friday', 'السبت': 'Saturday',
-  'راحة يدوية': 'Manual rest', 'استعداد يدوي': 'Manual standby', 'إجمالي الحوافز (ريال)': 'Total incentives (SAR)', 'رحلة منفّذة': 'trips done', 'يوم على رحلة': 'days on trip', 'يوم راحة': 'rest days',
+  'إجمالي الكيلومترات': 'Total km', 'الكيلومترات': 'Kilometers', 'راحة يدوية': 'Manual rest', 'استعداد يدوي': 'Manual standby', 'إجمالي الحوافز (ريال)': 'Total incentives (SAR)', 'رحلة منفّذة': 'trips done', 'يوم على رحلة': 'days on trip', 'يوم راحة': 'rest days',
   'يوم استعداد': 'standby days', 'يوم إجازة': 'leave days', 'اعتذار / تبديل': 'Excused / swap', 'الحالة الحالية': 'Current status', 'الحافز (ريال)': 'Incentive (SAR)', 'منها بديل': 'as replacement',
   'اعتذر / تبديل': 'Excused / swap', 'بدون روستر': 'No roster', 'اضغط على أي سائق لعرض تفاصيل عمله يوم بيوم. الحوافز حسب جدول': "Click a driver to see his day-by-day work. Incentives per the table",
   'لكل رحلة باتجاه واحد، وكل كابتن ياخذ الحافز كامل': 'per one-way trip; each captain gets the full incentive', 'رحلات ما لها سعر حافز في الجدول (انحسبت صفر)': 'Trips without an incentive rate (counted as zero)',
