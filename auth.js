@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-11-29.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-11-29.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -400,8 +400,10 @@
      تنحط في الشريط العلوي (الصفحة الرئيسية #nw-top-menu أو شريط البرنامج)، وتشيل الأزرار والاسم من القائمة الجانبية */
   var UM = null;
   var umCss =
-    '.nwum{display:none;position:relative;flex-shrink:0;font:14px/1.35 var(--nw-font,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif)}' +
-    '@media screen and (min-width:1100px){html.nws-on .nwum{display:block}html.nws-on.nws-um .nws-top,html.nws-on.nws-um .nws-foot{display:none}}' +
+    '.nwum{display:block;position:relative;flex-shrink:0;font:14px/1.35 var(--nw-font,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif)}' +
+    '@media screen and (min-width:1100px){html.nws-on.nws-um .nws-top,html.nws-on.nws-um .nws-foot{display:none}}' +
+    'html.nws-um .nwa-bar,html.nws-um #nw-user-slot,html.nws-um .top>.lang-bar{display:none!important}' +
+    '@media (max-width:640px){html.nws-um .nwh-back,html.nws-um .nwum-host>.back{display:none!important}.nwum .nwum-n,.nwum .nwum-c{display:none}.nwum .nwum-b,[dir="rtl"] .nwum-b,.nwum[dir="rtl"] .nwum-b{padding:3px}.nwum-av{width:34px;height:34px}.nwum-m{min-width:220px;max-width:calc(100vw - 24px)}}' +
     '.nwum *{box-sizing:border-box}' +
     '.nwum-b{display:flex;align-items:center;gap:9px;background:var(--nw-card,#fff);color:var(--nw-ink,#0f1e3d);border:1px solid var(--nw-line,#dbe3ef);border-radius:999px;' +
       'padding:4px 12px 4px 4px;cursor:pointer;font:inherit;transition:box-shadow .15s}' +
@@ -417,7 +419,7 @@
     '.nwum-i{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;font-weight:600;padding:9px 12px;border-radius:9px;cursor:pointer;text-align:start;text-decoration:none}' +
     '.nwum-i:hover{background:rgba(127,127,127,.12)}.nwum-i .v{margin-inline-start:auto;font-size:12px;color:var(--nw-muted,#64748b);font-weight:700}' +
     '.nwum-i.out{color:#dc2626}.nwum-sep{height:1px;background:var(--nw-line,#dbe3ef);margin:4px 6px}' +
-    '@media screen and (min-width:1100px){html.nws-on .nwum-host{display:flex!important;align-items:center;gap:10px}html.nws-on .nwum-host>:first-child{margin-inline-end:auto}}' +
+    '.nwum-host{display:flex!important;align-items:center;gap:10px;flex-wrap:nowrap!important}.nwum-host>:first-child{margin-inline-end:auto;min-width:0}' +
     '@media print{.nwum{display:none!important}}';
   function buildUserMenu(user) {
     var st = el('style'); st.textContent = umCss; document.head.appendChild(st);
@@ -429,6 +431,7 @@
       UM.innerHTML = '<button class="nwum-b" type="button" aria-haspopup="true"><span class="nwum-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</span>' +
         '<span class="nwum-n"><b dir="auto">' + esc(nm) + '</b><small>' + rl + '</small></span><span class="nwum-c">▾</span></button>' +
         '<div class="nwum-m" role="menu"><div class="nwum-h"><b dir="auto">' + esc(nm) + '</b><small>' + rl + (user.u ? ' · ' + esc(user.u) : '') + '</small></div>' +
+        (TOOL || !/\/all-op\/(index\.html)?$/.test(location.pathname) ? '<a class="nwum-i" href="' + HOME_URL + '">🏠 ' + (en ? 'Operations Tools' : 'أدوات التشغيل') + '</a>' : '') +
         '<button class="nwum-i" type="button" data-um="lang">🌐 ' + (en ? 'Language' : 'اللغة') + '<span class="v">' + (en ? 'English' : 'العربية') + ' ⇄ ' + (en ? 'العربية' : 'English') + '</span></button>' +
         '<button class="nwum-i" type="button" data-um="theme">' + (dark ? '🌙' : '☀️') + ' ' + (en ? 'Appearance' : 'الوضع') + '<span class="v">' + (dark ? (en ? 'Dark' : 'ليلي') : (en ? 'Light' : 'نهاري')) + ' ⇄ ' + (dark ? (en ? 'Light' : 'نهاري') : (en ? 'Dark' : 'ليلي')) + '</span></button>' +
         (user.r === 'مدير' ? '<a class="nwum-i" href="' + HOME_URL + 'settings.html">⚙️ ' + (en ? 'Settings' : 'الإعدادات') + '</a>' : '') +
@@ -539,7 +542,7 @@
     // شريط العنوان الثابت (لكل البرامج) — يُلغى بـ data-head="off"
     try { buildHead(); } catch (e) { console.error(e); }
     // قائمة المستخدم فوق (بدل الاسم والأزرار في القائمة الجانبية) — لو الصفحة فيها مكان لها
-    if (root.classList.contains('nws-on')) { try { buildUserMenu(user); mountUserMenu(); } catch (e) { console.error(e); } }
+    try { buildUserMenu(user); mountUserMenu(); } catch (e) { console.error(e); }
 
     // تعبئة اسم الموظف تلقائيًا: <input data-auth="name"> أو <span data-auth="name">
     document.querySelectorAll('[data-auth]').forEach(function (n) {
