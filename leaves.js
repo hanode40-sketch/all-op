@@ -42,6 +42,7 @@
   const hDates = v => { const out = []; String(v || '').replace(/(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/g, (m, y, mo, d, d2, mo2, y2) => { out.push(y ? y + '-' + mo.padStart(2, '0') + '-' + d.padStart(2, '0') : y2 + '-' + mo2.padStart(2, '0') + '-' + d2.padStart(2, '0')); }); return out; };
   const hDate = v => hDates(v)[0] || '';
   const isLv = s => !!ST2TY[s];
+  const NO_SB = { 'Suspended': 1, 'Absconding': 1, 'Termination of services': 1 };   // حالات خارج الخدمة: ما تنحسب استعداد
   function histIntervals(h, r) {
     const ev = (h || []).map(x => ({ ts: String(x[0] || ''), d: hDate(x[0]), f: String(x[3] || ''), o: x[4], n: x[5] })).filter(x => x.d).sort((a, z) => a.ts < z.ts ? -1 : a.ts > z.ts ? 1 : 0);
     const isSt = x => (/status|الحالة|حالة/i.test(x.f) && (stKey(x.n) || stKey(x.o))) || (stKey(x.n) && stKey(x.o));
@@ -104,9 +105,11 @@
       D.forEach(r => {
         const iq = String(r[C.IQ]), P = periods(r);
         const onLv = k => P.some(p => k >= p.s && k <= p.e2);
+        // موقوف / هروب / إنهاء خدمات: غيابه عن الروستر مو استعداد — من تاريخ الحالة (وإذا ما فيه تاريخ: ولا يوم)
+        const os = NO_SB[r[C.ST]] ? (hDate(r[C.FROM]) || '0000-00-00') : '';
         let last = '', n = 0;
         for (let k = from; k <= to; k = addD(k, 1)) {
-          if (!SET[k] || onLv(k)) continue;
+          if (!SET[k] || onLv(k) || (os && k >= os)) continue;
           if (SWO[k] && SWO[k][iq] && !(SWI[k] && SWI[k][iq])) { last = k; n++; continue; }
           if (sched(iq, k) !== false || (MK[k] && MK[k][iq])) continue;
           let run = 1;
