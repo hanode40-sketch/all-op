@@ -152,6 +152,8 @@
       <button class="btn light" id="bCmp">⚖️ مقارنة يومين</button>
       <button class="btn" id="bAdd" style="display:none" data-i="add">➕ سائق جديد</button>
       <button class="btn light" id="bCards" style="display:none" data-i="cards">🪪 تحديث الكروت</button>
+      <button class="btn light" id="bWa" style="display:none">📱 أرقام الواتساب من ملف</button>
+      <input type="file" id="waFile" accept=".xlsx,.xls,.csv" style="display:none">
       <button class="btn light" id="bImport" style="display:none" data-i="import">📤 استيراد من Excel</button>
     </div>
   </div>
@@ -548,14 +550,14 @@ async function load_() {
     if (a.canView === false) {   // صلاحيات إدارة السائقين من صفحة الإعدادات
       try { localStorage.removeItem(CK); } catch (e) {}
       D = []; $('list').innerHTML = '<div class="msg err">🔒 ما عندك صلاحية عرض بيانات السائقين — راجع المدير</div>';
-      ['bAdd', 'bImport', 'bCards', 'bRpt', 'bLv'].forEach(id => { const b = $(id); if (b) b.style.display = 'none'; }); return;
+      ['bAdd', 'bImport', 'bCards', 'bRpt', 'bLv', 'bWa'].forEach(id => { const b = $(id); if (b) b.style.display = 'none'; }); return;
     }
     D = a.drivers || []; canEdit = !!a.canEdit; canCardsE = !!(a.canCards || a.canEdit); canImport = !!a.canImport;
     $('bRpt').style.display = a.canReports === false ? 'none' : '';
     initMine();
     await Promise.all([loadRoster(), loadTrips(), loadCards()]);
     if ($('bLv')) $('bLv').style.display = (canEdit || a.canReports !== false) ? '' : 'none';   // الإجازات والاستعداد: المشرف (صلاحية تعديل) واللي عنده التقارير
-    $('bAdd').style.display = canEdit ? '' : 'none'; $('bImport').style.display = canImport ? '' : 'none'; $('bCards').style.display = canCardsE ? '' : 'none';
+    $('bAdd').style.display = canEdit ? '' : 'none'; $('bImport').style.display = canImport ? '' : 'none'; $('bWa').style.display = canEdit ? '' : 'none'; $('bCards').style.display = canCardsE ? '' : 'none';
     fillFilters(); render();
     syncDepots();
     try { localStorage.setItem(CK, JSON.stringify({ d: D, e: canEdit, c: canCardsE, i: canImport, k: CARDS, at: Date.now() })); } catch (e) {}
@@ -849,6 +851,64 @@ $('cardFile').onchange = async () => {
     load();
   } catch (e) { alert(e.message || t_('eErr')); }
   finally { $('cardFile').value = ''; }
+};
+
+/* ---------- أرقام الواتساب من ملف: عمود رقم الإقامة + جوال الاتصال + رقم الواتساب ----------
+   للكباتن اللي رقم الواتساب عندهم غير رقم الاتصال: يصير الجوال «0536725485 / واتساب +923001234567»
+   (برنامج مسار الرحلة يفصل الرقمين ويختار رقم الواتساب تلقائياً) — ما يغيّر أي بيانات ثانية */
+$('bWa').onclick = () => { alert(LANG==='en'?'Choose the drivers numbers Excel file (columns: Iqama, call mobile, WhatsApp number).\nOnly drivers whose WhatsApp differs from the call number are updated; nothing else changes.':'اختر ملف أرقام السائقين (أعمدة: رقم الإقامة، جوال الاتصال، رقم الواتساب).\nيتحدّث فقط الكباتن اللي رقم الواتساب عندهم غير رقم الاتصال، وما يتغيّر شي ثاني.'); $('waFile').click(); };
+$('waFile').onchange = async () => {
+  const f = $('waFile').files[0]; if (!f) return;
+  const b = $('bWa'), b0 = b.textContent;
+  try {
+    await loadXlsx();
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    let rows = null, iI = -1, iC = -1, iW = -1, hi = -1;
+    for (const sn of wb.SheetNames) {
+      const R = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, defval: '' });
+      for (let k = 0; k < Math.min(15, R.length); k++) {
+        const h = R[k].map(x => String(x).trim().toLowerCase());
+        const a = h.findIndex(x => /إقامة|اقامة|iqama|id number/.test(x)), w = h.findIndex(x => /واتس|whats/.test(x) && !/دولة|أجنبي|نفس|رابط|link|country/.test(x)), c = h.findIndex(x => /اتصال|جوال|mobile|call/.test(x) && !/واتس|whats/.test(x));
+        if (a > -1 && w > -1) { rows = R; iI = a; iW = w; iC = c; hi = k; break; }
+      }
+      if (rows) break;
+    }
+    if (!rows) return alert(LANG==='en'?'Could not find the Iqama and WhatsApp columns in the file.':'ما لقيت عمود رقم الإقامة وعمود رقم الواتساب في الملف.');
+    const clean = v => String(v || '').replace(/[⁦-⁩‎‏‪-‮]/g, '').trim();
+    const dg = v => clean(v).replace(/\D/g, ''), l9 = v => dg(v).slice(-9);
+    const byIq = {}; D.forEach(r => byIq[r[C.IQ]] = r);
+    const ch = [], bad = [], miss = [];
+    rows.slice(hi + 1).forEach(x => {
+      const iq = dg(x[iI]); if (iq.length < 5) return;
+      const wa = clean(x[iW]), call = iC > -1 ? clean(x[iC]) : '';
+      if (!wa || l9(wa) === l9(call)) return;
+      const r = byIq[iq]; if (!r) { miss.push(iq); return; }
+      if (dg(wa).length < 9 || /^\+?0/.test(wa) && dg(wa).length < 10 || /^\+?966/.test(wa) && dg(wa).length !== 12) { bad.push(iq + ' ' + (r[C.NAME] || '') + ': ' + wa); return; }
+      if (dg(r[C.MOB]).includes(dg(wa).slice(-9))) return;   // محدّث من قبل
+      const waT = wa.replace(/\s+/g, ''), base = call || clean(r[C.MOB]).split('/')[0].trim();
+      ch.push({ r, mob: (base ? base + ' / ' : '') + 'واتساب ' + waT });
+    });
+    if (!ch.length) return alert((LANG==='en'?'Nothing to update — WhatsApp numbers are already saved.':'ما فيه شي يحتاج تحديث — أرقام الواتساب محفوظة من قبل.') + (bad.length ? '\n\n' + (LANG==='en'?'Skipped (number looks wrong):':'تم تجاهلها (الرقم يبدو غلط):') + '\n' + bad.join('\n') : ''));
+    const prev = ch.slice(0, 12).map(x => `• ${x.r[C.NAME]} — ${x.mob}`).join('\n');
+    if (!confirm((LANG==='en'?`Update the mobile field of ${ch.length} drivers:`:`سيتم تحديث خانة الجوال لـ ${ch.length} كابتن:`) + '\n\n' + prev + (ch.length > 12 ? '\n…' : '') +
+      (bad.length ? '\n\n' + (LANG==='en'?'Skipped (number looks wrong):':'تم تجاهلها (الرقم يبدو غلط):') + '\n' + bad.join('\n') : '') + (miss.length ? '\n\n' + (LANG==='en'?'Not in the list: ':'غير موجودين بالقائمة: ') + miss.length : ''))) return;
+    b.disabled = true; let ok = 0; const fail = [];
+    for (let i = 0; i < ch.length; i++) {
+      const { r, mob } = ch[i]; b.textContent = `⏳ ${i + 1}/${ch.length}`;
+      const drv = { iqama: r[C.IQ], status: r[C.ST], depot: r[C.DEP] || 'Unassigned', standby: r[C.ST] === 'operation' && r[C.SB] === 'نعم',
+        from: r[C.FROM] || '', to: r[C.TO] || '', mobile: mob, note: r[C.NOTE] || '', card: r[C.CARD] || '', hire: r[C.HIRE] || '' };
+      try {
+        const j = await NWAuth.call('driverSave', { driver: drv });
+        if (j && j.error === 'AUTH') { NWAuth.relogin(); throw new Error(t_('eAuth')); }
+        if (j && j.ok) { ok++; const k = D.findIndex(x => x[C.IQ] === j.driver[0]); if (k > -1) D[k] = j.driver; if (window.__clearHist) window.__clearHist(j.driver[0]); }
+        else fail.push(r[C.NAME] + ' (' + ((j && j.error) || '?') + ')');
+      } catch (e) { if (String(e.message) === t_('eAuth')) throw e; fail.push(r[C.NAME]); }
+    }
+    try { sessionStorage.removeItem('nwDrv1'); } catch (_) {}
+    render();
+    alert((LANG==='en'?`Updated ${ok} of ${ch.length} drivers.`:`تم تحديث ${ok} من ${ch.length} كابتن.`) + (fail.length ? '\n\n' + (LANG==='en'?'Failed:':'ما انحفظ:') + '\n' + fail.join('\n') : ''));
+  } catch (e) { alert(e.message || t_('eErr')); }
+  finally { $('waFile').value = ''; b.disabled = false; b.textContent = b0; }
 };
 $('impFile').onchange = async () => {
   const f = $('impFile').files[0]; if (!f) return;
