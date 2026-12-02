@@ -429,7 +429,8 @@
     var exp=0, soon=0, late=0, due=0;
     c.d.forEach(function(r){
       var st=r[4], card=r[13]||'', to=r[9]||'';
-      if(card&&!gone[st]){ if(card<today) exp++; else if(card<=in30) soon++; }
+      if(card&&st==='operation'){   // تنبيهات الكرت لمن هو على رأس العمل فقط
+      if(card<today) exp++; else if(card<=in30) soon++; }
       if(LV[st]&&to){ if(to<today) late++; else if(to<=in3) due++; }
     });
     var T=function(ar,e){return en?e:ar}, items=[];

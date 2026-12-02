@@ -364,7 +364,7 @@ const restManual = r => !!RESTM[r[C.IQ]] && r[C.ST] === 'operation' && !ROSTER[r
 function isRest(r) { return restManual(r) || (offToday(r) && (ABSENT[r[C.IQ]] || 0) <= 2); }
 function isStandby(r) { return r[C.ST] === 'operation' && !ROSTER[r[C.IQ]] && !restManual(r) && (isOut(r) || r[C.SB] === 'نعم' || (offToday(r) && (ABSENT[r[C.IQ]] || 0) > 2)); }
 const in30 = () => { const d = new Date(); d.setDate(d.getDate() + 30); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
-const cardOk = r => r[C.ST] !== 'Termination of services' && r[C.ST] !== 'Absconding';
+const cardOk = r => r[C.ST] === 'operation';   // تنبيهات الكرت لمن هو على رأس العمل فقط
 function cardExpired(r) { return cardOk(r) && r[C.CARD] && r[C.CARD] < today(); }
 function cardSoon(r) { return cardOk(r) && r[C.CARD] && r[C.CARD] >= today() && r[C.CARD] <= in30(); }
 const in3 = () => { const d = new Date(); d.setDate(d.getDate() + 3); return ymd(d); };
