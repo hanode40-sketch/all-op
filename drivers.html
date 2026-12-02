@@ -152,7 +152,7 @@
       <button class="btn light" id="bCmp">⚖️ مقارنة يومين</button>
       <button class="btn" id="bAdd" style="display:none" data-i="add">➕ سائق جديد</button>
       <button class="btn light" id="bCards" style="display:none" data-i="cards">🪪 تحديث الكروت</button>
-      <button class="btn light" id="bWa" style="display:none">📱 أرقام الواتساب من ملف</button>
+      <button class="btn light" id="bWa" style="display:none">🛠 إصلاح الجوالات من ملف الأرقام</button>
       <input type="file" id="waFile" accept=".xlsx,.xls,.csv" style="display:none">
       <button class="btn light" id="bImport" style="display:none" data-i="import">📤 استيراد من Excel</button>
     </div>
@@ -226,7 +226,7 @@
     <div id="leaveT"><label data-i="fTo">تاريخ العودة المتوقع</label><input id="eTo" type="date"></div>
     <div><label data-i="fHire">📅 تاريخ التعيين</label><input id="eHire" type="date"></div>
     <div><label data-i="fCard">🪪 انتهاء كرت التشغيل</label><input id="eCard" type="date"></div>
-    <div><label data-i="fMob">الجوال</label><input id="eMob" placeholder="0536725485 / واتساب 0551234567"><small style="display:block;opacity:.7;font-size:11px;margin-top:3px">لو له رقم واتساب مختلف: اكتب الرقمين واكتب «واتساب» قبل رقم الواتساب</small></div>
+    <div><label data-i="fMob">الجوال</label><input id="eMob" inputmode="tel"></div>
     <div><label data-i="fNote">ملاحظة</label><input id="eNote" maxlength="300"></div>
   </div>
   <div id="cardBox" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center">
@@ -856,42 +856,36 @@ $('cardFile').onchange = async () => {
 /* ---------- أرقام الواتساب من ملف: عمود رقم الإقامة + جوال الاتصال + رقم الواتساب ----------
    للكباتن اللي رقم الواتساب عندهم غير رقم الاتصال: يصير الجوال «0536725485 / واتساب +923001234567»
    (برنامج مسار الرحلة يفصل الرقمين ويختار رقم الواتساب تلقائياً) — ما يغيّر أي بيانات ثانية */
-$('bWa').onclick = () => { alert(LANG==='en'?'Choose the drivers numbers Excel file (columns: Iqama, call mobile, WhatsApp number).\nOnly drivers whose WhatsApp differs from the call number are updated; nothing else changes.':'اختر ملف أرقام السائقين (أعمدة: رقم الإقامة، جوال الاتصال، رقم الواتساب).\nيتحدّث فقط الكباتن اللي رقم الواتساب عندهم غير رقم الاتصال، وما يتغيّر شي ثاني.'); $('waFile').click(); };
+$('bWa').onclick = () => { alert(LANG==='en'?'Repair: choose the drivers numbers Excel file (Iqama + call mobile columns).\nDrivers whose mobile was merged with the WhatsApp number get their call mobile back. Nothing else changes.':'إصلاح: اختر ملف أرقام السائقين (عمود رقم الإقامة + جوال الاتصال).\nالكباتن اللي انلصق رقم جوالهم برقم الواتساب يرجع لهم رقم الاتصال الصحيح، وما يتغيّر شي ثاني.\n\n(أرقام الواتساب تنرفع من زر «📱 أرقام الواتساب» في لوحة مسار الرحلة)'); $('waFile').click(); };
+/* السيرفر يحفظ الجوال أرقام فقط (بحد 15 رقم) — فالكتابة «اتصال / واتساب» لصقت الرقمين. هذا الزر يرجّع رقم الاتصال من الملف */
 $('waFile').onchange = async () => {
   const f = $('waFile').files[0]; if (!f) return;
   const b = $('bWa'), b0 = b.textContent;
   try {
     await loadXlsx();
     const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-    let rows = null, iI = -1, iC = -1, iW = -1, hi = -1;
+    let rows = null, iI = -1, iC = -1, hi = -1;
     for (const sn of wb.SheetNames) {
       const R = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, defval: '' });
       for (let k = 0; k < Math.min(15, R.length); k++) {
         const h = R[k].map(x => String(x).trim().toLowerCase());
-        const a = h.findIndex(x => /إقامة|اقامة|iqama|id number/.test(x)), w = h.findIndex(x => /واتس|whats/.test(x) && !/دولة|أجنبي|نفس|رابط|link|country/.test(x)), c = h.findIndex(x => /اتصال|جوال|mobile|call/.test(x) && !/واتس|whats/.test(x));
-        if (a > -1 && w > -1) { rows = R; iI = a; iW = w; iC = c; hi = k; break; }
+        const a = h.findIndex(x => /إقامة|اقامة|iqama|id number/.test(x)), c = h.findIndex(x => /اتصال|جوال|mobile|call/.test(x) && !/واتس|whats|نفس/.test(x));
+        if (a > -1 && c > -1) { rows = R; iI = a; iC = c; hi = k; break; }
       }
       if (rows) break;
     }
-    if (!rows) return alert(LANG==='en'?'Could not find the Iqama and WhatsApp columns in the file.':'ما لقيت عمود رقم الإقامة وعمود رقم الواتساب في الملف.');
-    const clean = v => String(v || '').replace(/[⁦-⁩‎‏‪-‮]/g, '').trim();
-    const dg = v => clean(v).replace(/\D/g, ''), l9 = v => dg(v).slice(-9);
+    if (!rows) return alert(LANG==='en'?'Could not find the Iqama and call mobile columns.':'ما لقيت عمود رقم الإقامة وعمود جوال الاتصال في الملف.');
+    const dg = v => String(v || '').replace(/\D/g, '');
     const byIq = {}; D.forEach(r => byIq[r[C.IQ]] = r);
-    const ch = [], bad = [], miss = [];
+    const ch = [];
     rows.slice(hi + 1).forEach(x => {
-      const iq = dg(x[iI]); if (iq.length < 5) return;
-      const wa = clean(x[iW]), call = iC > -1 ? clean(x[iC]) : '';
-      if (!wa || l9(wa) === l9(call)) return;
-      const r = byIq[iq]; if (!r) { miss.push(iq); return; }
-      if (dg(wa).length < 9 || /^\+?0/.test(wa) && dg(wa).length < 10 || /^\+?966/.test(wa) && dg(wa).length !== 12) { bad.push(iq + ' ' + (r[C.NAME] || '') + ': ' + wa); return; }
-      if (dg(r[C.MOB]).includes(dg(wa).slice(-9))) return;   // محدّث من قبل
-      const waT = wa.replace(/\s+/g, ''), base = call || clean(r[C.MOB]).split('/')[0].trim();
-      ch.push({ r, mob: (base ? base + ' / ' : '') + 'واتساب ' + waT });
+      const iq = dg(x[iI]), call = String(x[iC] || '').trim(), cd = dg(call), r = byIq[iq];
+      if (!r || cd.length < 9) return;
+      const md = dg(r[C.MOB]);
+      if (md !== cd && md.length > cd.length && md.startsWith(cd)) ch.push({ r, mob: call });   // انلصق بعده رقم الواتساب
     });
-    if (!ch.length) return alert((LANG==='en'?'Nothing to update — WhatsApp numbers are already saved.':'ما فيه شي يحتاج تحديث — أرقام الواتساب محفوظة من قبل.') + (bad.length ? '\n\n' + (LANG==='en'?'Skipped (number looks wrong):':'تم تجاهلها (الرقم يبدو غلط):') + '\n' + bad.join('\n') : ''));
-    const prev = ch.slice(0, 12).map(x => `• ${x.r[C.NAME]} — ${x.mob}`).join('\n');
-    if (!confirm((LANG==='en'?`Update the mobile field of ${ch.length} drivers:`:`سيتم تحديث خانة الجوال لـ ${ch.length} كابتن:`) + '\n\n' + prev + (ch.length > 12 ? '\n…' : '') +
-      (bad.length ? '\n\n' + (LANG==='en'?'Skipped (number looks wrong):':'تم تجاهلها (الرقم يبدو غلط):') + '\n' + bad.join('\n') : '') + (miss.length ? '\n\n' + (LANG==='en'?'Not in the list: ':'غير موجودين بالقائمة: ') + miss.length : ''))) return;
+    if (!ch.length) return alert(LANG==='en'?'No merged numbers found — nothing to repair.':'ما فيه أرقام ملصوقة — ما يحتاج إصلاح.');
+    if (!confirm((LANG==='en'?`Restore the call mobile for ${ch.length} drivers:`:`إرجاع رقم الاتصال الصحيح لـ ${ch.length} كابتن:`) + '\n\n' + ch.slice(0, 12).map(x => `• ${x.r[C.NAME]}: ${x.r[C.MOB]} ← ${x.mob}`).join('\n') + (ch.length > 12 ? '\n…' : ''))) return;
     b.disabled = true; let ok = 0; const fail = [];
     for (let i = 0; i < ch.length; i++) {
       const { r, mob } = ch[i]; b.textContent = `⏳ ${i + 1}/${ch.length}`;
@@ -906,7 +900,7 @@ $('waFile').onchange = async () => {
     }
     try { sessionStorage.removeItem('nwDrv1'); } catch (_) {}
     render();
-    alert((LANG==='en'?`Updated ${ok} of ${ch.length} drivers.`:`تم تحديث ${ok} من ${ch.length} كابتن.`) + (fail.length ? '\n\n' + (LANG==='en'?'Failed:':'ما انحفظ:') + '\n' + fail.join('\n') : ''));
+    alert((LANG==='en'?`Repaired ${ok} of ${ch.length}.`:`تم إصلاح ${ok} من ${ch.length}.`) + (fail.length ? '\n\n' + (LANG==='en'?'Failed:':'ما انحفظ:') + '\n' + fail.join('\n') : ''));
   } catch (e) { alert(e.message || t_('eErr')); }
   finally { $('waFile').value = ''; b.disabled = false; b.textContent = b0; }
 };
