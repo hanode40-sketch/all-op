@@ -49,6 +49,7 @@
     logE: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m12 10 1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 12.3l2-.3z"/>',
     logH: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 12h6l-2-2M15 15H9l2 2"/>',
     logS: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><rect x="8" y="10.5" width="8" height="5" rx="1"/><path d="M9.5 15.5v1M14.5 15.5v1"/>',
+    staff: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/>',
     performance: '<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
     stats: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/>',
     kpi: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
@@ -367,6 +368,7 @@
     { ik: 'logE', g: 4, t: 'evaluation',  log: 1, ic: '📋', ar: 'سجل التقييمات',  en: 'Evaluation Log',    url: 'https://hanode40-sketch.github.io/OP/#log' },
     { ik: 'logS', g: 4, t: 'trip',        log: 1, ic: '🛠️', ar: 'سجل حافلات الإسناد', en: 'Support Bus Log', url: 'https://hanode40-sketch.github.io/trip/#log' },
     { ik: 'logH', g: 4, t: 'shift',       log: 1, ic: '🔄', ar: 'سجل التسليمات',      en: 'Handover Log',       url: 'https://hanode40-sketch.github.io/shift_handover/#log' },
+    { ik: 'staff', g: 3, t: 'staff', ic: '🧑‍💼', ar: 'إدارة موظفي التشغيل', en: 'Operations Staff', url: HOME_URL + 'staff.html' },
     { ik: 'performance', g: 3, t: 'performance', ic: '📊', ar: 'أداء الموظفين',       en: 'Staff Performance', url: HOME_URL + 'performance.html' },
     { ik: 'stats', g: 3, t: 'stats',       ic: '📈', ar: 'إحصائيات العمل',      en: 'Work Statistics',   url: HOME_URL + 'stats.html' },
     { ik: 'kpi', g: 3, t: 'kpi',         ic: '🎯', ar: 'المؤشرات التشغيلية',  en: 'Operational KPIs',  url: HOME_URL + 'kpi.html' },
@@ -648,7 +650,7 @@
   }
 
   /* ---------- شريط عنوان ثابت موحّد لكل البرامج (نفس شكل صفحة المؤشرات) ---------- */
-  var OWN_HEAD = { stats: 1, kpi: 1, performance: 1, drivers: 1, review: 1, housing: 1 };        // صفحات لها شريطها الخاص
+  var OWN_HEAD = { stats: 1, kpi: 1, performance: 1, drivers: 1, review: 1, housing: 1, staff: 1 };        // صفحات لها شريطها الخاص
   // عنوان البرنامج القديم (الشعار + الاسم) يتخفى لأن الشريط الجديد يعرضه
   var HIDE_OLD = {
     accident:   '.e-logo,.e-title,.e-sub',
