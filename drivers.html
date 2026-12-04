@@ -148,7 +148,7 @@
       <button class="btn light" id="bRefresh" data-i="refresh">↻ تحديث</button>
       <button class="btn light" id="bExport" data-i="export">⬇️ Excel</button>
       <button class="btn light" id="bDash" data-i="dash">📊 الداش بورد</button>
-      <button class="btn light" id="bRpt" data-i="rpt">📄 تقرير عمل السائقين</button>
+      <button class="btn light" id="bRpt" style="display:none" data-i="rpt">📄 تقرير عمل السائقين</button>
       <button class="btn light" id="bCmp">⚖️ مقارنة يومين</button>
       <button class="btn" id="bAdd" style="display:none" data-i="add">➕ سائق جديد</button>
       <button class="btn light" id="bCards" style="display:none" data-i="cards">🪪 تحديث الكروت</button>
@@ -530,6 +530,7 @@ function showCached() {
   try {
     const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (!c || !c.d || !c.d.length) return false;
     D = c.d; canEdit = !!c.e; canCardsE = !!c.c; canImport = !!c.i; CARDS = c.k || {};
+    if (c.r) { $('bRpt').style.display = ''; if ($('bLv')) $('bLv').style.display = ''; }   // الأزرار حسب الصلاحية المحفوظة — وتتأكد بعد التحميل
     initMine(); fillFilters(); render();
     $('alerts').insertAdjacentHTML('afterbegin', `<div class="alert" id="updMsg" style="cursor:default;background:var(--soft);border-color:var(--line);color:var(--muted)">${t_('upd')}</div>`);
     return true;
@@ -560,7 +561,7 @@ async function load_() {
     $('bAdd').style.display = canEdit ? '' : 'none'; $('bImport').style.display = canImport ? '' : 'none'; $('bWa').style.display = canEdit ? '' : 'none'; $('bCards').style.display = canCardsE ? '' : 'none';
     fillFilters(); render();
     syncDepots();
-    try { localStorage.setItem(CK, JSON.stringify({ d: D, e: canEdit, c: canCardsE, i: canImport, k: CARDS, at: Date.now() })); } catch (e) {}
+    try { localStorage.setItem(CK, JSON.stringify({ d: D, e: canEdit, c: canCardsE, i: canImport, r: $('bRpt').style.display !== 'none', k: CARDS, at: Date.now() })); } catch (e) {}
   } catch (e) { const u = $('updMsg'); if (u) u.textContent = '⚠️ ' + (e.message || t_('eNet')); else $('list').innerHTML = `<div class="msg err">${esc(e.message || t_('eNet'))}</div>`; }
 }
 /* أيام الاستعداد حتى التاريخ المختار (من أول يوم غير مجدول إلى اليوم، شامل اليومين) */
@@ -595,7 +596,7 @@ async function syncDepots() {
     if (!j || !j.ok || !j.changed) return;
     ch.forEach(x => { const r = D.find(y => y[C.IQ] === x[0]); if (r) r[C.DEP] = x[1]; });
     render();
-    try { localStorage.setItem(CK, JSON.stringify({ d: D, e: canEdit, c: canCardsE, i: canImport, k: CARDS, at: Date.now() })); } catch (e) {}
+    try { localStorage.setItem(CK, JSON.stringify({ d: D, e: canEdit, c: canCardsE, i: canImport, r: $('bRpt').style.display !== 'none', k: CARDS, at: Date.now() })); } catch (e) {}
   } catch (e) {}
 }
 /* الراحة والاستعداد: نحسب كم يوم متتالي السائق غير مجدول حول التاريخ المختار
