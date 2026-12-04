@@ -614,7 +614,7 @@
   }
 
   /* ---------- شريط عنوان ثابت موحّد لكل البرامج (نفس شكل صفحة المؤشرات) ---------- */
-  var OWN_HEAD = { stats: 1, kpi: 1, performance: 1, drivers: 1, review: 1 };        // صفحات لها شريطها الخاص
+  var OWN_HEAD = { stats: 1, kpi: 1, performance: 1, drivers: 1, review: 1, housing: 1 };        // صفحات لها شريطها الخاص
   // عنوان البرنامج القديم (الشعار + الاسم) يتخفى لأن الشريط الجديد يعرضه
   var HIDE_OLD = {
     accident:   '.e-logo,.e-title,.e-sub',
