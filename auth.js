@@ -377,7 +377,7 @@
     { ik: 'settings', g: 5, t: '', adm: 1, ic: '⚙️', ar: 'الإعدادات',           en: 'Settings',          url: HOME_URL + 'settings.html' }
   ];
   var SIDE_GROUPS = [null, ['التشغيل اليومي', 'Daily operations'], ['التقارير والسلامة', 'Reports & safety'], ['الإدارة', 'Management'], ['السجلات', 'Records'], ['الإعدادات', 'Settings']];
-  var ROLE_EN = { 'مدير': 'Manager', 'مدير تنفيذي': 'Executive Manager', 'جودة': 'Quality', 'علاقات حكومية': 'Government Relations', 'مشرف': 'Supervisor', 'مرحّل': 'Dispatcher', 'مرحل': 'Dispatcher', 'موظف': 'Employee' };
+  var ROLE_EN = { 'مشرف الجودة': 'Quality Supervisor', 'مشرف التخطيط': 'Planning Supervisor', 'مشرف المخالفات المرورية': 'Traffic Violations Supervisor', 'مدير': 'Manager', 'مدير تنفيذي': 'Executive Manager', 'جودة': 'Quality', 'علاقات حكومية': 'Government Relations', 'مشرف': 'Supervisor', 'مرحّل': 'Dispatcher', 'مرحل': 'Dispatcher', 'موظف': 'Employee' };
   var sideCss =
     '.nws{display:none}' +
     '@media screen and (min-width:1100px){' +

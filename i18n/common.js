@@ -14,5 +14,5 @@ NWI18N.add({
   'انتهت الجلسة — سجّل دخول من جديد': 'Session expired — please sign in again', 'المدير': 'Manager', 'المشرف': 'Supervisor', 'مدير': 'Manager', 'مشرف': 'Supervisor',
   'يناير': 'January', 'فبراير': 'February', 'مارس': 'March', 'أبريل': 'April', 'مايو': 'May', 'يونيو': 'June', 'يوليو': 'July', 'أغسطس': 'August',
   'سبتمبر': 'September', 'أكتوبر': 'October', 'نوفمبر': 'November', 'ديسمبر': 'December', 'من تاريخ': 'From date', 'إلى تاريخ': 'To date',
-  'مرحّل': 'Dispatcher', 'مرحل': 'Dispatcher', 'موظف': 'Employee', 'جودة': 'Quality', 'علاقات حكومية': 'Government Relations', 'مدير تنفيذي': 'Executive Manager'
+  'مرحّل': 'Dispatcher', 'مرحل': 'Dispatcher', 'موظف': 'Employee', 'مشرف الجودة': 'Quality Supervisor', 'مشرف التخطيط': 'Planning Supervisor', 'مشرف المخالفات المرورية': 'Traffic Violations Supervisor', 'جودة': 'Quality', 'علاقات حكومية': 'Government Relations', 'مدير تنفيذي': 'Executive Manager'
 });
