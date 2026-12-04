@@ -308,7 +308,7 @@ const today = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.get
 let RESTM = {};   // راحة يدوية للتاريخ المختار
 let SWOUT = {}, SWIN = {};   // تبديلات التاريخ المختار: الأصلي ← البديل
 let CARDS = {};   // أرقام الإقامة اللي لها ملف كرت في Drive
-let D = [], ROSTER = {}, ROSTER_N = 0, ABSENT = {}, SINCE = {}, WEEK_N = 0, canEdit = false, canCardsE = false, canImport = false, LISTS = {};
+let D = [], ROSTER = {}, ROSTER_N = 0, ABSENT = {}, SINCE = {}, WEEK_N = 0, canEdit = false, canCardsE = false, canImport = false, canRpt = false, LISTS = {};   // canRpt: صلاحية التقارير (من السيرفر)
 
 /* ---------- الحسابات ---------- */
 const dep = r => r[C.DEP] || 'Unassigned';
@@ -530,7 +530,7 @@ function showCached() {
   try {
     const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (!c || !c.d || !c.d.length) return false;
     D = c.d; canEdit = !!c.e; canCardsE = !!c.c; canImport = !!c.i; CARDS = c.k || {};
-    if (c.r) { $('bRpt').style.display = ''; if ($('bLv')) $('bLv').style.display = ''; }   // الأزرار حسب الصلاحية المحفوظة — وتتأكد بعد التحميل
+    canRpt = !!c.r; if (c.r) { $('bRpt').style.display = ''; if ($('bLv')) $('bLv').style.display = ''; }   // الأزرار حسب الصلاحية المحفوظة — وتتأكد بعد التحميل
     initMine(); fillFilters(); render();
     $('alerts').insertAdjacentHTML('afterbegin', `<div class="alert" id="updMsg" style="cursor:default;background:var(--soft);border-color:var(--line);color:var(--muted)">${t_('upd')}</div>`);
     return true;
@@ -551,10 +551,10 @@ async function load_() {
     if (a.canView === false) {   // صلاحيات إدارة السائقين من صفحة الإعدادات
       try { localStorage.removeItem(CK); } catch (e) {}
       D = []; $('list').innerHTML = '<div class="msg err">🔒 ما عندك صلاحية عرض بيانات السائقين — راجع المدير</div>';
-      ['bAdd', 'bImport', 'bCards', 'bRpt', 'bLv', 'bWa'].forEach(id => { const b = $(id); if (b) b.style.display = 'none'; }); return;
+      canRpt = false; ['bAdd', 'bImport', 'bCards', 'bRpt', 'bLv', 'bWa'].forEach(id => { const b = $(id); if (b) b.style.display = 'none'; }); return;
     }
     D = a.drivers || []; canEdit = !!a.canEdit; canCardsE = !!(a.canCards || a.canEdit); canImport = !!a.canImport;
-    $('bRpt').style.display = a.canReports === false ? 'none' : '';
+    canRpt = a.canReports !== false; $('bRpt').style.display = canRpt ? '' : 'none';
     initMine();
     await Promise.all([loadRoster(), loadTrips(), loadCards()]);
     if ($('bLv')) $('bLv').style.display = (canEdit || a.canReports !== false) ? '' : 'none';   // الإجازات والاستعداد: المشرف (صلاحية تعديل) واللي عنده التقارير
@@ -1237,6 +1237,7 @@ if (window.NWAuth) load();
   const sar = v => (Math.round((v || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const rpDrivers = () => D.filter(r => inDep(r[C.DEP], $('fDepot').value));
   $('bRpt').onclick = () => {
+    if (!canRpt) return alert(LANG === 'en' ? 'You do not have reports permission' : 'ما عندك صلاحية التقارير — راجع المدير');
     const sel = $('fDate').value || ymd(new Date());
     if (!$('rpFrom').value) { $('rpFrom').value = sel.slice(0, 8) + '01'; $('rpTo').value = sel; }
     $('rpDl').innerHTML = rpDrivers().map(r => `<option value="${esc(r[C.NAME])} — ${esc(r[C.IQ])}">`).join('');
@@ -1254,7 +1255,8 @@ if (window.NWAuth) load();
     let a = from;
     while (a <= to) {                          // على دفعات 31 يوم
       let b = addD(a, 30); if (b > to) b = to;
-      const j = await NWAuth.call('rosterRange', { from: a, to: b });
+      const j = await NWAuth.call('rosterRange', { from: a, to: b, purpose: 'report' });
+      if (j && j.error === 'FORBIDDEN') throw new Error(LANG === 'en' ? 'You do not have reports permission' : 'ما عندك صلاحية التقارير — راجع المدير');
       if (j && j.error === 'AUTH') { NWAuth.relogin && NWAuth.relogin(); throw new Error(t_('eAuth')); }
       if (j && j.ok) { Object.assign(days, j.days || {}); (j.subs || []).forEach(x => subs.push(x)); (j.marks || []).forEach(x => marks.push(x)); (j.extras || []).forEach(x => extras.push(x)); }
       a = addD(b, 1);
@@ -1547,6 +1549,6 @@ if (window.NWAuth) load();
   };
 })();
 </script>
-<script src="leaves.js?v=20261128b"></script>
+<script src="leaves.js?v=20261205a"></script>
 </body>
 </html>

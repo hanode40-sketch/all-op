@@ -280,6 +280,7 @@
     if (!fromPop && history.state && history.state.lv) history.back();
   }
   async function openLv() {
+    if (!((typeof canEdit !== 'undefined' && canEdit) || (typeof canRpt !== 'undefined' && canRpt))) { alert(tr('ما عندك صلاحية الإجازات والاستعداد — راجع المدير', 'You do not have permission for leaves & standby')); return; }
     relang();
     if (!$('lvOv').classList.contains('on')) { try { history.pushState({ lv: 1 }, '', '#leaves'); } catch (e) {} }
     $('lvOv').classList.add('on'); document.body.classList.add('lv-open'); $('lvOv').scrollTop = 0; $('lvOut').innerHTML = `<div class="msg">⏳ ${tr('جاري التحميل...', 'Loading...')}</div>`;
