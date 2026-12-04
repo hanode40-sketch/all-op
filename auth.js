@@ -133,12 +133,28 @@
   }
   // صفحات الإدارة (الأداء والإحصائيات والمؤشرات): مفتوحة للمدير والمشرف تلقائياً
   var MGMT_TOOLS = { performance: 1, stats: 1, kpi: 1, drivers: 1, review: 1, housing: 1 };
+  function isMgrU(user) { return !!user && (user.r === 'مدير' || user.r === 'مدير تنفيذي'); }
+  function gridU(user) { return ((user && user.t) || []).indexOf('grid') > -1; }   // صلاحيات من جدول الأدوات (عرض/تسجيل/كامل)
   function can(user, tool) {
     if (!tool) return true;
-    if (MGMT_TOOLS[String(tool).toLowerCase()] && user && (user.r === 'مدير' || user.r === 'مدير تنفيذي' || user.r === 'مشرف')) return true;
-    if (String(tool).toLowerCase() === 'review' && user && user.r === 'جودة') return true;   // الجودة: مراجعة البيانات (اطلاع)
+    tool = String(tool).toLowerCase();
+    if (isMgrU(user)) return true;
+    if (!gridU(user)) {                                                   // الطريقة القديمة: صفحات الإدارة تنفتح حسب الدور
+      if (MGMT_TOOLS[tool] && user && user.r === 'مشرف') return true;
+      if (tool === 'review' && user && user.r === 'جودة') return true;   // الجودة: مراجعة البيانات (اطلاع)
+    }
     var t = (user && user.t) || [];
-    return t.indexOf('all') > -1 || t.indexOf(String(tool).toLowerCase()) > -1;
+    return t.indexOf('all') > -1 || t.indexOf(tool) > -1;
+  }
+  /** مستوى الصلاحية في الأداة: '' ممنوع · 'v' عرض · 'r' تسجيل · 'f' كامل (تسجيل + حذف) */
+  function level(user, tool) {
+    tool = String(tool || '').toLowerCase();
+    if (!tool || isMgrU(user)) return 'f';
+    if (!can(user, tool)) return '';
+    var lv = (user && user.lv) || {};
+    if (lv[tool]) return lv[tool];
+    if (!gridU(user) && user && user.r === 'مشرف') return 'f';            // قبل الجدول: المشرف يحذف
+    return 'r';
   }
   function toLogin() {
     location.replace(LOGIN_URL + '?next=' + encodeURIComponent(location.href));
@@ -168,6 +184,18 @@
     return;
   }
 
+  // كلاس على <html>: nw-ro = «عرض» فقط · nw-full = «كامل» (البرامج تخفي أزرار التسجيل/الحذف بناءً عليها)
+  if (TOOL) { var L0 = level(user, TOOL); document.documentElement.classList.toggle('nw-ro', L0 === 'v'); document.documentElement.classList.toggle('nw-full', L0 === 'f' || (!gridU(user) && !!L0)); }   // قبل الجدول: الحذف مثل ما كان
+  // nw-w = زر تسجيل/تعديل (يختفي مع «عرض») · nw-d = زر حذف (يظهر مع «كامل» بس)
+  (function () { var st = document.createElement('style');
+    st.textContent = 'html.nw-ro .nw-w{display:none!important}html:not(.nw-full) .nw-d{display:none!important}' +
+      '.nwa-ro{position:fixed;bottom:12px;inset-inline-end:12px;z-index:99998;background:#1e40af;color:#fff;font:600 13px/1.2 Tahoma,Arial,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}';
+    (document.head || document.documentElement).appendChild(st);
+    if (TOOL && document.documentElement.classList.contains('nw-ro')) document.addEventListener('DOMContentLoaded', function () {
+      var b = document.createElement('div'); b.className = 'nwa-ro';
+      b.textContent = (localStorage.getItem('hubLang') === 'en') ? '👁 View only' : '👁 صلاحية عرض فقط';
+      document.body.appendChild(b); });
+  })();
   var api = {
     user: user,
     name: user.n,
@@ -183,6 +211,12 @@
       return obj;
     },
     can: function (tool) { return can(user, tool); },
+    /** مستوى الصلاحية: '' · 'v' عرض · 'r' تسجيل · 'f' كامل — بدون tool = البرنامج الحالي */
+    level: function (tool) { return level(user, tool || TOOL); },
+    canWrite: function (tool) { var l = level(user, tool || TOOL); return l === 'r' || l === 'f'; },
+    grid: gridU(user),
+    /** يقدر يحذف؟ (مع الجدول: «كامل» فقط · قبله: مثل ما كان — السيرفر يقرر) */
+    canDelete: function (tool) { var l = level(user, tool || TOOL); return l === 'f' || (!gridU(user) && !!l); },
     /** تسجيل عملية في «سجل النشاط» (لصفحة أداء الموظفين) — للبرامج اللي ما لها Apps Script */
     log: function (act, ref, details, tool) {
       return getAuthUrl().then(function (u) {
