@@ -26,7 +26,9 @@
     '#nw-myperf{margin:14px 0}' +
     '.mp{background:var(--nw-card,#fff);border:1px solid var(--nw-line,#e5e7eb);border-radius:var(--nw-radius,16px);box-shadow:var(--nw-shadow,0 6px 18px rgba(10,25,55,.08));padding:16px 18px}' +
     '.mp-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}' +
-    '.mp-t{font-weight:800;font-size:16px;color:var(--nw-ink,#0f172a)}.mp-s{font-size:12.5px;color:var(--nw-muted,#64748b);margin-top:2px}' +
+    '.mp-t{font-weight:800;font-size:16px;color:var(--nw-ink,#0f172a);display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
+    '.mp-m{font:inherit;font-weight:800;font-size:15px;color:var(--nw-ink,#0f172a);background:var(--nw-soft,#f1f5f9);border:1px solid var(--nw-line,#e5e7eb);border-radius:10px;padding:4px 8px;cursor:pointer}' +
+    '.mp-x{}.mp-s{font-size:12.5px;color:var(--nw-muted,#64748b);margin-top:2px}' +
     '.mp-big{display:flex;align-items:center;gap:12px}' +
     '.mp-ring{--p:0;--c:#16a34a;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--nw-soft,#eef2f7) 0)}' +
     '.mp-ring b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--nw-card,#fff);font-size:16px;font-weight:900;color:var(--nw-ink,#0f172a)}' +
@@ -41,16 +43,23 @@
     '@media(max-width:760px){.mp-g{grid-template-columns:1fr 1fr}}';
   document.head.appendChild(st);
 
-  NWAuth.call('staffMe', {}).then(function (j) {
+  var SEL = '';
+  function load(month) {
+  if (month) box.style.opacity = '.55';
+  NWAuth.call('staffMe', month ? { month: month } : {}).then(function (j) {
+    box.style.opacity = '';
     if (!j || !j.ok || !j.staff || !j.kpi) return;
+    SEL = j.month;
+    var sel = '<select class="mp-m" aria-label="' + L('الشهر', 'Month') + '">' + (j.months || [j.month]).map(function (m) {
+      return '<option value="' + m + '"' + (m === j.month ? ' selected' : '') + '>' + mName(m) + ' ' + m.slice(0, 4) + '</option>'; }).join('') + '</select>';
     var k = j.kpi, have = K.filter(function (x) { return k[x[0]] && k[x[0]][1] > 0; });
     var pct = j.auto == null ? null : Math.round(j.auto / 40 * 100);
     var prev = j.prevAuto == null ? null : Math.round(j.prevAuto / 40 * 100);
     var tr = (pct != null && prev != null) ? (pct - prev) : null;
     var weak = have.slice().sort(function (a, b) { return k[a[0]][0] / k[a[0]][1] - k[b[0]][0] / k[b[0]][1]; })[0];
     var wp = weak ? Math.round(k[weak[0]][0] / k[weak[0]][1] * 100) : 100;
-    box.innerHTML = '<div class="mp"><div class="mp-h"><div><div class="mp-t">📈 ' + L('أدائي والتزامي — ', 'My performance — ') + mName(j.month) + '</div>' +
-      '<div class="mp-s">' + L('من شغلك في البرامج هذا الشهر', 'From your work in the programs this month') + (k.days ? ' · ' + k.days + L(' يوم عمل', ' work days') : '') + '</div></div>' +
+    box.innerHTML = '<div class="mp"><div class="mp-h"><div><div class="mp-t">📈 ' + L('أدائي والتزامي — ', 'My performance — ') + sel + '</div>' +
+      '<div class="mp-s">' + (j.month === (j.months || [])[0] ? L('من شغلك في البرامج هذا الشهر', 'From your work in the programs this month') : L('من شغلك في البرامج خلال ', 'From your work in the programs in ') + mName(j.month)) + (k.days ? ' · ' + k.days + L(' يوم عمل', ' work days') : '') + '</div></div>' +
       (pct == null ? '' : '<div class="mp-big"><div class="mp-ring" style="--p:' + pct + ';--c:' + col(pct) + '"><b>' + pct + '%</b></div><div><div style="font-weight:800">' + L('نسبة الالتزام', 'Commitment') + '</div>' +
         (tr == null ? '' : '<div class="mp-tr" style="color:' + (tr >= 0 ? '#16a34a' : '#dc2626') + '">' + (tr >= 0 ? '⬆️ ' : '⬇️ ') + Math.abs(tr) + '% ' + L('عن ', 'vs ') + mName(j.prevMonth) + '</div>') + '</div></div>') +
       '</div>' +
@@ -64,5 +73,8 @@
       }).join('') + '</div>' +
       (weak && wp < 95 ? '<div class="mp-tip">💡 ' + weak[5](k[weak[0]]) + '</div>' : '<div class="mp-tip ok">🌟 ' + L('ممتاز! التزامك عالي في كل المؤشرات — استمر.', 'Excellent! You are on track in every indicator — keep it up.') + '</div>')) +
       '</div>';
-  }).catch(function () {});
+    var se = box.querySelector('.mp-m'); if (se) se.onchange = function () { load(se.value); };
+  }).catch(function () { box.style.opacity = ''; });
+  }
+  load('');
 })();
