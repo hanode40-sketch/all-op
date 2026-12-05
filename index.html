@@ -414,13 +414,17 @@
     if(A.role) chips.push('<span class="chip">'+esc(en?(ROLE_EN[A.role]||A.role):A.role)+'</span>');
     (A.garages||[]).slice(0,4).forEach(function(g){ chips.push('<span class="chip">'+esc(en?(G_EN[String(g).replace(/^كراج\s*/,'')]||g):g)+'</span>'); });
     $('hello-s').innerHTML='<span style="display:inline-flex;align-items:center;gap:6px">'+(window.NWIcon?NWIcon('calendar',16):'📅')+esc(date)+'</span>'+chips.join('');
-    var sh=h<8?1:h<16?2:3, start=(sh-1)*8, mins=(h-start)*60+m, left=480-mins;
+    var sh=h<8?1:h<16?2:3, start=(sh-1)*8, mins=(h-start)*60+m, left=480-mins, total=480;
+    var AT=A.att, hm=function(t){var x=new Date(t);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')};
     $('sc-clock').textContent=d.toLocaleTimeString(en?'en-GB':'ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
     $('sc-name').textContent=(en?['','Shift 1','Shift 2','Shift 3']:['','الوردية الأولى','الوردية الثانية','الوردية الثالثة'])[sh];
-    $('sc-fill').style.width=Math.round(mins/480*100)+'%';
+    // الموظف اللي أثبت دوامه: نعرض ورديته الفعلية (من الورديات المسجّلة في النظام)
+    if(AT&&AT.on&&AT.state==='in'&&AT.shiftStart&&AT.shiftEnd){ total=Math.max(1,Math.round((AT.shiftEnd-AT.shiftStart)/60000)); mins=Math.max(0,Math.min(total,Math.round((Date.now()-AT.shiftStart)/60000))); left=Math.max(0,total-mins);
+      if(AT.shiftName) $('sc-name').textContent=AT.shiftName; }
+    $('sc-fill').style.width=Math.round(mins/total*100)+'%';
     $('ts-name').textContent=$('sc-name').textContent; $('ts-clock').textContent=$('sc-clock').textContent; $('ts-fill').style.width=$('sc-fill').style.width;
     var pad=function(n){return String(n).padStart(2,'0')};
-    var rng=pad(start)+':00 – '+pad(start+8===24?24:start+8)+':00';
+    var rng=(AT&&AT.on&&AT.state==='in'&&AT.shiftStart)?hm(AT.shiftStart)+' – '+hm(AT.shiftEnd):pad(start)+':00 – '+pad(start+8===24?24:start+8)+':00';
     var lt=Math.floor(left/60)+(en?'h ':' س ')+(left%60)+(en?'m left':' د متبقية');
     $('sc-foot').innerHTML='<span>'+rng+'</span><span>'+lt+'</span>';
   }
@@ -467,6 +471,7 @@
     window.addEventListener('scroll',chk,{passive:true}); window.addEventListener('resize',chk); chk(); })();
   var n=0, t=setInterval(function(){ upd(); groups(); att(); icons(); if(++n>20) clearInterval(t); },250);  // بعد ما يجهز auth.js
   new MutationObserver(function(){ upd(); att(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  window.addEventListener('nw-att',function(){ setTimeout(upd,30); });
 })();
 </script>
 <script src="stats-widget.js"></script>

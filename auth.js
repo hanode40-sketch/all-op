@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.4';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.5';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -628,7 +628,7 @@
   function attRole() { return ['مرحل', 'مشرف'].indexOf(String(user.r || '').replace(/\u0651/g, '').trim()) > -1; }
   function attCache() { try { var c = JSON.parse(localStorage.getItem(ATT_K) || 'null'); return c && c.u === user.u ? c : null; } catch (e) { return null; } }
   function attSet(j) {
-    var c = { u: user.u, at: Date.now(), on: !!j.on, state: j.state || '', until: j.until || 0, inAt: j.inAt || '', shiftStart: j.shiftStart || 0, shiftEnd: j.shiftEnd || 0, req: j.req || null };
+    var c = { u: user.u, at: Date.now(), on: !!j.on, state: j.state || '', until: j.until || 0, inAt: j.inAt || '', shiftStart: j.shiftStart || 0, shiftEnd: j.shiftEnd || 0, shiftName: j.shiftName || '', req: j.req || null, shifts: j.shifts || (attCache() || {}).shifts || [] };
     try { localStorage.setItem(ATT_K, JSON.stringify(c)); } catch (e) {}
     ATT_ST = c.on ? c.state : ''; api.att = c;
     try { window.dispatchEvent(new Event('nw-att')); } catch (e) {}
@@ -685,8 +685,19 @@
   var ATT_R_LATE = ['ظرف طارئ', 'زحمة / طريق', 'مرض أو مراجعة', 'بتكليف من الإدارة', 'أخرى'];
   var ATT_R_EARLY = ['استئذان بموافقة المشرف / المدير', 'ظرف طارئ', 'مرض أو مراجعة', 'بتكليف من الإدارة', 'أخرى'];
   var ATT_R_EN = { 'ظرف طارئ': 'Emergency', 'زحمة / طريق': 'Traffic / road', 'مرض أو مراجعة': 'Sick / appointment', 'بتكليف من الإدارة': 'Assigned by management', 'أخرى': 'Other', 'استئذان بموافقة المشرف / المدير': 'Permission from supervisor / manager' };
-  function attShiftStartLocal(t) { var d = new Date(t), h = d.getHours() + d.getMinutes() / 60, b = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-    return h >= 22 ? b + 864e5 : h < 6 ? b : h < 14 ? b + 8 * 3600e3 : b + 16 * 3600e3; }
+  // نفس منطق السيرفر: الوردية اللي الدخول فيها بين (البداية − 3 ساعات) والنهاية، والأقرب للبداية
+  var ATT_SH_DEF = [{ id: 's1', name: 'الوردية الأولى', start: '00:00', end: '08:00' }, { id: 's2', name: 'الوردية الثانية', start: '08:00', end: '16:00' }, { id: 's3', name: 'الوردية الثالثة', start: '16:00', end: '00:00' }];
+  function attHm(x) { var p = String(x).split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+  function attPick(t, shifts, id) {
+    var d = new Date(t), base = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), best = null;
+    (shifts && shifts.length ? shifts : ATT_SH_DEF).forEach(function (s) {
+      if (id && s.id !== id) return;
+      var st0 = attHm(s.start), dur = ((attHm(s.end) - st0 + 1440) % 1440 || 1440) * 60e3;
+      [-1, 0, 1].forEach(function (k) { var start = base + k * 864e5 + st0 * 60e3, end = start + dur, sc = Math.abs(t - start) + (t >= start - 3 * 3600e3 && t < end ? 0 : 1e12);
+        if (!best || sc < best.sc) best = { sc: sc, id: s.id, name: s.name, start: start, end: end }; });
+    });
+    return best;
+  }
   function attDur(min, en) { var h = Math.floor(min / 60), m = min % 60; return en ? (h ? h + 'h ' : '') + m + 'm' : (h ? h + ' ساعة ' : '') + (m ? m + ' دقيقة' : ''); }
   function attReasonHtml(opts, en) {
     return '<select class="nwatt-in" data-rs><option value="">' + (en ? '— choose the reason —' : '— اختر السبب —') + '</option>' + opts.map(function (o) { return '<option value="' + esc(o) + '">' + esc(en ? ATT_R_EN[o] || o : o) + '</option>'; }).join('') + '</select>' +
@@ -778,11 +789,19 @@
   // سبب التأخير (دخول بعد بداية الوردية بأكثر من ساعة) أو الخروج المبكر (قبل النهاية بأكثر من 15 دقيقة)
   function attNeedReason(out, en) {
     var now = Date.now(), c = api.att || {};
-    if (!out) { var late = Math.round((now - attShiftStartLocal(now)) / 60000); if (late <= 60) return '';
+    if (!out) { var pk = attPick(now, c.shifts, attShow.sid), late = pk ? Math.round((now - pk.start) / 60000) : 0; if (late <= 60) return '';
       return '<div class="nwatt-rs">⏱ ' + (en ? 'You are ' + attDur(late, en) + ' late for your shift — why?' : 'متأخر عن بداية ورديتك ' + attDur(late, en) + ' — وش السبب؟') + attReasonHtml(ATT_R_LATE, en) + '</div>'; }
-    var end = c.shiftEnd || (attShiftStartLocal(now - 4 * 3600e3) + 8 * 3600e3), early = Math.round((end - now) / 60000); if (early <= 15) return '';
+    var end = c.shiftEnd || now, early = Math.round((end - now) / 60000); if (early <= 15) return '';
     if (c.req && c.req.st === 'موافق') return '<div class="nwatt-ok">✅ ' + (en ? 'Your early leave is approved.' : 'استئذانك معتمد — تقدر تطلع.') + '</div>';
     return '<div class="nwatt-rs">⏱ ' + (en ? 'You are leaving ' + attDur(early, en) + ' before the end of your shift — why?' : 'خروجك قبل نهاية الوردية بـ ' + attDur(early, en) + ' — وش السبب؟') + attReasonHtml(ATT_R_EARLY, en) + '</div>';
+  }
+  // اختيار الوردية في شاشة الدخول (تنختار تلقائياً — ويقدر يغيّرها لو غلط)
+  function attShiftSel(en) {
+    var c = api.att || {}, L = c.shifts && c.shifts.length ? c.shifts : ATT_SH_DEF, pk = attPick(Date.now(), L);
+    attShow.sid = pk ? pk.id : '';
+    if (L.length < 2) return '';
+    return '<label class="nwatt-lb">' + (en ? 'Your shift' : 'ورديتك') + '</label><select class="nwatt-in" data-sh style="margin-bottom:12px">' +
+      L.map(function (s) { return '<option value="' + esc(s.id) + '"' + (pk && s.id === pk.id ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.start) + ' – ' + esc(s.end) + ')</option>'; }).join('') + '</select>';
   }
   function attHide() { if (ATT_BOX) { ATT_BOX.remove(); ATT_BOX = null; document.documentElement.style.overflow = ''; } }
   function attShow(type) {
@@ -799,7 +818,7 @@
     var b = el('div', 'nwatt'); b.setAttribute('data-t', type); b.setAttribute('dir', en ? 'ltr' : 'rtl');
     b.innerHTML = '<div class="nwatt-c"><div class="nwatt-ic">' + (out ? '🏁' : '📸') + '</div><h2>' + T.h + '</h2>' +
       '<div class="nwatt-who">👤 ' + esc(user.n) + ' · ' + esc(user.r || '') + '</div><p>' + T.p + '</p>' +
-      attNeedReason(out, en) +
+      (out ? '' : attShiftSel(en)) + '<div data-rsbox>' + attNeedReason(out, en) + '</div>' +
       '<img class="nwatt-img" alt="">' +
       (ATT_MOBILE ? '<input type="file" accept="image/*" capture="environment" hidden><button class="nwatt-b" data-a="cam">' + T.cam + '</button>' +
         '<button class="nwatt-b go" data-a="send" style="display:none">' + T.send + '</button>'
@@ -808,6 +827,7 @@
       '<div class="nwatt-err"></div>' + (out ? '' : '<button class="nwatt-out" data-a="so">' + T.so + '</button>') + '</div>';
     document.body.appendChild(b); ATT_BOX = b; document.documentElement.style.overflow = 'hidden';
     var q = function (s) { return b.querySelector(s); }, inp = q('input[type=file]'), img = q('.nwatt-img'), shot = null;
+    var shSel = q('[data-sh]'); if (shSel) shSel.onchange = function () { attShow.sid = shSel.value; q('[data-rsbox]').innerHTML = attNeedReason(out, en); };
     function err(m) { var e = q('.nwatt-err'); e.innerHTML = m || ''; e.style.display = m ? 'block' : 'none'; }
     b.addEventListener('click', function (e) {
       var t = e.target.closest('[data-a]'); if (!t) return; var a = t.getAttribute('data-a');
@@ -834,7 +854,7 @@
     function attSend(btn) {
       if (!shot) return; var rs = attReasonGet(b, en); if (rs.err) { err(rs.err); return; }
       btn.disabled = true; btn.textContent = en ? 'Sending...' : 'جاري الإرسال...'; err('');
-      api.call('attSave', { type: out ? 'out' : 'in', reason: rs.reason || '', note: rs.note || '', img: shot.img, age: shot.age + Math.round((Date.now() - shot.t0) / 1000 || 0), dev: navigator.userAgent.slice(0, 120) }).then(function (j) {
+      api.call('attSave', { type: out ? 'out' : 'in', shiftId: out ? '' : (attShow.sid || ''), reason: rs.reason || '', note: rs.note || '', img: shot.img, age: shot.age + Math.round((Date.now() - shot.t0) / 1000 || 0), dev: navigator.userAgent.slice(0, 120) }).then(function (j) {
         if (j && j.ok) { attSet(Object.assign({ on: true }, j)); attHide(); attToast(out ? (en ? '✓ Check-out recorded' : '✓ تم إثبات الخروج — يعطيك العافية') : (en ? '✓ Attendance recorded' : '✓ تم إثبات الدوام')); return; }
         var e = (j && j.error) || '';
         if (e === 'NOT_ENABLED' || /UNKNOWN_ACTION/.test(e)) { attSet({ on: false }); attHide(); return; }
