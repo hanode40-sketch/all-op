@@ -426,6 +426,7 @@
     var pad=function(n){return String(n).padStart(2,'0')};
     var rng=(AT&&AT.on&&AT.state==='in'&&AT.shiftStart)?hm(AT.shiftStart)+' – '+hm(AT.shiftEnd):pad(start)+':00 – '+pad(start+8===24?24:start+8)+':00';
     var lt=Math.floor(left/60)+(en?'h ':' س ')+(left%60)+(en?'m left':' د متبقية');
+    if(AT&&AT.on&&AT.state==='in'&&AT.shiftStart&&Date.now()<AT.shiftStart){ var b4=Math.round((AT.shiftStart-Date.now())/60000); lt=(en?'starts in ':'تبدأ بعد ')+(Math.floor(b4/60)?Math.floor(b4/60)+(en?'h ':' س '):'')+(b4%60)+(en?'m':' د'); }
     $('sc-foot').innerHTML='<span>'+rng+'</span><span>'+lt+'</span>';
   }
   /* أيقونات احترافية بدل الإيموجي */
