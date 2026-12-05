@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.11';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.12';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -692,7 +692,7 @@
   var ATT_R_LATE = ['ظرف طارئ', 'زحمة / طريق', 'مرض أو مراجعة', 'بتكليف من الإدارة', 'أخرى'];
   var ATT_R_EARLY = ['استئذان بموافقة المشرف / المدير', 'ظرف طارئ', 'مرض أو مراجعة', 'بتكليف من الإدارة', 'أخرى'];
   var ATT_R_EN = { 'ظرف طارئ': 'Emergency', 'زحمة / طريق': 'Traffic / road', 'مرض أو مراجعة': 'Sick / appointment', 'بتكليف من الإدارة': 'Assigned by management', 'أخرى': 'Other', 'استئذان بموافقة المشرف / المدير': 'Permission from supervisor / manager' };
-  // نفس منطق السيرفر: الوردية اللي الدخول فيها بين (البداية − 3 ساعات) والنهاية، والأقرب للبداية
+  // نفس منطق السيرفر: الوردية اللي الدخول فيها بين (البداية − ساعة) والنهاية، والأقرب للبداية
   var ATT_SH_DEF = [{ id: 's1', name: 'A', start: '00:00', end: '08:00' }, { id: 's2', name: 'B', start: '08:00', end: '16:00' }, { id: 's3', name: 'C', start: '16:00', end: '00:00' }];
   function attHm(x) { var p = String(x).split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
   function attPick(t, shifts, id) {
@@ -700,7 +700,7 @@
     (shifts && shifts.length ? shifts : ATT_SH_DEF).forEach(function (s) {
       if (id && s.id !== id) return;
       var st0 = attHm(s.start), dur = ((attHm(s.end) - st0 + 1440) % 1440 || 1440) * 60e3;
-      [-1, 0, 1].forEach(function (k) { var start = base + k * 864e5 + st0 * 60e3, end = start + dur, sc = Math.abs(t - start) + (t >= start - 3 * 3600e3 && t < end ? 0 : 1e12);
+      [-1, 0, 1].forEach(function (k) { var start = base + k * 864e5 + st0 * 60e3, end = start + dur, sc = Math.abs(t - start) + (t >= start - 3600e3 && t < end ? 0 : 1e12);
         if (!best || sc < best.sc) best = { sc: sc, id: s.id, name: s.name, start: start, end: end }; });
     });
     return best;
