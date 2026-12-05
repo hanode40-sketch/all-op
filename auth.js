@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.3';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -476,7 +476,7 @@
         '<button class="nwum-i" type="button" data-um="lang">🌐 ' + (en ? 'Language' : 'اللغة') + '<span class="v">' + (en ? 'English' : 'العربية') + ' ⇄ ' + (en ? 'العربية' : 'English') + '</span></button>' +
         '<button class="nwum-i" type="button" data-um="theme">' + (dark ? '🌙' : '☀️') + ' ' + (en ? 'Appearance' : 'الوضع') + '<span class="v">' + (dark ? (en ? 'Dark' : 'ليلي') : (en ? 'Light' : 'نهاري')) + ' ⇄ ' + (dark ? (en ? 'Light' : 'نهاري') : (en ? 'Dark' : 'ليلي')) + '</span></button>' +
         (user.r === 'مدير' || user.r === 'مدير تنفيذي' ? '<a class="nwum-i" href="' + HOME_URL + 'settings.html">⚙️ ' + (en ? 'Settings' : 'الإعدادات') + '</a>' : '') +
-        (ATT_ST === 'in' ? '<button class="nwum-i" type="button" data-um="attout">📸 ' + (en ? 'Check-out proof (end of shift)' : 'إثبات الخروج (نهاية الدوام)') + '</button>' : '') +
+        (ATT_ST === 'in' ? '<button class="nwum-i" type="button" data-um="attreq">📝 ' + (en ? 'Request early leave' : 'طلب استئذان') + '</button><button class="nwum-i" type="button" data-um="attout">📸 ' + (en ? 'Check-out proof (end of shift)' : 'إثبات الخروج (نهاية الدوام)') + '</button>' : '') +
         '<div class="nwum-sep"></div><button class="nwum-i out" type="button" data-um="out">🚪 ' + (en ? 'Sign out' : 'تسجيل الخروج') + '</button></div>';
       UM.classList.toggle('open', open);
     }
@@ -487,6 +487,7 @@
       if (a === 'lang') { toggleLang(); setTimeout(render, 80); }
       else if (a === 'theme') { toggleTheme(); setTimeout(render, 40); }
       else if (a === 'attout') { UM.classList.remove('open'); attShow('out'); }
+      else if (a === 'attreq') { UM.classList.remove('open'); attReqShow(); }
       else if (a === 'out') { UM.classList.remove('open'); var en = false; try { en = localStorage.getItem('hubLang') === 'en'; } catch (x) {} if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); }
     });
     document.addEventListener('click', function (e) { if (UM && !UM.contains(e.target)) UM.classList.remove('open'); });
@@ -627,7 +628,7 @@
   function attRole() { return ['مرحل', 'مشرف'].indexOf(String(user.r || '').replace(/\u0651/g, '').trim()) > -1; }
   function attCache() { try { var c = JSON.parse(localStorage.getItem(ATT_K) || 'null'); return c && c.u === user.u ? c : null; } catch (e) { return null; } }
   function attSet(j) {
-    var c = { u: user.u, at: Date.now(), on: !!j.on, state: j.state || '', until: j.until || 0, inAt: j.inAt || '' };
+    var c = { u: user.u, at: Date.now(), on: !!j.on, state: j.state || '', until: j.until || 0, inAt: j.inAt || '', shiftStart: j.shiftStart || 0, shiftEnd: j.shiftEnd || 0, req: j.req || null };
     try { localStorage.setItem(ATT_K, JSON.stringify(c)); } catch (e) {}
     ATT_ST = c.on ? c.state : ''; api.att = c;
     try { window.dispatchEvent(new Event('nw-att')); } catch (e) {}
@@ -636,7 +637,7 @@
   }
   function attNeed(c) { return c && c.on && (c.state === 'need' || (c.state === 'grace' && Date.now() > c.until)); }
   function attGate(force) {
-    if (!attRole()) return;
+    if (!attRole()) { attMgrBar(); return; }
     var c = attCache();
     if (c && !force && Date.now() - c.at < 10 * 60e3 && !(c.state === 'grace' && Date.now() > c.until)) {
       ATT_ST = c.on ? c.state : ''; api.att = c; attPill(); attBar();
@@ -667,10 +668,72 @@
     var lv = h >= 12 ? ['#fdecea', '#b91c1c', '#fca5a5'] : h >= 8 ? ['#fff7ed', '#9a3412', '#fdba74'] : ['#ecfdf5', '#065f46', '#a7f3d0'];
     var msg = en ? (h >= 8 ? '⏰ You have been on duty for ' + dur + ' — don\'t forget your check-out proof before you leave.' : '🟢 On duty since ' + String(c.inAt).slice(11) + ' (' + dur + ') — record your check-out proof at the end of the shift.')
       : (h >= 8 ? '⏰ صار لك مداوم ' + dur + ' — لا تنسى <b>إثبات الخروج</b> قبل ما تطلع.' : '🟢 مداوم من الساعة <b>' + String(c.inAt).slice(11) + '</b> (' + dur + ') — في نهاية الوردية سجّل <b>إثبات الخروج</b>.');
+    var rq = c.req, rqTxt = '';
+    if (rq) rqTxt = '<div style="margin-top:6px;font-size:13px;font-weight:700">' + (rq.st === 'بانتظار الموافقة' ? '📝 ' + (en ? 'Leave request at ' + esc(rq.leave) + ' — waiting for approval' : 'طلب استئذانك الساعة ' + esc(rq.leave) + ' — بانتظار موافقة المدير ⏳')
+      : rq.st === 'موافق' ? '✅ ' + (en ? 'Leave approved at ' + esc(rq.leave) + ' — record your check-out proof when you leave' : 'تمت الموافقة على استئذانك الساعة ' + esc(rq.leave) + ' — سجّل إثبات الخروج وقت ما تطلع')
+      : rq.st === 'مرفوض' ? '❌ ' + (en ? 'Leave request rejected' : 'طلب الاستئذان مرفوض') : '') + (rq.reply ? ' · ' + esc(rq.reply) : '') + '</div>';
+    var bs = 'font:inherit;font-weight:800;font-size:14px;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;white-space:nowrap;';
     box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:' + lv[0] + ';color:' + lv[1] + ';border:1px solid ' + lv[2] + ';font-size:14px;line-height:1.7">' +
-      '<span>' + msg + '</span><button type="button" data-attout style="font:inherit;font-weight:800;font-size:14px;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:' + lv[1] + ';color:#fff;white-space:nowrap">📸 ' + (en ? 'Check-out proof' : 'إثبات الخروج') + '</button></div>';
+      '<span>' + msg + rqTxt + '</span><span style="display:flex;gap:8px;flex-wrap:wrap">' +
+      (rq && /^موافق/.test(rq.st) ? '' : '<button type="button" data-attreq style="' + bs + 'background:transparent;color:' + lv[1] + ';border:1.5px solid ' + lv[1] + '">📝 ' + (rq && rq.st === 'بانتظار الموافقة' ? (en ? 'Edit request' : 'تعديل الطلب') : (en ? 'Request leave' : 'طلب استئذان')) + '</button>') +
+      '<button type="button" data-attout style="' + bs + 'background:' + lv[1] + ';color:#fff">📸 ' + (en ? 'Check-out proof' : 'إثبات الخروج') + '</button></span></div>';
     box.querySelector('[data-attout]').onclick = function () { attShow('out'); };
+    var rb = box.querySelector('[data-attreq]'); if (rb) rb.onclick = function () { attReqShow(); };
     clearTimeout(attBar.t); attBar.t = setTimeout(attBar, 60e3);
+  }
+  var ATT_R_LATE = ['ظرف طارئ', 'زحمة / طريق', 'مرض أو مراجعة', 'بتكليف من الإدارة', 'أخرى'];
+  var ATT_R_EARLY = ['استئذان بموافقة المشرف / المدير', 'ظرف طارئ', 'مرض أو مراجعة', 'بتكليف من الإدارة', 'أخرى'];
+  var ATT_R_EN = { 'ظرف طارئ': 'Emergency', 'زحمة / طريق': 'Traffic / road', 'مرض أو مراجعة': 'Sick / appointment', 'بتكليف من الإدارة': 'Assigned by management', 'أخرى': 'Other', 'استئذان بموافقة المشرف / المدير': 'Permission from supervisor / manager' };
+  function attShiftStartLocal(t) { var d = new Date(t), h = d.getHours() + d.getMinutes() / 60, b = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    return h >= 22 ? b + 864e5 : h < 6 ? b : h < 14 ? b + 8 * 3600e3 : b + 16 * 3600e3; }
+  function attDur(min, en) { var h = Math.floor(min / 60), m = min % 60; return en ? (h ? h + 'h ' : '') + m + 'm' : (h ? h + ' ساعة ' : '') + (m ? m + ' دقيقة' : ''); }
+  function attReasonHtml(opts, en) {
+    return '<select class="nwatt-in" data-rs><option value="">' + (en ? '— choose the reason —' : '— اختر السبب —') + '</option>' + opts.map(function (o) { return '<option value="' + esc(o) + '">' + esc(en ? ATT_R_EN[o] || o : o) + '</option>'; }).join('') + '</select>' +
+      '<input class="nwatt-in" data-nt maxlength="300" placeholder="' + (en ? 'Note (who approved / details)' : 'ملاحظة (مين وافق / التفاصيل)') + '">';
+  }
+  function attReasonGet(b, en) {
+    var s = b.querySelector('[data-rs]'); if (!s) return {};
+    var r = s.value, n = b.querySelector('[data-nt]').value.trim();
+    if (!r) return { err: en ? 'Choose the reason first.' : 'اختر السبب أول.' };
+    if ((r === 'أخرى' || /بموافقة/.test(r)) && !n) return { err: r === 'أخرى' ? (en ? 'Write the reason in the note.' : 'اكتب السبب في الملاحظة.') : (en ? 'Write who approved in the note.' : 'اكتب اسم اللي وافق في الملاحظة.') };
+    return { reason: r, note: n };
+  }
+  /* طلب استئذان مسبق — يوصل للمدير، ولو وافق يطلع الموظف بدون ما يُسأل عن السبب */
+  function attReqShow() {
+    if (!document.getElementById('nwatt-css')) { var st = el('style'); st.id = 'nwatt-css'; st.textContent = attCss; document.head.appendChild(st); }
+    var en = attEn(), c = api.att || {}, rq = c.req && c.req.st === 'بانتظار الموافقة' ? c.req : null, d = new Date(Date.now() + 30 * 60e3);
+    var def = rq ? rq.leave : String(d.getHours()).padStart(2, '0') + ':' + String(Math.ceil(d.getMinutes() / 5) * 5 % 60).padStart(2, '0');
+    var b = el('div', 'nwatt'); b.setAttribute('dir', en ? 'ltr' : 'rtl');
+    b.innerHTML = '<div class="nwatt-c"><div class="nwatt-ic">📝</div><h2>' + (en ? 'Request early leave' : 'طلب استئذان') + '</h2>' +
+      '<p>' + (en ? 'Your request goes to the manager. If approved, you can check out early without a reason prompt.' : 'الطلب يوصل للمدير، ولو وافق تقدر تطلع قبل نهاية الوردية وتسجّل إثبات الخروج بدون ما يسألك عن السبب.') +
+      (c.shiftEnd ? '<br><b>' + (en ? 'Shift ends at ' : 'ورديتك تنتهي الساعة ') + new Date(c.shiftEnd).toTimeString().slice(0, 5) + '</b>' : '') + '</p>' +
+      '<label class="nwatt-lb">' + (en ? 'Leave time' : 'وقت الخروج المطلوب') + '</label><input class="nwatt-in" type="time" data-tm value="' + esc(def) + '">' +
+      '<label class="nwatt-lb">' + (en ? 'Reason' : 'السبب') + '</label>' + attReasonHtml(ATT_R_EARLY.slice(1), en).replace('placeholder="' + (en ? 'Note (who approved / details)' : 'ملاحظة (مين وافق / التفاصيل)') + '"', 'placeholder="' + (en ? 'Details (optional)' : 'التفاصيل (اختياري)') + '"') +
+      '<button class="nwatt-b go" data-a="send">' + (en ? 'Send request' : 'إرسال الطلب') + '</button><button class="nwatt-b lt" data-a="x">' + (en ? 'Cancel' : 'إلغاء') + '</button><div class="nwatt-err"></div></div>';
+    document.body.appendChild(b);
+    if (rq) { b.querySelector('[data-rs]').value = rq.reason; }
+    b.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-a]'); if (!t) return;
+      if (t.getAttribute('data-a') === 'x') { b.remove(); return; }
+      var er = b.querySelector('.nwatt-err'), r = attReasonGet(b, en), tm = b.querySelector('[data-tm]').value;
+      if (!tm) r = { err: en ? 'Choose the time.' : 'اختر الوقت.' };
+      if (r.err) { er.textContent = r.err; er.style.display = 'block'; return; }
+      t.disabled = true; er.style.display = 'none';
+      api.call('attReq', { leave: tm, reason: r.reason, note: r.note }).then(function (j) {
+        if (j && j.ok) { attSet(Object.assign({ on: true }, j)); b.remove(); attToast(en ? '✓ Request sent to the manager' : '✓ وصل طلبك للمدير — بتشوف الرد في الصفحة الرئيسية'); return; }
+        t.disabled = false; er.textContent = (en ? 'Could not send: ' : 'تعذّر الإرسال: ') + ((j && j.error) || ''); er.style.display = 'block';
+      }).catch(function () { t.disabled = false; er.textContent = en ? 'No connection — try again.' : 'النت ضعيف — جرّب مرة ثانية.'; er.style.display = 'block'; });
+    });
+  }
+  // المدير: تنبيه في الرئيسية بطلبات الاستئذان المعلّقة
+  function attMgrBar() {
+    var box = document.getElementById('nw-attbar'); if (!box || ['مدير', 'مدير تنفيذي'].indexOf(String(user.r || '').trim()) < 0) return;
+    api.call('attPending', {}).then(function (j) {
+      if (!j || !j.ok || !j.n) { box.innerHTML = ''; return; }
+      var en = attEn();
+      box.innerHTML = '<a href="' + HOME_URL + 'attendance.html#req" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;font-size:14.5px;font-weight:700;text-decoration:none">' +
+        '<span>📝 ' + (en ? j.n + ' early-leave request(s) waiting for your approval' : 'عندك ' + j.n + ' طلب استئذان بانتظار موافقتك') + '</span><span style="white-space:nowrap">' + (en ? 'Review ›' : 'مراجعة ‹') + '</span></a>';
+    }).catch(function () {});
   }
   function attEn() { try { return localStorage.getItem('hubLang') === 'en'; } catch (e) { return false; } }
   var attCss = '.nwatt{position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}' +
@@ -684,7 +747,20 @@
     '.nwatt-b:disabled{opacity:.55;cursor:wait}.nwatt-err{display:none;margin-top:10px;padding:10px;border-radius:10px;background:#fdecea;color:#b91c1c;font-size:13.5px;font-weight:700;line-height:1.7}' +
     '.nwatt-out{display:inline-block;margin-top:14px;font-size:12.5px;color:#64748b;background:none;border:0;text-decoration:underline;cursor:pointer;font-family:inherit}' +
     '.nwatt-pill{position:fixed;bottom:14px;inset-inline-start:14px;z-index:99990;border:0;border-radius:999px;padding:10px 16px;background:#13274f;color:#fff;font:700 13px Tahoma,Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer}' +
+    '.nwatt-in{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-top:8px;background:#fff;color:#0f172a}html[data-theme="dark"] .nwatt-in{background:#0b1220;color:#e5e7eb;border-color:#334155}' +
+    '.nwatt-lb{display:block;text-align:start;font-size:12.5px;font-weight:700;color:#64748b;margin-top:10px}' +
+    '.nwatt-rs{text-align:start;margin:0 0 12px;padding:12px;border-radius:12px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:14px;font-weight:700}html[data-theme="dark"] .nwatt-rs{background:#3a2a10;border-color:#9a3412;color:#fdba74}' +
+    '.nwatt-ok{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:14px;font-weight:700}' +
     '@media print{.nwatt-pill{display:none}}';
+  // سبب التأخير (دخول بعد بداية الوردية بأكثر من ساعة) أو الخروج المبكر (قبل النهاية بأكثر من 15 دقيقة)
+  function attNeedReason(out, en) {
+    var now = Date.now(), c = api.att || {};
+    if (!out) { var late = Math.round((now - attShiftStartLocal(now)) / 60000); if (late <= 60) return '';
+      return '<div class="nwatt-rs">⏱ ' + (en ? 'You are ' + attDur(late, en) + ' late for your shift — why?' : 'متأخر عن بداية ورديتك ' + attDur(late, en) + ' — وش السبب؟') + attReasonHtml(ATT_R_LATE, en) + '</div>'; }
+    var end = c.shiftEnd || (attShiftStartLocal(now - 4 * 3600e3) + 8 * 3600e3), early = Math.round((end - now) / 60000); if (early <= 15) return '';
+    if (c.req && c.req.st === 'موافق') return '<div class="nwatt-ok">✅ ' + (en ? 'Your early leave is approved.' : 'استئذانك معتمد — تقدر تطلع.') + '</div>';
+    return '<div class="nwatt-rs">⏱ ' + (en ? 'You are leaving ' + attDur(early, en) + ' before the end of your shift — why?' : 'خروجك قبل نهاية الوردية بـ ' + attDur(early, en) + ' — وش السبب؟') + attReasonHtml(ATT_R_EARLY, en) + '</div>';
+  }
   function attHide() { if (ATT_BOX) { ATT_BOX.remove(); ATT_BOX = null; document.documentElement.style.overflow = ''; } }
   function attShow(type) {
     if (ATT_BOX && ATT_BOX.getAttribute('data-t') === type) return;
@@ -700,6 +776,7 @@
     var b = el('div', 'nwatt'); b.setAttribute('data-t', type); b.setAttribute('dir', en ? 'ltr' : 'rtl');
     b.innerHTML = '<div class="nwatt-c"><div class="nwatt-ic">' + (out ? '🏁' : '📸') + '</div><h2>' + T.h + '</h2>' +
       '<div class="nwatt-who">👤 ' + esc(user.n) + ' · ' + esc(user.r || '') + '</div><p>' + T.p + '</p>' +
+      attNeedReason(out, en) +
       '<img class="nwatt-img" alt="">' +
       (ATT_MOBILE ? '<input type="file" accept="image/*" capture="environment" hidden><button class="nwatt-b" data-a="cam">' + T.cam + '</button>' +
         '<button class="nwatt-b go" data-a="send" style="display:none">' + T.send + '</button>'
@@ -732,8 +809,9 @@
       im.src = u;
     };
     function attSend(btn) {
-      if (!shot) return; btn.disabled = true; btn.textContent = en ? 'Sending...' : 'جاري الإرسال...'; err('');
-      api.call('attSave', { type: out ? 'out' : 'in', img: shot.img, age: shot.age + Math.round((Date.now() - shot.t0) / 1000 || 0), dev: navigator.userAgent.slice(0, 120) }).then(function (j) {
+      if (!shot) return; var rs = attReasonGet(b, en); if (rs.err) { err(rs.err); return; }
+      btn.disabled = true; btn.textContent = en ? 'Sending...' : 'جاري الإرسال...'; err('');
+      api.call('attSave', { type: out ? 'out' : 'in', reason: rs.reason || '', note: rs.note || '', img: shot.img, age: shot.age + Math.round((Date.now() - shot.t0) / 1000 || 0), dev: navigator.userAgent.slice(0, 120) }).then(function (j) {
         if (j && j.ok) { attSet(Object.assign({ on: true }, j)); attHide(); attToast(out ? (en ? '✓ Check-out recorded' : '✓ تم إثبات الخروج — يعطيك العافية') : (en ? '✓ Attendance recorded' : '✓ تم إثبات الدوام')); return; }
         var e = (j && j.error) || '';
         if (e === 'NOT_ENABLED' || /UNKNOWN_ACTION/.test(e)) { attSet({ on: false }); attHide(); return; }
