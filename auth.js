@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.3';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.4';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -637,7 +637,8 @@
   }
   function attNeed(c) { return c && c.on && (c.state === 'need' || (c.state === 'grace' && Date.now() > c.until)); }
   function attGate(force) {
-    if (!attRole()) { attMgrBar(); return; }
+    attMgrBar();
+    if (!attRole()) return;
     var c = attCache();
     if (c && !force && Date.now() - c.at < 10 * 60e3 && !(c.state === 'grace' && Date.now() > c.until)) {
       ATT_ST = c.on ? c.state : ''; api.att = c; attPill(); attBar();
@@ -725,14 +726,36 @@
       }).catch(function () { t.disabled = false; er.textContent = en ? 'No connection — try again.' : 'النت ضعيف — جرّب مرة ثانية.'; er.style.display = 'block'; });
     });
   }
-  // المدير: تنبيه في الرئيسية بطلبات الاستئذان المعلّقة
+  // المدير والمشرف: طلبات الاستئذان المعلّقة في الرئيسية — موافقة / رفض مباشرة (المشرف: مرحّلين كراجه)
   function attMgrBar() {
-    var box = document.getElementById('nw-attbar'); if (!box || ['مدير', 'مدير تنفيذي'].indexOf(String(user.r || '').trim()) < 0) return;
+    var anchor = document.getElementById('nw-attbar'), role = String(user.r || '').replace(/\u0651/g, '').trim();
+    if (!anchor || ['مدير', 'مشرف'].indexOf(role) < 0) return;
+    if (attMgrBar.t && Date.now() - attMgrBar.t < 60e3) return; attMgrBar.t = Date.now();
+    var box = document.getElementById('nw-attreq');
+    if (!box) { box = el('div'); box.id = 'nw-attreq'; anchor.parentNode.insertBefore(box, anchor.nextSibling); }
     api.call('attPending', {}).then(function (j) {
       if (!j || !j.ok || !j.n) { box.innerHTML = ''; return; }
-      var en = attEn();
-      box.innerHTML = '<a href="' + HOME_URL + 'attendance.html#req" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;font-size:14.5px;font-weight:700;text-decoration:none">' +
-        '<span>📝 ' + (en ? j.n + ' early-leave request(s) waiting for your approval' : 'عندك ' + j.n + ' طلب استئذان بانتظار موافقتك') + '</span><span style="white-space:nowrap">' + (en ? 'Review ›' : 'مراجعة ‹') + '</span></a>';
+      var en = attEn(), bs = 'font:inherit;font-size:13px;font-weight:800;border-radius:9px;padding:7px 12px;cursor:pointer;';
+      box.innerHTML = '<div style="margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;font-size:14px">' +
+        '<div style="font-weight:800;margin-bottom:6px">📝 ' + (en ? j.n + ' early-leave request(s) waiting for your approval' : 'عندك ' + j.n + ' طلب استئذان بانتظار موافقتك') + '</div>' +
+        (j.list || []).map(function (r) {
+          return '<div data-rid="' + esc(r.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px dashed #bfdbfe">' +
+            '<div style="line-height:1.7"><b dir="auto">' + esc(r.n) + '</b> <span style="opacity:.75;font-size:12.5px">' + esc(r.r) + (r.g ? ' · ' + esc(r.g) : '') + '</span><br>' +
+            (en ? 'Leave at ' : 'يطلع الساعة ') + '<b>' + esc(r.leave) + '</b> — ' + esc(r.reason) + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') + '</div>' +
+            '<div style="display:flex;gap:6px"><button type="button" data-rq="1" style="' + bs + 'border:0;background:#15803d;color:#fff">✅ ' + (en ? 'Approve' : 'موافقة') + '</button>' +
+            '<button type="button" data-rq="0" style="' + bs + 'border:1px solid #fca5a5;background:#fff;color:#b91c1c">❌ ' + (en ? 'Reject' : 'رفض') + '</button></div></div>';
+        }).join('') + (role === 'مدير' ? '<a href="' + HOME_URL + 'attendance.html#req" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#1e40af">' + (en ? 'Open attendance page ›' : 'فتح صفحة إثبات الدوام ‹') + '</a>' : '') + '</div>';
+      box.querySelectorAll('[data-rq]').forEach(function (b) {
+        b.onclick = function () {
+          var row = b.closest('[data-rid]'), ok = b.getAttribute('data-rq') === '1';
+          var reply = prompt(ok ? (en ? 'Note to the employee (optional):' : 'ملاحظة للموظف (اختياري):') : (en ? 'Reason for rejecting (optional):' : 'سبب الرفض (اختياري):'), ''); if (reply === null) return;
+          row.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+          api.call('attReqDecide', { id: row.getAttribute('data-rid'), ok: ok, reply: reply }).then(function (r) {
+            if (r && (r.ok || r.error === 'DONE')) { attToast(ok ? (en ? '✓ Approved' : '✓ تمت الموافقة') : (en ? '✓ Rejected' : '✓ تم الرفض')); attMgrBar.t = 0; attMgrBar(); return; }
+            alert((en ? 'Could not save: ' : 'تعذّر الحفظ: ') + ((r && r.error) || '')); row.querySelectorAll('button').forEach(function (x) { x.disabled = false; });
+          }).catch(function () { row.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); });
+        };
+      });
     }).catch(function () {});
   }
   function attEn() { try { return localStorage.getItem('hubLang') === 'en'; } catch (e) { return false; } }
