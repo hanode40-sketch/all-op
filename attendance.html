@@ -227,7 +227,7 @@ const gList=()=>[...new Set((DATA?DATA.staff:[]).flatMap(p=>String(p.g||'').spli
 function shDraw(){
   const G=gList();
   $('shT').innerHTML=`<thead><tr><th>${L('اسم الوردية','Shift name')}</th><th>${L('من','From')}</th><th>${L('إلى','To')}</th><th>${L('الكراجات','Depots')}</th><th class="num">${L('مفعّلة','Active')}</th><th></th></tr></thead><tbody>`+
-    SH.map((s,i)=>`<tr data-i="${i}"><td><input type="text" data-k="name" value="${esc(s.name)}" maxlength="40"></td><td><input type="time" data-k="start" value="${esc(s.start)}"></td><td><input type="time" data-k="end" value="${esc(s.end)}"></td>
+    SH.map((s,i)=>`<tr data-i="${i}"><td><input type="text" data-k="name" value="${esc(s.name)}" maxlength="40" placeholder="${L('مثال: D','e.g. D')}"></td><td><input type="time" data-k="start" value="${esc(s.start)}"></td><td><input type="time" data-k="end" value="${esc(s.end)}"></td>
       <td style="white-space:normal;min-width:220px">${G.map(g=>`<label class="gch"><input type="checkbox" data-g="${esc(g)}" ${(s.g||[]).includes(g)?'checked':''}>${esc(g)}</label>`).join('')||'<span class="muted sm">'+L('كل الكراجات','All depots')+'</span>'}</td>
       <td class="num"><label class="sw"><input type="checkbox" data-k="on" ${s.on?'checked':''}><span></span></label></td>
       <td><button class="ab n" data-del="${i}">🗑</button></td></tr>`).join('')+'</tbody>';

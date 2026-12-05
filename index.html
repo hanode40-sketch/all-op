@@ -417,10 +417,10 @@
     var sh=h<8?1:h<16?2:3, start=(sh-1)*8, mins=(h-start)*60+m, left=480-mins, total=480;
     var AT=A.att, hm=function(t){var x=new Date(t);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')};
     $('sc-clock').textContent=d.toLocaleTimeString(en?'en-GB':'ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
-    $('sc-name').textContent=(en?['','Shift 1','Shift 2','Shift 3']:['','الوردية الأولى','الوردية الثانية','الوردية الثالثة'])[sh];
+    $('sc-name').textContent=(en?'Shift ':'الوردية ')+['','C','A','B'][sh];
     // الموظف اللي أثبت دوامه: نعرض ورديته الفعلية (من الورديات المسجّلة في النظام)
     if(AT&&AT.on&&AT.state==='in'&&AT.shiftStart&&AT.shiftEnd){ total=Math.max(1,Math.round((AT.shiftEnd-AT.shiftStart)/60000)); mins=Math.max(0,Math.min(total,Math.round((Date.now()-AT.shiftStart)/60000))); left=Math.max(0,total-mins);
-      if(AT.shiftName) $('sc-name').textContent=AT.shiftName; }
+      if(AT.shiftName) $('sc-name').textContent=(/^[A-Za-z0-9]{1,3}$/.test(AT.shiftName)?(en?'Shift ':'الوردية '):'')+AT.shiftName; }
     $('sc-fill').style.width=Math.round(mins/total*100)+'%';
     $('ts-name').textContent=$('sc-name').textContent; $('ts-clock').textContent=$('sc-clock').textContent; $('ts-fill').style.width=$('sc-fill').style.width;
     var pad=function(n){return String(n).padStart(2,'0')};
