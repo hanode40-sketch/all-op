@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-11-29.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -369,6 +369,7 @@
     { ik: 'logS', g: 4, t: 'trip',        log: 1, ic: '🛠️', ar: 'سجل حافلات الإسناد', en: 'Support Bus Log', url: 'https://hanode40-sketch.github.io/trip/#log' },
     { ik: 'logH', g: 4, t: 'shift',       log: 1, ic: '🔄', ar: 'سجل التسليمات',      en: 'Handover Log',       url: 'https://hanode40-sketch.github.io/shift_handover/#log' },
     { ik: 'staff', g: 3, t: 'staff', ic: '🧑‍💼', ar: 'إدارة موظفي التشغيل', en: 'Operations Staff', url: HOME_URL + 'staff.html' },
+    { ik: 'att', g: 3, t: 'staff', ic: '📸', ar: 'إثبات الدوام', en: 'Attendance Proof', url: HOME_URL + 'attendance.html' },
     { ik: 'performance', g: 3, t: 'performance', ic: '📊', ar: 'أداء الموظفين',       en: 'Staff Performance', url: HOME_URL + 'performance.html' },
     { ik: 'stats', g: 3, t: 'stats',       ic: '📈', ar: 'إحصائيات العمل',      en: 'Work Statistics',   url: HOME_URL + 'stats.html' },
     { ik: 'kpi', g: 3, t: 'kpi',         ic: '🎯', ar: 'المؤشرات التشغيلية',  en: 'Operational KPIs',  url: HOME_URL + 'kpi.html' },
@@ -475,6 +476,7 @@
         '<button class="nwum-i" type="button" data-um="lang">🌐 ' + (en ? 'Language' : 'اللغة') + '<span class="v">' + (en ? 'English' : 'العربية') + ' ⇄ ' + (en ? 'العربية' : 'English') + '</span></button>' +
         '<button class="nwum-i" type="button" data-um="theme">' + (dark ? '🌙' : '☀️') + ' ' + (en ? 'Appearance' : 'الوضع') + '<span class="v">' + (dark ? (en ? 'Dark' : 'ليلي') : (en ? 'Light' : 'نهاري')) + ' ⇄ ' + (dark ? (en ? 'Light' : 'نهاري') : (en ? 'Dark' : 'ليلي')) + '</span></button>' +
         (user.r === 'مدير' || user.r === 'مدير تنفيذي' ? '<a class="nwum-i" href="' + HOME_URL + 'settings.html">⚙️ ' + (en ? 'Settings' : 'الإعدادات') + '</a>' : '') +
+        (ATT_ST === 'in' ? '<button class="nwum-i" type="button" data-um="attout">📸 ' + (en ? 'Check-out proof (end of shift)' : 'إثبات الخروج (نهاية الدوام)') + '</button>' : '') +
         '<div class="nwum-sep"></div><button class="nwum-i out" type="button" data-um="out">🚪 ' + (en ? 'Sign out' : 'تسجيل الخروج') + '</button></div>';
       UM.classList.toggle('open', open);
     }
@@ -484,12 +486,14 @@
       var a = b.getAttribute('data-um');
       if (a === 'lang') { toggleLang(); setTimeout(render, 80); }
       else if (a === 'theme') { toggleTheme(); setTimeout(render, 40); }
+      else if (a === 'attout') { UM.classList.remove('open'); attShow('out'); }
       else if (a === 'out') { UM.classList.remove('open'); var en = false; try { en = localStorage.getItem('hubLang') === 'en'; } catch (x) {} if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); }
     });
     document.addEventListener('click', function (e) { if (UM && !UM.contains(e.target)) UM.classList.remove('open'); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') UM.classList.remove('open'); });
     window.addEventListener('storage', function (ev) { if (ev.key === 'hubLang' || ev.key === THEME_KEY) setTimeout(render, 60); });
     window.addEventListener('nw-theme', function () { setTimeout(render, 40); });
+    window.addEventListener('nw-att', function () { setTimeout(render, 20); });
     new MutationObserver(function () { render(); }).observe(root, { attributes: true, attributeFilter: ['dir', 'lang', 'data-theme', 'data-nw-dark'] });
     render();
   }
@@ -611,8 +615,121 @@
     scheduleExpiry();
     startIdleWatch();
     setTimeout(freshCheck, 1500);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) freshCheck(); });
+    try { attGate(); } catch (e) { console.error(e); }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { freshCheck(); try { attGate(); } catch (e) {} } });
   }
+
+  /* ---------- إثبات الدوام (المرحّل والمشرف — لمن فعّله المدير) ----------
+     بداية الوردية: شاشة إجبارية — يصوّر جهاز البصمة (Check-In) قبل ما يستخدم أي برنامج
+     نهاية الوردية: «إثبات الخروج» من قائمة المستخدم. الوقت ينسجل من السيرفر */
+  var ATT_K = 'nwAtt1', ATT_ST = '', ATT_BOX = null;
+  var ATT_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
+  function attRole() { return ['مرحل', 'مشرف'].indexOf(String(user.r || '').replace(/\u0651/g, '').trim()) > -1; }
+  function attCache() { try { var c = JSON.parse(localStorage.getItem(ATT_K) || 'null'); return c && c.u === user.u ? c : null; } catch (e) { return null; } }
+  function attSet(j) {
+    var c = { u: user.u, at: Date.now(), on: !!j.on, state: j.state || '', until: j.until || 0, inAt: j.inAt || '' };
+    try { localStorage.setItem(ATT_K, JSON.stringify(c)); } catch (e) {}
+    ATT_ST = c.on ? c.state : ''; api.att = c;
+    try { window.dispatchEvent(new Event('nw-att')); } catch (e) {}
+    attPill();
+    return c;
+  }
+  function attNeed(c) { return c && c.on && (c.state === 'need' || (c.state === 'grace' && Date.now() > c.until)); }
+  function attGate(force) {
+    if (!attRole()) return;
+    var c = attCache();
+    if (c && !force && Date.now() - c.at < 10 * 60e3 && !(c.state === 'grace' && Date.now() > c.until)) {
+      ATT_ST = c.on ? c.state : ''; api.att = c; attPill();
+      if (attNeed(c)) attShow('in');
+      return;
+    }
+    if (attNeed(c)) attShow('in');                                    // آخر حالة معروفة: لازم يثبت — نعرض الشاشة لين يرد السيرفر
+    return api.call('attStatus', {}).then(function (j) {
+      if (!j || !j.ok) { if (j && /UNKNOWN_ACTION/.test(j.error || '')) attHide(); return; }   // سيرفر قديم = بدون إثبات
+      c = attSet(j);
+      if (attNeed(c)) attShow('in'); else if (ATT_BOX && ATT_BOX.getAttribute('data-t') === 'in') attHide();
+    }).catch(function () {});                                         // النت مقطوع: ما نوقف الشغل
+  }
+  // زر عائم لإثبات الخروج — للصفحات اللي ما فيها قائمة المستخدم
+  function attPill() {
+    var p = document.getElementById('nwatt-pill');
+    if (ATT_ST !== 'in' || root.classList.contains('nws-um') || !document.body) { if (p) p.remove(); return; }
+    if (p) return;
+    p = el('button', 'nwatt-pill', '📸 ' + (attEn() ? 'Check-out' : 'إثبات الخروج')); p.id = 'nwatt-pill'; p.type = 'button';
+    p.onclick = function () { attShow('out'); }; document.body.appendChild(p);
+  }
+  function attEn() { try { return localStorage.getItem('hubLang') === 'en'; } catch (e) { return false; } }
+  var attCss = '.nwatt{position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}' +
+    '.nwatt-c{background:#fff;color:#0f172a;border-radius:20px;max-width:440px;width:100%;padding:22px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)}' +
+    'html[data-theme="dark"] .nwatt-c{background:#111a2b;color:#e5e7eb}' +
+    '.nwatt-c h2{margin:6px 0 6px;font-size:20px}.nwatt-c p{margin:0 0 12px;font-size:14px;line-height:1.8;color:#475569}html[data-theme="dark"] .nwatt-c p{color:#94a3b8}' +
+    '.nwatt-ic{font-size:44px;line-height:1}.nwatt-who{font-size:13px;font-weight:700;color:#64748b;margin-bottom:12px}' +
+    '.nwatt-img{display:none;width:100%;max-height:42vh;object-fit:contain;border-radius:12px;border:2px solid #e2e8f0;margin:0 0 12px;background:#f8fafc}' +
+    '.nwatt-b{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;font-weight:800;border:0;border-radius:14px;padding:15px;margin-top:8px;cursor:pointer;background:#13274f;color:#fff}' +
+    '.nwatt-b.go{background:#15803d}.nwatt-b.lt{background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0}html[data-theme="dark"] .nwatt-b.lt{background:#1e293b;color:#e5e7eb;border-color:#334155}' +
+    '.nwatt-b:disabled{opacity:.55;cursor:wait}.nwatt-err{display:none;margin-top:10px;padding:10px;border-radius:10px;background:#fdecea;color:#b91c1c;font-size:13.5px;font-weight:700;line-height:1.7}' +
+    '.nwatt-out{display:inline-block;margin-top:14px;font-size:12.5px;color:#64748b;background:none;border:0;text-decoration:underline;cursor:pointer;font-family:inherit}' +
+    '.nwatt-pill{position:fixed;bottom:14px;inset-inline-start:14px;z-index:99990;border:0;border-radius:999px;padding:10px 16px;background:#13274f;color:#fff;font:700 13px Tahoma,Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer}' +
+    '@media print{.nwatt-pill{display:none}}';
+  function attHide() { if (ATT_BOX) { ATT_BOX.remove(); ATT_BOX = null; document.documentElement.style.overflow = ''; } }
+  function attShow(type) {
+    if (ATT_BOX && ATT_BOX.getAttribute('data-t') === type) return;
+    attHide();
+    if (!document.getElementById('nwatt-css')) { var st = el('style'); st.id = 'nwatt-css'; st.textContent = attCss; document.head.appendChild(st); }
+    var en = attEn(), out = type === 'out';
+    var T = en ? { h: out ? 'Check-out proof' : 'Attendance proof — start of shift',
+        p: 'Scan your finger on the attendance device, then take a photo of its screen showing <b>the time and ' + (out ? 'Check-Out' : 'Check-In') + '</b>.',
+        cam: '📷 Open camera', again: '📷 Retake', send: '✅ Send proof', cancel: 'Cancel', pc: 'On a computer: send the proof from your phone, then tap «I did it».', chk: '🔄 I did it — check', so: 'Sign out' }
+      : { h: out ? 'إثبات الخروج — نهاية الدوام' : 'إثبات الدوام — بداية الوردية',
+        p: 'ابصم على جهاز البصمة، وبعدها صوّر شاشة الجهاز وهي تعرض <b>الوقت و' + (out ? 'Check-Out' : 'Check-In') + '</b>.' + (out ? '' : '<br>ما تقدر تستخدم البرامج قبل إرسال الإثبات.'),
+        cam: '📷 فتح الكاميرا والتصوير', again: '📷 إعادة التصوير', send: '✅ إرسال الإثبات', cancel: 'إلغاء', pc: 'على الكمبيوتر: أرسل الإثبات من جوالك، وبعدها اضغط «سجّلت من الجوال».', chk: '🔄 سجّلت من الجوال — تحقّق', so: 'تسجيل الخروج من الحساب' };
+    var b = el('div', 'nwatt'); b.setAttribute('data-t', type); b.setAttribute('dir', en ? 'ltr' : 'rtl');
+    b.innerHTML = '<div class="nwatt-c"><div class="nwatt-ic">' + (out ? '🏁' : '📸') + '</div><h2>' + T.h + '</h2>' +
+      '<div class="nwatt-who">👤 ' + esc(user.n) + ' · ' + esc(user.r || '') + '</div><p>' + T.p + '</p>' +
+      '<img class="nwatt-img" alt="">' +
+      (ATT_MOBILE ? '<input type="file" accept="image/*" capture="environment" hidden><button class="nwatt-b" data-a="cam">' + T.cam + '</button>' +
+        '<button class="nwatt-b go" data-a="send" style="display:none">' + T.send + '</button>'
+        : '<p style="font-weight:700">' + T.pc + '</p><button class="nwatt-b" data-a="chk">' + T.chk + '</button>') +
+      (out ? '<button class="nwatt-b lt" data-a="x">' + T.cancel + '</button>' : '') +
+      '<div class="nwatt-err"></div>' + (out ? '' : '<button class="nwatt-out" data-a="so">' + T.so + '</button>') + '</div>';
+    document.body.appendChild(b); ATT_BOX = b; document.documentElement.style.overflow = 'hidden';
+    var q = function (s) { return b.querySelector(s); }, inp = q('input[type=file]'), img = q('.nwatt-img'), shot = null;
+    function err(m) { var e = q('.nwatt-err'); e.innerHTML = m || ''; e.style.display = m ? 'block' : 'none'; }
+    b.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-a]'); if (!t) return; var a = t.getAttribute('data-a');
+      if (a === 'cam') { err(''); inp.value = ''; inp.click(); }
+      else if (a === 'x') attHide();
+      else if (a === 'so') { if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); }
+      else if (a === 'chk') { t.disabled = true; attGate(true).then(function () { t.disabled = false; if (ATT_BOX === b) err(en ? 'No proof yet — send it from your phone first.' : 'ما وصلنا إثبات للحين — أرسله من جوالك أول.'); }); }
+      else if (a === 'send') attSend(t);
+    });
+    if (inp) inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var age = f.lastModified ? Math.round((Date.now() - f.lastModified) / 1000) : 0;
+      if (age > 600) { err(en ? 'This photo is old — take a new photo now with the camera.' : 'الصورة قديمة ❌ — صوّر الحين من الكاميرا مباشرة (مو من الاستديو).'); return; }
+      var u = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        shot = { img: c.toDataURL('image/jpeg', 0.72), age: Math.max(0, age), t0: Date.now() }; URL.revokeObjectURL(u);
+        img.src = shot.img; img.style.display = 'block'; q('[data-a=cam]').textContent = T.again; q('[data-a=send]').style.display = 'block';
+      };
+      im.onerror = function () { err(en ? 'Could not read the photo — try again.' : 'تعذّر قراءة الصورة — جرّب مرة ثانية.'); };
+      im.src = u;
+    };
+    function attSend(btn) {
+      if (!shot) return; btn.disabled = true; btn.textContent = en ? 'Sending...' : 'جاري الإرسال...'; err('');
+      api.call('attSave', { type: out ? 'out' : 'in', img: shot.img, age: shot.age + Math.round((Date.now() - shot.t0) / 1000 || 0), dev: navigator.userAgent.slice(0, 120) }).then(function (j) {
+        if (j && j.ok) { attSet(Object.assign({ on: true }, j)); attHide(); attToast(out ? (en ? '✓ Check-out recorded' : '✓ تم إثبات الخروج — يعطيك العافية') : (en ? '✓ Attendance recorded' : '✓ تم إثبات الدوام')); return; }
+        var e = (j && j.error) || '';
+        if (e === 'NOT_ENABLED' || /UNKNOWN_ACTION/.test(e)) { attSet({ on: false }); attHide(); return; }
+        if (e === 'NOT_IN') { attGate(true); attHide(); return; }
+        btn.disabled = false; btn.textContent = T.send;
+        err(e === 'OLD_PHOTO' ? (en ? 'Photo too old — retake it.' : 'الصورة قديمة — صوّر من جديد.') : e === 'NO_PHOTO' ? (en ? 'Photo not clear — retake it.' : 'الصورة ما وصلت كاملة — صوّر من جديد.') : (en ? 'Could not send: ' : 'تعذّر الإرسال: ') + esc(e || (en ? 'connection' : 'تأكد من النت')));
+      }).catch(function () { btn.disabled = false; btn.textContent = T.send; err(en ? 'No connection — try again.' : 'النت ضعيف — جرّب مرة ثانية.'); });
+    }
+  }
+  function attToast(m) { var t = el('div', 'nwa-ro', esc(m)); t.style.background = '#15803d'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3500); }
 
   /* ---------- تحديث تلقائي: يمنع المتصفح من عرض نسخة قديمة محفوظة ----------
      يجيب أحدث نسخة من الصفحة وملفاتها من GitHub، ولو فيه تحديث يعيد تحميل الصفحة مرة وحدة */

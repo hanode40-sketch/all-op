@@ -73,7 +73,7 @@
 <div class="wrap">
   <div class="top">
     <div><h1><span>🧑‍💼</span> <span data-i="title">إدارة موظفي التشغيل</span></h1><div class="en" data-i="subtitle">الأداء والتقييم الشهري</div></div>
-    <a class="back" href="./" data-i="back">← أدوات التشغيل</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="back" href="attendance.html">📸 <span data-i="attLink">إثبات الدوام</span></a>    <a class="back" href="./" data-i="back">← أدوات التشغيل</a></div>
   </div>
 
   <div class="panel filters">
@@ -103,7 +103,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 let LANG = (() => { try { return localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
-const EN = { pageTitle:'Operations Staff · Operations Tools', title:'Operations Staff Management', subtitle:'Monthly performance & evaluation', back:'← Operations Tools',
+const EN = { pageTitle:'Operations Staff · Operations Tools', title:'Operations Staff Management', subtitle:'Monthly performance & evaluation', back:'← Operations Tools', attLink:'Attendance proof',
   lMonth:'Month', lGar:'Depot', allGar:'All depots', lRole:'Role', allRoles:'All', lQ:'Search', refresh:'↻ Refresh', xls:'⬇️ Excel',
   kN:'Operations staff', kE:'Evaluated this month', kAvg:'Average score', kTop:'Top performer', tTitle:'Staff ranking', tHint:'Tap an employee to evaluate',
   how:'Score out of 100 = manager evaluation (60) + automatic indicators (40): on-time handovers, tasks on time, daily checklist, routes sent before the deadline. An indicator with no data this month is dropped and its weight shared by the rest.',
