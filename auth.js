@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -631,7 +631,7 @@
     try { localStorage.setItem(ATT_K, JSON.stringify(c)); } catch (e) {}
     ATT_ST = c.on ? c.state : ''; api.att = c;
     try { window.dispatchEvent(new Event('nw-att')); } catch (e) {}
-    attPill();
+    attPill(); attBar();
     return c;
   }
   function attNeed(c) { return c && c.on && (c.state === 'need' || (c.state === 'grace' && Date.now() > c.until)); }
@@ -639,7 +639,7 @@
     if (!attRole()) return;
     var c = attCache();
     if (c && !force && Date.now() - c.at < 10 * 60e3 && !(c.state === 'grace' && Date.now() > c.until)) {
-      ATT_ST = c.on ? c.state : ''; api.att = c; attPill();
+      ATT_ST = c.on ? c.state : ''; api.att = c; attPill(); attBar();
       if (attNeed(c)) attShow('in');
       return;
     }
@@ -657,6 +657,20 @@
     if (p) return;
     p = el('button', 'nwatt-pill', '📸 ' + (attEn() ? 'Check-out' : 'إثبات الخروج')); p.id = 'nwatt-pill'; p.type = 'button';
     p.onclick = function () { attShow('out'); }; document.body.appendChild(p);
+  }
+  // تنبيه الصفحة الرئيسية: «أنت مداوم من …» + زر إثبات الخروج — يصير برتقالي بعد 8 ساعات وأحمر بعد 12
+  function attBar() {
+    var box = document.getElementById('nw-attbar'); if (!box) return;
+    var c = api.att; if (!c || !c.on || ATT_ST !== 'in') { box.innerHTML = ''; return; }
+    var en = attEn(), t0 = Date.parse(String(c.inAt || '').replace(' ', 'T') + ':00+03:00'), h = t0 ? (Date.now() - t0) / 3600e3 : 0;
+    var hh = Math.floor(h), mm = Math.floor((h - hh) * 60), dur = t0 ? (en ? hh + 'h ' + mm + 'm' : (hh ? hh + ' ساعة ' : '') + mm + ' دقيقة') : '';
+    var lv = h >= 12 ? ['#fdecea', '#b91c1c', '#fca5a5'] : h >= 8 ? ['#fff7ed', '#9a3412', '#fdba74'] : ['#ecfdf5', '#065f46', '#a7f3d0'];
+    var msg = en ? (h >= 8 ? '⏰ You have been on duty for ' + dur + ' — don\'t forget your check-out proof before you leave.' : '🟢 On duty since ' + String(c.inAt).slice(11) + ' (' + dur + ') — record your check-out proof at the end of the shift.')
+      : (h >= 8 ? '⏰ صار لك مداوم ' + dur + ' — لا تنسى <b>إثبات الخروج</b> قبل ما تطلع.' : '🟢 مداوم من الساعة <b>' + String(c.inAt).slice(11) + '</b> (' + dur + ') — في نهاية الوردية سجّل <b>إثبات الخروج</b>.');
+    box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:' + lv[0] + ';color:' + lv[1] + ';border:1px solid ' + lv[2] + ';font-size:14px;line-height:1.7">' +
+      '<span>' + msg + '</span><button type="button" data-attout style="font:inherit;font-weight:800;font-size:14px;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:' + lv[1] + ';color:#fff;white-space:nowrap">📸 ' + (en ? 'Check-out proof' : 'إثبات الخروج') + '</button></div>';
+    box.querySelector('[data-attout]').onclick = function () { attShow('out'); };
+    clearTimeout(attBar.t); attBar.t = setTimeout(attBar, 60e3);
   }
   function attEn() { try { return localStorage.getItem('hubLang') === 'en'; } catch (e) { return false; } }
   var attCss = '.nwatt{position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}' +
