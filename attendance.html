@@ -232,11 +232,13 @@ async function lvLoad(){
   try{ const j=await NWAuth.call('lvBoard',{month:m}); if(!j||!j.ok) throw new Error(j&&j.error||'');
     const g=$('fGar').value, L=j.list.filter(x=>!g||String(x.g).includes(g));
     const stc=st=>st==='موافق'?'gA':st==='مرفوض'?'gD':'gC';
-    $('lvbox').innerHTML=!L.length?'<div class="msg">'+L_('ما فيه إجازات هذا الشهر','No leaves this month')+'</div>':`<table><thead><tr><th>${L_('الموظف','Employee')}</th><th>${L_('النوع','Type')}</th><th>${L_('الفترة','Period')}</th><th>${L_('الحالة','Status')}</th><th></th></tr></thead><tbody>`+
+    const C=(j.comp||[]).filter(x=>!g||String(x.g).includes(g));
+    const compHtml=C.length?`<div class="how" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;padding:10px 12px;border-radius:12px;margin:0 0 10px">🔁 <b>${L_('أرصدة تعويضية ما انستخدمت — لازم تتصفّى قبل ','Unused compensatory days — must be used before ')}${esc(j.exp)}:</b> ${C.map(x=>esc(x.n)+' ('+x.left+')').join('، ')}</div>`:'';
+    $('lvbox').innerHTML=compHtml+(!L.length?'<div class="msg">'+L_('ما فيه إجازات هذا الشهر','No leaves this month')+'</div>':`<table><thead><tr><th>${L_('الموظف','Employee')}</th><th>${L_('النوع','Type')}</th><th>${L_('الفترة','Period')}</th><th>${L_('الحالة','Status')}</th><th></th></tr></thead><tbody>`+
       L.map(x=>`<tr><td><b dir="auto">${esc(x.n)}</b><div class="muted sm">${esc(x.r)}${x.g?' · '+esc(x.g):''}</div></td><td><b>${x.earn?'📌 '+L_('داوم في يوم راحته','Worked rest day'):esc(x.type)}</b>${x.earn?`<div class="sm" style="font-weight:700;color:${x.worked===true?'var(--ok)':x.worked===false?'var(--bad)':'var(--muted)'}">${x.worked===true?'✓ '+L_('أثبت دوامه ذاك اليوم','Attendance proof found'):x.worked===false?'⚠️ '+L_('ما فيه إثبات دوام','No attendance proof'):L_('+1 يوم تعويضي','+1 comp. day')}</div>`:''}${x.note?`<div class="rsn">${esc(x.note)}</div>`:''}</td>
         <td>${esc(x.from)}${x.to!==x.from?' → '+esc(x.to):''}<div class="muted sm">${x.days} ${L_('يوم','days')}</div></td>
         <td><span class="chip ${stc(x.st)}">${esc(x.st)}</span>${x.by?`<div class="muted sm">${esc(x.by)}${x.reply?' — '+esc(x.reply):''}</div>`:''}</td>
-        <td style="white-space:nowrap">${x.file?`<button class="ph" data-lvf="${esc(x.id)}">📎 ${L_('المرفق','File')}</button> `:''}${x.canDecide?`<button class="ab y" data-lvd="${esc(x.id)}" data-v="1">✅ ${L_('موافقة','Approve')}</button> <button class="ab n" data-lvd="${esc(x.id)}" data-v="0">❌ ${L_('رفض','Reject')}</button>`:''}</td></tr>`).join('')+'</tbody></table>';
+        <td style="white-space:nowrap">${x.file?`<button class="ph" data-lvf="${esc(x.id)}">📎 ${L_('المرفق','File')}</button> `:''}${x.canDecide?`<button class="ab y" data-lvd="${esc(x.id)}" data-v="1">✅ ${L_('موافقة','Approve')}</button> <button class="ab n" data-lvd="${esc(x.id)}" data-v="0">❌ ${L_('رفض','Reject')}</button>`:''}</td></tr>`).join('')+'</tbody></table>');
   }catch(e){ $('lvbox').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'; }
 }
 const L_=L;

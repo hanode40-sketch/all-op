@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.9';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.10';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -809,7 +809,9 @@
       var stc = function (st) { return st === 'موافق' ? ['#dcfce7', '#166534', '✅'] : st === 'مرفوض' ? ['#fdecea', '#b91c1c', '❌'] : ['#fef3c7', '#92400e', '⏳']; };
       box.innerHTML = '<div style="margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--nw-card,#fff);border:1px solid var(--nw-line,#e2e8f0);font-size:13.5px">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>🌴 ' + (en ? 'My leaves' : 'إجازاتي') + '</b><button type="button" data-lvnew style="font:inherit;font-size:13px;font-weight:800;border:0;border-radius:9px;padding:7px 12px;cursor:pointer;background:#0e7490;color:#fff">+ ' + (en ? 'Request leave' : 'طلب إجازة') + '</button></div>' +
-        (lvBox.comp.earn ? '<div style="margin-top:6px;font-weight:700;color:#0e7490">🔁 ' + (en ? 'Compensatory balance: ' : 'رصيد الإجازة التعويضية: ') + lvBox.comp.left + (en ? ' day(s)' : ' يوم') + '</div>' : '') +
+        (lvBox.comp.earn ? (function (c) { var dl = c.exp ? Math.ceil((new Date(c.exp + 'T23:59:59') - today) / 864e5) : 99, warn = c.left > 0 && dl <= 31;
+          return '<div style="margin-top:6px;font-weight:700;color:' + (warn ? '#b45309' : '#0e7490') + '">🔁 ' + (en ? 'Compensatory balance: ' : 'رصيد الإجازة التعويضية: ') + c.left + (en ? ' day(s)' : ' يوم') +
+            (c.left > 0 ? ' <span style="font-weight:600;font-size:12.5px">— ' + (warn ? '⚠️ ' : '') + (en ? 'use it before ' + esc(c.exp) + ' or it expires' : 'لازم تستخدمه قبل ' + esc(c.exp) + ' (يسقط نهاية السنة)' + (warn ? ' — باقي ' + dl + ' يوم' : '')) + '</span>' : '') + '</div>'; })(lvBox.comp) : '') +
         (L.length ? L.map(function (x) { var c = stc(x.st);
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px dashed var(--nw-line,#e2e8f0);margin-top:6px">' +
             '<span>' + (x.earn ? (en ? 'Worked rest day · ' : 'داومت يوم راحة · ') + esc(x.from) : esc(x.type) + ' · ' + esc(x.from) + (x.to !== x.from ? ' → ' + esc(x.to) : '') + ' (' + x.days + (en ? 'd' : ' يوم') + ')') + (x.reply ? ' <span style="opacity:.7">— ' + esc(x.reply) + '</span>' : '') + '</span>' +
@@ -864,6 +866,7 @@
       var ty = q('[data-ty]').value, f = q('[data-fi]').files[0], fail = function (m) { er.textContent = m; er.style.display = 'block'; };
       if (days() < 1) return fail(en ? 'Check the dates.' : 'تأكد من التواريخ.');
       if (ty === 'مرضية' && !f) return fail(en ? 'Attach the medical report.' : 'أرفق التقرير الطبي.');
+      if (ty === 'تعويضية' && q('[data-to]').value.slice(0, 4) !== q('[data-fr]').value.slice(0, 4)) return fail(en ? 'Compensatory leave must be within the same year.' : 'الإجازة التعويضية لازم تكون داخل نفس السنة — الرصيد يسقط نهاية السنة.');
       if (ty === 'تعويضية' && days() > comp.left) return fail(en ? 'Not enough compensatory balance (' + comp.left + ').' : 'رصيدك التعويضي ما يكفي (' + comp.left + ' يوم) — سجّل أول يوم الراحة اللي داومت فيه.');
       if (ty === EARN && q('[data-fr]').value > td) return fail(en ? 'Pick a past date.' : 'اختر يوم داومت فيه (اليوم أو قبل).');
       t.disabled = true; er.style.display = 'none'; t.textContent = en ? 'Sending...' : 'جاري الإرسال...';
@@ -871,7 +874,7 @@
         return api.call('lvReq', { type: ty, from: q('[data-fr]').value, to: q('[data-to]').value, note: q('[data-nt]').value, file: data });
       }).then(function (j) {
         if (j && j.ok) { b.remove(); attToast(en ? '✓ Leave request sent' : '✓ وصل طلب الإجازة — بتشوف الرد في الرئيسية'); lvBox.t = 0; lvBox(); return; }
-        var M = { NO_CREDIT: en ? 'Not enough compensatory balance.' : 'رصيدك التعويضي ما يكفي.', OVERLAP: en ? 'You already have a leave request in these dates.' : 'عندك طلب إجازة في نفس التواريخ.', NEED_REPORT: en ? 'Attach the medical report.' : 'أرفق التقرير الطبي.', TOO_LONG: en ? 'Max 90 days.' : 'الحد 90 يوم.', TOO_BIG: en ? 'File too large.' : 'الملف كبير.', BAD_DATE: en ? 'Check the dates.' : 'تأكد من التواريخ.' };
+        var M = { CROSS_YEAR: en ? 'Compensatory leave must be within the same year.' : 'الإجازة التعويضية لازم تكون داخل نفس السنة.', NO_CREDIT: en ? 'Not enough compensatory balance.' : 'رصيدك التعويضي ما يكفي.', OVERLAP: en ? 'You already have a leave request in these dates.' : 'عندك طلب إجازة في نفس التواريخ.', NEED_REPORT: en ? 'Attach the medical report.' : 'أرفق التقرير الطبي.', TOO_LONG: en ? 'Max 90 days.' : 'الحد 90 يوم.', TOO_BIG: en ? 'File too large.' : 'الملف كبير.', BAD_DATE: en ? 'Check the dates.' : 'تأكد من التواريخ.' };
         t.disabled = false; t.textContent = en ? 'Send request' : 'إرسال الطلب'; fail(M[j && j.error] || ((en ? 'Could not send: ' : 'تعذّر الإرسال: ') + ((j && j.error) || '')));
       }).catch(function (m) { t.disabled = false; t.textContent = en ? 'Send request' : 'إرسال الطلب'; fail(typeof m === 'string' ? m : (en ? 'No connection — try again.' : 'النت ضعيف — جرّب مرة ثانية.')); });
     });
