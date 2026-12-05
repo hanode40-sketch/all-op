@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.8';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.9';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -758,7 +758,9 @@
       var lvHtml = (j.lv || []).map(function (r) {
         return '<div data-rid="' + esc(r.id) + '" data-kind="lv" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px dashed #bfdbfe">' +
           '<div style="line-height:1.7">🌴 <b dir="auto">' + esc(r.n) + '</b> <span style="opacity:.75;font-size:12.5px">' + esc(r.r) + (r.g ? ' · ' + esc(r.g) : '') + '</span><br>' +
-          (en ? 'Leave: ' : 'إجازة ') + '<b>' + esc(r.type) + '</b> · ' + esc(r.from) + (r.to !== r.from ? ' → ' + esc(r.to) : '') + ' (' + r.days + (en ? ' days' : ' يوم') + ')' + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') +
+          (r.earn ? (en ? 'Worked on a rest day: <b>' : 'داوم في يوم راحته: <b>') + esc(r.from) + '</b> — ' + (en ? '+1 compensatory day' : 'يستحق يوم تعويضي') +
+              (r.worked === true ? ' <span style="color:#15803d;font-weight:800">✓ ' + (en ? 'attendance proof found' : 'أثبت دوامه ذاك اليوم') + '</span>' : r.worked === false ? ' <span style="color:#b91c1c;font-weight:800">⚠️ ' + (en ? 'no attendance proof that day' : 'ما فيه إثبات دوام ذاك اليوم') + '</span>' : '')
+            : (en ? 'Leave: ' : 'إجازة ') + '<b>' + esc(r.type) + '</b> · ' + esc(r.from) + (r.to !== r.from ? ' → ' + esc(r.to) : '') + ' (' + r.days + (en ? ' days' : ' يوم') + ')') + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') +
           (r.file ? ' <button type="button" data-lvf="' + esc(r.id) + '" style="' + bs + 'padding:3px 9px;border:1px solid #bfdbfe;background:#fff;color:#1e40af">📎 ' + (en ? 'Attachment' : 'المرفق') + '</button>' : '') + '</div>' + btns + '</div>';
       }).join('');
       box.innerHTML = '<div style="margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;font-size:14px">' +
@@ -802,13 +804,15 @@
     api.call('lvMine', {}).then(function (j) {
       if (!j || !j.ok) { box.innerHTML = ''; return; }
       var en = attEn(), today = new Date(), td = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      lvBox.comp = j.comp || { left: 0, earn: 0 };
       var L = (j.list || []).filter(function (x) { return x.st === 'بانتظار الموافقة' || (x.st === 'موافق' && x.to >= td) || (x.st === 'مرفوض' && x.to >= td); }).slice(0, 4);
       var stc = function (st) { return st === 'موافق' ? ['#dcfce7', '#166534', '✅'] : st === 'مرفوض' ? ['#fdecea', '#b91c1c', '❌'] : ['#fef3c7', '#92400e', '⏳']; };
       box.innerHTML = '<div style="margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--nw-card,#fff);border:1px solid var(--nw-line,#e2e8f0);font-size:13.5px">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>🌴 ' + (en ? 'My leaves' : 'إجازاتي') + '</b><button type="button" data-lvnew style="font:inherit;font-size:13px;font-weight:800;border:0;border-radius:9px;padding:7px 12px;cursor:pointer;background:#0e7490;color:#fff">+ ' + (en ? 'Request leave' : 'طلب إجازة') + '</button></div>' +
+        (lvBox.comp.earn ? '<div style="margin-top:6px;font-weight:700;color:#0e7490">🔁 ' + (en ? 'Compensatory balance: ' : 'رصيد الإجازة التعويضية: ') + lvBox.comp.left + (en ? ' day(s)' : ' يوم') + '</div>' : '') +
         (L.length ? L.map(function (x) { var c = stc(x.st);
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px dashed var(--nw-line,#e2e8f0);margin-top:6px">' +
-            '<span>' + esc(x.type) + ' · ' + esc(x.from) + (x.to !== x.from ? ' → ' + esc(x.to) : '') + ' (' + x.days + (en ? 'd' : ' يوم') + ')' + (x.reply ? ' <span style="opacity:.7">— ' + esc(x.reply) + '</span>' : '') + '</span>' +
+            '<span>' + (x.earn ? (en ? 'Worked rest day · ' : 'داومت يوم راحة · ') + esc(x.from) : esc(x.type) + ' · ' + esc(x.from) + (x.to !== x.from ? ' → ' + esc(x.to) : '') + ' (' + x.days + (en ? 'd' : ' يوم') + ')') + (x.reply ? ' <span style="opacity:.7">— ' + esc(x.reply) + '</span>' : '') + '</span>' +
             '<span style="display:flex;gap:6px;align-items:center"><span style="font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:' + c[0] + ';color:' + c[1] + '">' + c[2] + ' ' + esc(x.st) + (x.by ? ' · ' + esc(x.by) : '') + '</span>' +
             (x.st === 'بانتظار الموافقة' ? '<button type="button" data-lvx="' + esc(x.id) + '" style="font:inherit;font-size:12px;border:1px solid #fca5a5;background:transparent;color:#b91c1c;border-radius:8px;padding:2px 8px;cursor:pointer">' + (en ? 'Cancel' : 'إلغاء') + '</button>' : '') + '</span></div>';
         }).join('') : '') + '</div>';
@@ -822,13 +826,16 @@
   function lvShow() {
     if (!document.getElementById('nwatt-css')) { var st = el('style'); st.id = 'nwatt-css'; st.textContent = attCss; document.head.appendChild(st); }
     var en = attEn(), d = new Date(), td = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    var T = { 'سنوية': 'Annual', 'مرضية': 'Sick', 'اضطرارية': 'Emergency', 'بدون راتب': 'Unpaid' };
+    var EARN = 'عمل في يوم الراحة', comp = lvBox.comp || { left: 0 };
+    var T = { 'سنوية': 'Annual', 'مرضية': 'Sick', 'اضطرارية': 'Emergency', 'بدون راتب': 'Unpaid', 'تعويضية': 'Compensatory (for a worked rest day)' };
+    T[EARN] = 'I worked on my rest day (earn a compensatory day)';
     var b = el('div', 'nwatt'); b.setAttribute('dir', en ? 'ltr' : 'rtl');
     b.innerHTML = '<div class="nwatt-c"><div class="nwatt-ic">🌴</div><h2>' + (en ? 'Request leave' : 'طلب إجازة') + '</h2>' +
       '<p>' + (en ? 'Your request goes to your supervisor / the manager for approval.' : 'الطلب يوصل للمشرف أو المدير للموافقة، وتشوف الرد في الصفحة الرئيسية.') + '</p>' +
-      '<label class="nwatt-lb">' + (en ? 'Leave type' : 'نوع الإجازة') + '</label><select class="nwatt-in" data-ty>' + ['سنوية', 'مرضية', 'اضطرارية', 'بدون راتب'].map(function (t) { return '<option value="' + t + '">' + (en ? T[t] : t) + '</option>'; }).join('') + '</select>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="nwatt-lb">' + (en ? 'From' : 'من') + '</label><input class="nwatt-in" type="date" data-fr value="' + td + '"></div>' +
-      '<div><label class="nwatt-lb">' + (en ? 'To' : 'إلى') + '</label><input class="nwatt-in" type="date" data-to value="' + td + '"></div></div>' +
+      '<label class="nwatt-lb">' + (en ? 'Leave type' : 'نوع الإجازة') + '</label><select class="nwatt-in" data-ty>' + ['سنوية', 'مرضية', 'اضطرارية', 'بدون راتب', 'تعويضية'].map(function (t) { return '<option value="' + t + '">' + (en ? T[t] : t === 'تعويضية' ? 'تعويضية (عن يوم راحة داومت فيه) — رصيدك ' + comp.left + ' يوم' : t) + '</option>'; }).join('') +
+        '<option value="' + EARN + '">' + (en ? T[EARN] : '📌 داومت في يوم راحتي (تسجيل استحقاق يوم تعويضي)') + '</option></select>' +
+      '<div data-dates style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="nwatt-lb" data-frl>' + (en ? 'From' : 'من') + '</label><input class="nwatt-in" type="date" data-fr value="' + td + '"></div>' +
+      '<div data-tow><label class="nwatt-lb">' + (en ? 'To' : 'إلى') + '</label><input class="nwatt-in" type="date" data-to value="' + td + '"></div></div>' +
       '<div data-dy style="margin-top:8px;font-weight:800;color:#0e7490"></div>' +
       '<label class="nwatt-lb" data-fl>' + (en ? 'Attachment' : 'المرفق') + ' <span data-req style="color:#b91c1c"></span></label><input class="nwatt-in" type="file" data-fi accept="image/*,application/pdf">' +
       '<label class="nwatt-lb">' + (en ? 'Note' : 'ملاحظة') + '</label><input class="nwatt-in" data-nt maxlength="300" placeholder="' + (en ? 'Optional' : 'اختياري') + '">' +
@@ -836,9 +843,15 @@
     document.body.appendChild(b);
     var q = function (x) { return b.querySelector(x); }, er = q('.nwatt-err');
     function days() { var a = q('[data-fr]').value, z = q('[data-to]').value; if (!a || !z) return 0; return Math.round((new Date(z + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5) + 1; }
-    function sync() { var n = days(); q('[data-dy]').textContent = n > 0 ? (en ? n + ' day(s)' : 'المدة: ' + n + ' يوم') : (en ? '"To" must be after "From"' : 'تاريخ النهاية لازم بعد البداية');
-      q('[data-req]').textContent = q('[data-ty]').value === 'مرضية' ? (en ? '* medical report required' : '* التقرير الطبي إجباري') : (en ? '(optional)' : '(اختياري)'); }
-    ['[data-ty]', '[data-fr]', '[data-to]'].forEach(function (x) { q(x).addEventListener('change', function () { if (x === '[data-fr]' && q('[data-to]').value < q('[data-fr]').value) q('[data-to]').value = q('[data-fr]').value; sync(); }); }); sync();
+    function sync() { var ty = q('[data-ty]').value, ea = ty === EARN;
+      q('[data-tow]').style.display = ea ? 'none' : ''; q('[data-dates]').style.gridTemplateColumns = ea ? '1fr' : '1fr 1fr';
+      q('[data-frl]').textContent = ea ? (en ? 'The rest day you worked' : 'يوم الراحة اللي داومت فيه') : (en ? 'From' : 'من');
+      q('[data-fr]').max = ea ? td : ''; if (ea) q('[data-to]').value = q('[data-fr]').value;
+      var n = days();
+      q('[data-dy]').innerHTML = ea ? (en ? 'After approval you get 1 compensatory day.' : 'بعد الموافقة ينضاف لرصيدك يوم تعويضي، وتطلبه بعدين كإجازة «تعويضية».')
+        : n > 0 ? (en ? n + ' day(s)' : 'المدة: ' + n + ' يوم') + (ty === 'تعويضية' ? ' · ' + (en ? 'balance ' : 'رصيدك ') + comp.left + (n > comp.left ? ' <span style="color:#b91c1c">⚠️ ' + (en ? 'not enough' : 'ما يكفي') + '</span>' : '') : '') : (en ? '"To" must be after "From"' : 'تاريخ النهاية لازم بعد البداية');
+      q('[data-req]').textContent = ty === 'مرضية' ? (en ? '* medical report required' : '* التقرير الطبي إجباري') : (en ? '(optional)' : '(اختياري)'); }
+    ['[data-ty]', '[data-fr]', '[data-to]'].forEach(function (x) { q(x).addEventListener('change', function () { if (x === '[data-fr]' && (q('[data-to]').value < q('[data-fr]').value || q('[data-ty]').value === EARN)) q('[data-to]').value = q('[data-fr]').value; sync(); }); }); sync();
     function readFile(f) { return new Promise(function (res, rej) {
       if (!f) return res('');
       if (f.type === 'application/pdf') { if (f.size > 4.5 * 1024 * 1024) return rej(en ? 'PDF too large (max 4.5MB)' : 'ملف PDF كبير (الحد 4.5MB)'); var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { rej('read'); }; fr.readAsDataURL(f); return; }
@@ -851,12 +864,14 @@
       var ty = q('[data-ty]').value, f = q('[data-fi]').files[0], fail = function (m) { er.textContent = m; er.style.display = 'block'; };
       if (days() < 1) return fail(en ? 'Check the dates.' : 'تأكد من التواريخ.');
       if (ty === 'مرضية' && !f) return fail(en ? 'Attach the medical report.' : 'أرفق التقرير الطبي.');
+      if (ty === 'تعويضية' && days() > comp.left) return fail(en ? 'Not enough compensatory balance (' + comp.left + ').' : 'رصيدك التعويضي ما يكفي (' + comp.left + ' يوم) — سجّل أول يوم الراحة اللي داومت فيه.');
+      if (ty === EARN && q('[data-fr]').value > td) return fail(en ? 'Pick a past date.' : 'اختر يوم داومت فيه (اليوم أو قبل).');
       t.disabled = true; er.style.display = 'none'; t.textContent = en ? 'Sending...' : 'جاري الإرسال...';
       readFile(f).then(function (data) {
         return api.call('lvReq', { type: ty, from: q('[data-fr]').value, to: q('[data-to]').value, note: q('[data-nt]').value, file: data });
       }).then(function (j) {
         if (j && j.ok) { b.remove(); attToast(en ? '✓ Leave request sent' : '✓ وصل طلب الإجازة — بتشوف الرد في الرئيسية'); lvBox.t = 0; lvBox(); return; }
-        var M = { OVERLAP: en ? 'You already have a leave request in these dates.' : 'عندك طلب إجازة في نفس التواريخ.', NEED_REPORT: en ? 'Attach the medical report.' : 'أرفق التقرير الطبي.', TOO_LONG: en ? 'Max 90 days.' : 'الحد 90 يوم.', TOO_BIG: en ? 'File too large.' : 'الملف كبير.', BAD_DATE: en ? 'Check the dates.' : 'تأكد من التواريخ.' };
+        var M = { NO_CREDIT: en ? 'Not enough compensatory balance.' : 'رصيدك التعويضي ما يكفي.', OVERLAP: en ? 'You already have a leave request in these dates.' : 'عندك طلب إجازة في نفس التواريخ.', NEED_REPORT: en ? 'Attach the medical report.' : 'أرفق التقرير الطبي.', TOO_LONG: en ? 'Max 90 days.' : 'الحد 90 يوم.', TOO_BIG: en ? 'File too large.' : 'الملف كبير.', BAD_DATE: en ? 'Check the dates.' : 'تأكد من التواريخ.' };
         t.disabled = false; t.textContent = en ? 'Send request' : 'إرسال الطلب'; fail(M[j && j.error] || ((en ? 'Could not send: ' : 'تعذّر الإرسال: ') + ((j && j.error) || '')));
       }).catch(function (m) { t.disabled = false; t.textContent = en ? 'Send request' : 'إرسال الطلب'; fail(typeof m === 'string' ? m : (en ? 'No connection — try again.' : 'النت ضعيف — جرّب مرة ثانية.')); });
     });
