@@ -126,6 +126,11 @@
     <div class="scroll" id="rbox"></div>
   </div>
 
+  <div class="panel" id="lvp">
+    <h2>🌴 <span data-i="lvTitle">إجازات الموظفين</span> <small id="lvM"></small></h2>
+    <div class="scroll" id="lvbox"><div class="msg">…</div></div>
+  </div>
+
   <div class="panel">
     <h2><span data-i="tTitle">المرحّلين والمشرفين</span></h2>
     <p class="how" data-i="how">اللي مفعّل عليه الإثبات ما يقدر يستخدم البرامج إلا بعد ما يصوّر جهاز البصمة (Check-In)، وفي نهاية الوردية يثبت الخروج من قائمة المستخدم. الدخول بعد بداية الوردية بأكثر من ساعة = <b>تأخير</b>، والخروج قبل نهايتها بأكثر من 15 دقيقة = <b>خروج مبكر</b> — الموظف يكتب السبب وأنت تعتمده أو لا (الاستئذان المسبق الموافق عليه يُعتمد تلقائياً). الوقت ينسجل من السيرفر — قارنه بالوقت الظاهر في الصورة. أيام العمل في «إدارة موظفي التشغيل» تصير من أيام إثبات الدخول.</p>
@@ -143,7 +148,7 @@ const EN = { pageTitle:'Attendance Proof · Operations Tools', title:'Attendance
   kOn:'Proof enabled', kIn:'Checked in', kNo:'Not checked in', kOut:'Checked out', tTitle:'Dispatchers & supervisors',
   how:'Staff with proof enabled cannot use the programs until they photograph the fingerprint device (Check-In); at the end of the shift they record Check-Out from the user menu. The time is recorded by the server — compare it with the time shown in the photo. Work days in Operations Staff come from check-in days.',
   shTitle:'Shifts', shHint:'Add or edit shifts — used for attendance, lateness and early leave', shHow:'At check-in the shift closest to the check-in time is picked automatically (the employee can change it). A shift whose end is before its start (e.g. 22:00 – 06:00) crosses midnight. Leave depots empty = all depots.', shAdd:'➕ Add shift', shSave:'💾 Save shifts',
-  rTitle:'Early-leave requests', rHint:'Pending + requests for the selected day', allOn:'✅ Enable for all (shown)', allOff:'⛔ Disable for all (shown)', loading:'Loading...' };
+  lvTitle:'Staff leaves', rTitle:'Early-leave requests', rHint:'Pending + requests for the selected day', allOn:'✅ Enable for all (shown)', allOff:'⛔ Disable for all (shown)', loading:'Loading...' };
 const L = (ar, en) => LANG === 'en' ? en : ar;
 function applyLang(){ const h=document.documentElement; h.lang=LANG; h.dir=LANG==='en'?'ltr':'rtl';
   if(LANG==='en'){ document.querySelectorAll('[data-i]').forEach(e=>{ if(EN[e.dataset.i]) e.textContent=EN[e.dataset.i]; }); $('fQ').placeholder='Employee name'; } }
@@ -177,14 +182,14 @@ function draw(){
   const S=shown(), ins=p=>p.recs.filter(r=>r.type==='in'), outs=p=>p.recs.filter(r=>r.type==='out');
   const on=S.filter(p=>p.on);
   $('kOn').textContent=on.length+' / '+S.length; $('kIn').textContent=on.filter(p=>ins(p).length).length;
-  $('kNo').textContent=on.filter(p=>!ins(p).length).length; $('kOut').textContent=on.filter(p=>outs(p).length).length;
+  $('kNo').textContent=on.filter(p=>!ins(p).length&&!p.leave).length+(S.some(p=>p.leave)?' · 🌴 '+S.filter(p=>p.leave).length:''); $('kOut').textContent=on.filter(p=>outs(p).length).length;
   S.sort((a,b)=>(b.on-a.on)||((ins(a).length?1:0)-(ins(b).length?1:0))||a.n.localeCompare(b.n));
   const apprHtml=r=>!r.diff?'':r.appr?`<div class="sm" style="margin-top:3px;font-weight:700;color:${r.appr==='معتمد'?'var(--ok)':'var(--bad)'}">${r.appr==='معتمد'?'✅ '+L('معتمد','Approved'):'❌ '+L('غير معتمد','Not approved')}${r.apprBy?' · '+esc(r.apprBy):''} <button class="ab" data-ap="${esc(r.id)}" data-v="">${L('تراجع','Undo')}</button></div>`
     :`<div><button class="ab y" data-ap="${esc(r.id)}" data-v="1">✅ ${L('معتمد','Approve')}</button> <button class="ab n" data-ap="${esc(r.id)}" data-v="0">❌ ${L('غير معتمد','Reject')}</button></div>`;
   const cell=L2=>L2.length?L2.map(r=>`<div style="margin:2px 0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="tm">${esc(r.at)}</span>${r.type==='in'&&r.sname?`<span class="muted sm">${esc(r.sname)}</span>`:''}${r.diff?`<span class="dif">${r.type==='in'?L('متأخر ','Late '):L('مبكر ','Early ')}<bdi dir="ltr">${Math.floor(r.diff/60)}:${String(r.diff%60).padStart(2,'0')}</bdi></span>`:''}${r.photo?`<button class="ph" data-ph="${esc(r.photo)}" data-cap="${esc(r.at)}">🖼 ${L('الصورة','Photo')}</button>`:''}</div>${r.diff?`<div class="rsn">${esc(r.reason)}${r.note?' — '+esc(r.note):''}</div>`+apprHtml(r):''}</div>`).join(''):'<span class="na">—</span>';
   $('box').innerHTML=!S.length?'<div class="msg">'+L('ما فيه موظفين','No staff')+'</div>':`<table><thead><tr><th>${L('الموظف','Employee')}</th><th class="num">${L('الإثبات','Proof')}</th><th>${L('الدخول','Check-in')}</th><th>${L('الخروج','Check-out')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>`+
     S.map(p=>{ const i=ins(p), o=outs(p);
-      const st=!p.on?`<span class="chip" style="background:var(--soft);color:var(--muted)">${L('غير مفعّل','Off')}</span>`:!i.length?`<span class="chip gD">${L('ما أثبت','No proof')}</span>`:o.length?`<span class="chip gB">${L('أنهى الدوام','Done')}</span>`:`<span class="chip gA">${L('مداوم','On duty')}</span>`;
+      const st=p.leave?`<span class="chip" style="background:#e0f2fe;color:#075985">🌴 ${L('إجازة ','Leave: ')}${esc(p.leave.type)}</span><div class="muted sm">${esc(p.leave.from)} → ${esc(p.leave.to)}</div>`:!p.on?`<span class="chip" style="background:var(--soft);color:var(--muted)">${L('غير مفعّل','Off')}</span>`:!i.length?`<span class="chip gD">${L('ما أثبت','No proof')}</span>`:o.length?`<span class="chip gB">${L('أنهى الدوام','Done')}</span>`:`<span class="chip gA">${L('مداوم','On duty')}</span>`;
       return `<tr class="${p.on?'':'off'}"><td><b dir="auto">${esc(p.n)}</b><div class="muted sm">${esc(p.r)}${p.g?' · '+esc(p.g):''}</div></td>
         <td class="num"><label class="sw" title="${L('تفعيل / إلغاء','Enable / disable')}"><input type="checkbox" data-u="${esc(p.u)}" ${p.on?'checked':''}><span></span></label></td>
         <td>${cell(i)}</td><td>${cell(o)}</td><td>${st}</td></tr>`; }).join('')+'</tbody></table>';
@@ -215,12 +220,33 @@ $('box').addEventListener('click',async e=>{ const b=e.target.closest('[data-ph]
 $('bAllOn').onclick=()=>{ const S=shown().filter(p=>!p.on); if(!S.length) return; if(confirm(L('تفعيل إثبات الدوام على ','Enable proof for ')+S.length+L(' موظف؟',' staff?'))) toggle(S.map(p=>p.u),true,[$('bAllOn')]); };
 $('bAllOff').onclick=()=>{ const S=shown().filter(p=>p.on); if(!S.length) return; if(confirm(L('إلغاء إثبات الدوام عن ','Disable proof for ')+S.length+L(' موظف؟',' staff?'))) toggle(S.map(p=>p.u),false,[$('bAllOff')]); };
 ['fGar','fQ'].forEach(id=>$(id).addEventListener('input',draw));
-$('fDate').addEventListener('change',load); $('bRef').onclick=load;
+$('fDate').addEventListener('change',()=>{ load(); lvLoad(); }); $('bRef').onclick=()=>{ load(); lvLoad(); }; $('fGar').addEventListener('input',lvLoad);
 $('bXls').onclick=()=>{ if(!DATA) return; const rows=[[L('الموظف','Employee'),L('الصلاحية','Role'),L('الكراج','Depot'),L('مفعّل','Enabled'),L('الدخول','Check-in'),L('الخروج','Check-out')]];
   const fx=r=>r.at+(r.diff?' ('+(r.type==='in'?L('متأخر ','late '):L('مبكر ','early '))+r.diff+L(' د',' min')+(r.reason?' — '+r.reason:'')+(r.appr?' — '+r.appr:'')+')':'');
   shown().forEach(p=>rows.push([p.n,p.r,p.g,p.on?L('نعم','Yes'):L('لا','No'),p.recs.filter(r=>r.type==='in').map(fx).join(' / '),p.recs.filter(r=>r.type==='out').map(fx).join(' / ')]));
   const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='إثبات-الدوام_'+DATA.date+'.csv'; a.click(); };
+/* ===== الإجازات ===== */
+async function lvLoad(){
+  const m=$('fDate').value.slice(0,7); $('lvM').textContent=m;
+  try{ const j=await NWAuth.call('lvBoard',{month:m}); if(!j||!j.ok) throw new Error(j&&j.error||'');
+    const g=$('fGar').value, L=j.list.filter(x=>!g||String(x.g).includes(g));
+    const stc=st=>st==='موافق'?'gA':st==='مرفوض'?'gD':'gC';
+    $('lvbox').innerHTML=!L.length?'<div class="msg">'+L_('ما فيه إجازات هذا الشهر','No leaves this month')+'</div>':`<table><thead><tr><th>${L_('الموظف','Employee')}</th><th>${L_('النوع','Type')}</th><th>${L_('الفترة','Period')}</th><th>${L_('الحالة','Status')}</th><th></th></tr></thead><tbody>`+
+      L.map(x=>`<tr><td><b dir="auto">${esc(x.n)}</b><div class="muted sm">${esc(x.r)}${x.g?' · '+esc(x.g):''}</div></td><td><b>${esc(x.type)}</b>${x.note?`<div class="rsn">${esc(x.note)}</div>`:''}</td>
+        <td>${esc(x.from)}${x.to!==x.from?' → '+esc(x.to):''}<div class="muted sm">${x.days} ${L_('يوم','days')}</div></td>
+        <td><span class="chip ${stc(x.st)}">${esc(x.st)}</span>${x.by?`<div class="muted sm">${esc(x.by)}${x.reply?' — '+esc(x.reply):''}</div>`:''}</td>
+        <td style="white-space:nowrap">${x.file?`<button class="ph" data-lvf="${esc(x.id)}">📎 ${L_('المرفق','File')}</button> `:''}${x.canDecide?`<button class="ab y" data-lvd="${esc(x.id)}" data-v="1">✅ ${L_('موافقة','Approve')}</button> <button class="ab n" data-lvd="${esc(x.id)}" data-v="0">❌ ${L_('رفض','Reject')}</button>`:''}</td></tr>`).join('')+'</tbody></table>';
+  }catch(e){ $('lvbox').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'; }
+}
+const L_=L;
+$('lvbox').addEventListener('click',async e=>{
+  const f=e.target.closest('[data-lvf]');
+  if(f){ const w=window.open('','_blank'); try{ const j=await NWAuth.call('lvFile',{id:f.dataset.lvf}); if(!j||!j.ok) throw 0; const bin=atob(j.data),a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i); w.location=URL.createObjectURL(new Blob([a],{type:j.mime})); }catch(_){ w&&w.close(); alert(L('تعذّر فتح المرفق','Could not open the file')); } return; }
+  const b=e.target.closest('[data-lvd]'); if(!b) return;
+  const ok=b.dataset.v==='1', reply=prompt(ok?L('ملاحظة للموظف (اختياري):','Note (optional):'):L('سبب الرفض (اختياري):','Reason (optional):'),''); if(reply===null) return; b.disabled=true;
+  try{ const j=await NWAuth.call('lvDecide',{id:b.dataset.lvd,ok,reply}); if(!j||!j.ok) throw new Error(j&&j.error||''); lvLoad(); load(); }catch(err){ alert(L('تعذّر الحفظ: ','Could not save: ')+(err.message||'')); b.disabled=false; } });
+
 /* ===== الورديات ===== */
 let SH=[];
 const gList=()=>[...new Set((DATA?DATA.staff:[]).flatMap(p=>String(p.g||'').split(/[،,]/).map(x=>x.replace(/^كراج\s*/,'').trim())).concat(SH.flatMap(s=>s.g||[])).filter(Boolean))].sort();
@@ -244,7 +270,7 @@ $('shSave').onclick=async()=>{ shRead(); const bad=SH.find(s=>s.name&&(!s.start|
     SH=j.shifts; shDraw(); $('shMsg').innerHTML='<b style="color:var(--ok)">✓ '+L('انحفظت — تنطبق من أول إثبات دخول جاي','Saved — applies from the next check-in')+'</b>';
   }catch(err){ $('shMsg').innerHTML='<b style="color:var(--bad)">❌ '+esc(err.message||'')+'</b>'; } finally{ $('shSave').disabled=false; } };
 
-$('fDate').value=today(); applyLang(); shLoad(); load().then(()=>{ if(location.hash==='#req'&&$('req').style.display!=='none') $('req').scrollIntoView({behavior:'smooth'}); });
+$('fDate').value=today(); applyLang(); shLoad(); lvLoad(); load().then(()=>{ if(location.hash==='#req'&&$('req').style.display!=='none') $('req').scrollIntoView({behavior:'smooth'}); });
 </script>
 </body>
 </html>
