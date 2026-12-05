@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.12';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.13';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -644,7 +644,8 @@
     lvBox();
     var c = attCache();
     // الحالة المحفوظة تُستخدم بس لما ما تحجب (مداوم/إجازة) — «لازم يثبت» نتأكد منها من السيرفر كل مرة (لو المدير ألغى التفعيل تنفتح فوراً)
-    if (c && !force && !attNeed(c) && Date.now() - c.at < 10 * 60e3 && !(c.state === 'grace' && Date.now() > c.until)) {
+    // «غير مفعّل» نصدّقه دقيقة بس (عشان لو المدير فعّله يطلع الإثبات على طول) — «مداوم/إجازة» 10 دقائق
+    if (c && !force && !attNeed(c) && Date.now() - c.at < (c.on ? 10 * 60e3 : 60e3) && !(c.state === 'grace' && Date.now() > c.until)) {
       ATT_ST = c.on ? c.state : ''; api.att = c; attPill(); attBar();
       if (attNeed(c)) attShow('in');
       return;
