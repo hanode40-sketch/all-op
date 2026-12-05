@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.6';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-05.7';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -686,7 +686,7 @@
   var ATT_R_EARLY = ['استئذان بموافقة المشرف / المدير', 'ظرف طارئ', 'مرض أو مراجعة', 'بتكليف من الإدارة', 'أخرى'];
   var ATT_R_EN = { 'ظرف طارئ': 'Emergency', 'زحمة / طريق': 'Traffic / road', 'مرض أو مراجعة': 'Sick / appointment', 'بتكليف من الإدارة': 'Assigned by management', 'أخرى': 'Other', 'استئذان بموافقة المشرف / المدير': 'Permission from supervisor / manager' };
   // نفس منطق السيرفر: الوردية اللي الدخول فيها بين (البداية − 3 ساعات) والنهاية، والأقرب للبداية
-  var ATT_SH_DEF = [{ id: 's2', name: 'A', start: '08:00', end: '16:00' }, { id: 's3', name: 'B', start: '16:00', end: '00:00' }, { id: 's1', name: 'C', start: '00:00', end: '08:00' }];
+  var ATT_SH_DEF = [{ id: 's1', name: 'A', start: '00:00', end: '08:00' }, { id: 's2', name: 'B', start: '08:00', end: '16:00' }, { id: 's3', name: 'C', start: '16:00', end: '00:00' }];
   function attHm(x) { var p = String(x).split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
   function attPick(t, shifts, id) {
     var d = new Date(t), base = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), best = null;
