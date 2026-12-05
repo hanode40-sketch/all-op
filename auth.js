@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-05.13';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-06.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -701,7 +701,7 @@
     (shifts && shifts.length ? shifts : ATT_SH_DEF).forEach(function (s) {
       if (id && s.id !== id) return;
       var st0 = attHm(s.start), dur = ((attHm(s.end) - st0 + 1440) % 1440 || 1440) * 60e3;
-      [-1, 0, 1].forEach(function (k) { var start = base + k * 864e5 + st0 * 60e3, end = start + dur, sc = Math.abs(t - start) + (t >= start - 3600e3 && t < end ? 0 : 1e12);
+      [-1, 0, 1].forEach(function (k) { var start = base + k * 864e5 + st0 * 60e3, end = start + dur, w = t >= start - 3600e3 && t < end, sc = w ? Math.abs(t - start) : start <= t + 3600e3 ? 1e12 + (t - start) : 1e15 + (start - t);
         if (!best || sc < best.sc) best = { sc: sc, id: s.id, name: s.name, start: start, end: end }; });
     });
     return best;
@@ -903,9 +903,21 @@
     var now = Date.now(), c = api.att || {};
     if (!out) { var pk = attPick(now, c.shifts, attShow.sid), late = pk ? Math.round((now - pk.start) / 60000) : 0; if (late <= 60) return '';
       return '<div class="nwatt-rs">⏱ ' + (en ? 'You are ' + attDur(late, en) + ' late for your shift — why?' : 'متأخر عن بداية ورديتك ' + attDur(late, en) + ' — وش السبب؟') + attReasonHtml(ATT_R_LATE, en) + '</div>'; }
-    var end = c.shiftEnd || now, early = Math.round((end - now) / 60000); if (early <= 15) return '';
+    var end = c.shiftEnd || now;
+    if (attShow.osid) { var it = attInT(), op = it ? attPick(it, c.shifts, attShow.osid) : null; if (op) end = op.end; }
+    var early = Math.round((end - now) / 60000); if (early <= 15) return '';
     if (c.req && c.req.st === 'موافق') return '<div class="nwatt-ok">✅ ' + (en ? 'Your early leave is approved.' : 'استئذانك معتمد — تقدر تطلع.') + '</div>';
     return '<div class="nwatt-rs">⏱ ' + (en ? 'You are leaving ' + attDur(early, en) + ' before the end of your shift — why?' : 'خروجك قبل نهاية الوردية بـ ' + attDur(early, en) + ' — وش السبب؟') + attReasonHtml(ATT_R_EARLY, en) + '</div>';
+  }
+  function attInT() { var c = api.att || {}; return c.inAt ? Date.parse(String(c.inAt).replace(' ', 'T') + ':00+03:00') || 0 : 0; }
+  // شاشة الخروج: يشوف ورديته المسجّلة — ولو غلط يصحّحها (تنحسب من وقت دخوله)
+  function attOutSel(en) {
+    var c = api.att || {}, L = c.shifts && c.shifts.length ? c.shifts : ATT_SH_DEF; attShow.osid = '';
+    if (L.length < 2) return '';
+    var cur = L.filter(function (s) { return s.name === c.shiftName; })[0];
+    return '<label class="nwatt-lb">' + (en ? 'Your shift (change it if wrong)' : 'ورديتك (غيّرها لو غلط)') + '</label><select class="nwatt-in" data-osh style="margin-bottom:12px">' +
+      (cur ? '' : '<option value="">' + esc(c.shiftName || '—') + '</option>') +
+      L.map(function (s) { return '<option value="' + esc(s.id) + '"' + (cur && s.id === cur.id ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.start) + ' – ' + esc(s.end) + ')</option>'; }).join('') + '</select>';
   }
   // اختيار الوردية في شاشة الدخول (تنختار تلقائياً — ويقدر يغيّرها لو غلط)
   function attShiftSel(en) {
@@ -930,7 +942,7 @@
     var b = el('div', 'nwatt'); b.setAttribute('data-t', type); b.setAttribute('dir', en ? 'ltr' : 'rtl');
     b.innerHTML = '<div class="nwatt-c"><div class="nwatt-ic">' + (out ? '🏁' : '📸') + '</div><h2>' + T.h + '</h2>' +
       '<div class="nwatt-who">👤 ' + esc(user.n) + ' · ' + esc(user.r || '') + '</div><p>' + T.p + '</p>' +
-      (out ? '' : attShiftSel(en)) + '<div data-rsbox>' + attNeedReason(out, en) + '</div>' +
+      (out ? attOutSel(en) : attShiftSel(en)) + '<div data-rsbox>' + attNeedReason(out, en) + '</div>' +
       '<img class="nwatt-img" alt="">' +
       (ATT_MOBILE ? '<input type="file" accept="image/*" capture="environment" hidden><button class="nwatt-b" data-a="cam">' + T.cam + '</button>' +
         '<button class="nwatt-b go" data-a="send" style="display:none">' + T.send + '</button>'
@@ -939,6 +951,8 @@
       '<div class="nwatt-err"></div>' + (out ? '' : '<button class="nwatt-out" data-a="so">' + T.so + '</button>') + '</div>';
     document.body.appendChild(b); ATT_BOX = b; document.documentElement.style.overflow = 'hidden';
     var q = function (s) { return b.querySelector(s); }, inp = q('input[type=file]'), img = q('.nwatt-img'), shot = null;
+    var oSel = q('[data-osh]'); if (oSel) oSel.onchange = function () { var cur = (((api.att || {}).shifts || []).filter(function (s) { return s.name === (api.att || {}).shiftName; })[0] || {}).id;
+      attShow.osid = oSel.value && oSel.value !== cur ? oSel.value : ''; q('[data-rsbox]').innerHTML = attNeedReason(out, en); };
     var shSel = q('[data-sh]'); if (shSel) shSel.onchange = function () { attShow.sid = shSel.value; q('[data-rsbox]').innerHTML = attNeedReason(out, en); };
     function err(m) { var e = q('.nwatt-err'); e.innerHTML = m || ''; e.style.display = m ? 'block' : 'none'; }
     b.addEventListener('click', function (e) {
@@ -966,7 +980,7 @@
     function attSend(btn) {
       if (!shot) return; var rs = attReasonGet(b, en); if (rs.err) { err(rs.err); return; }
       btn.disabled = true; btn.textContent = en ? 'Sending...' : 'جاري الإرسال...'; err('');
-      api.call('attSave', { type: out ? 'out' : 'in', shiftId: out ? '' : (attShow.sid || ''), reason: rs.reason || '', note: rs.note || '', img: shot.img, age: shot.age + Math.round((Date.now() - shot.t0) / 1000 || 0), dev: navigator.userAgent.slice(0, 120) }).then(function (j) {
+      api.call('attSave', { type: out ? 'out' : 'in', shiftId: out ? (attShow.osid || '') : (attShow.sid || ''), reason: rs.reason || '', note: rs.note || '', img: shot.img, age: shot.age + Math.round((Date.now() - shot.t0) / 1000 || 0), dev: navigator.userAgent.slice(0, 120) }).then(function (j) {
         if (j && j.ok) { attSet(Object.assign({ on: true }, j)); attHide(); attToast(out ? (en ? '✓ Check-out recorded' : '✓ تم إثبات الخروج — يعطيك العافية') : (en ? '✓ Attendance recorded' : '✓ تم إثبات الدوام')); return; }
         var e = (j && j.error) || '';
         if (e === 'NOT_ENABLED' || /UNKNOWN_ACTION/.test(e)) { attSet({ on: false }); attHide(); return; }
