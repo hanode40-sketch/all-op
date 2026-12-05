@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-06.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-06.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -634,10 +634,10 @@
     try { localStorage.setItem(ATT_K, JSON.stringify(c)); } catch (e) {}
     ATT_ST = c.on ? c.state : ''; api.att = c;
     try { window.dispatchEvent(new Event('nw-att')); } catch (e) {}
-    attPill(); attBar();
+    attPill(); attBar(); attPeekBar();
     return c;
   }
-  function attNeed(c) { return c && c.on && (c.state === 'need' || (c.state === 'grace' && Date.now() > c.until)); }
+  function attNeed(c) { return c && c.on && (c.state === 'need' || ((c.state === 'grace' || c.state === 'peek') && Date.now() > c.until)); }
   function attGate(force) {
     attMgrBar();
     if (!attRole()) return;
@@ -645,8 +645,8 @@
     var c = attCache();
     // الحالة المحفوظة تُستخدم بس لما ما تحجب (مداوم/إجازة) — «لازم يثبت» نتأكد منها من السيرفر كل مرة (لو المدير ألغى التفعيل تنفتح فوراً)
     // «غير مفعّل» نصدّقه دقيقة بس (عشان لو المدير فعّله يطلع الإثبات على طول) — «مداوم/إجازة» 10 دقائق
-    if (c && !force && !attNeed(c) && Date.now() - c.at < (c.on ? 10 * 60e3 : 60e3) && !(c.state === 'grace' && Date.now() > c.until)) {
-      ATT_ST = c.on ? c.state : ''; api.att = c; attPill(); attBar();
+    if (c && !force && !attNeed(c) && Date.now() - c.at < (c.on ? 10 * 60e3 : 60e3)) {
+      ATT_ST = c.on ? c.state : ''; api.att = c; attPill(); attBar(); attPeekBar();
       if (attNeed(c)) attShow('in');
       return;
     }
@@ -656,6 +656,22 @@
       c = attSet(j);
       if (attNeed(c)) attShow('in'); else if (ATT_BOX && ATT_BOX.getAttribute('data-t') === 'in') attHide();
     }).catch(function () {});                                         // النت مقطوع: ما نوقف الشغل
+  }
+  // «👁 وضع المراجعة» — شريط أعلى كل صفحة: داخل بدون إثبات دوام (ما ينحسب مداوم) + زر إثبات الدوام الحين
+  function attPeekBar() {
+    var p = document.getElementById('nwatt-peek'), c = api.att;
+    clearTimeout(attPeekBar.t);
+    if (!c || !c.on || ATT_ST !== 'peek' || !document.body) { if (p) p.remove(); return; }
+    var en = attEn(), left = c.until - Date.now();
+    if (left <= 0) { if (p) p.remove(); attGate(true); return; }
+    attPeekBar.t = setTimeout(attPeekBar, Math.min(left + 500, 60e3));
+    if (!p) { p = el('div'); p.id = 'nwatt-peek'; p.setAttribute('dir', en ? 'ltr' : 'rtl');
+      p.style.cssText = 'position:sticky;top:0;z-index:99996;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:7px 12px;background:#7c3aed;color:#fff;font:700 13.5px/1.6 -apple-system,Segoe UI,Tahoma,Arial,sans-serif;text-align:center';
+      document.body.insertBefore(p, document.body.firstChild); }
+    var until = new Date(c.until).toTimeString().slice(0, 5);
+    p.innerHTML = '<span>👁 ' + (en ? 'Review mode — <u>not on duty</u> (no attendance proof) · until ' + until : 'وضع المراجعة — <u>غير مداوم</u> (بدون إثبات دوام) · ينتهي ' + until) + '</span>' +
+      '<button type="button" style="font:inherit;font-size:13px;border:0;border-radius:8px;padding:4px 12px;background:#fff;color:#5b21b6;cursor:pointer">📸 ' + (en ? 'Record attendance now' : 'إثبات الدوام الحين') + '</button>';
+    p.querySelector('button').onclick = function () { attShow('in'); };
   }
   // زر عائم لإثبات الخروج — للصفحات اللي ما فيها قائمة المستخدم
   function attPill() {
@@ -948,7 +964,8 @@
         '<button class="nwatt-b go" data-a="send" style="display:none">' + T.send + '</button>'
         : '<p style="font-weight:700">' + T.pc + '</p><button class="nwatt-b" data-a="chk">' + T.chk + '</button>') +
       (out ? '<button class="nwatt-b lt" data-a="x">' + T.cancel + '</button>' : '') +
-      '<div class="nwatt-err"></div>' + (out ? '' : '<button class="nwatt-out" data-a="so">' + T.so + '</button>') + '</div>';
+      '<div class="nwatt-err"></div>' + (out || ATT_ST === 'peek' ? '' : '<button class="nwatt-b lt" data-a="peek" style="font-size:14px;font-weight:700;padding:11px;margin-top:14px">👁 ' + (en ? 'Open for review only (no attendance proof)' : 'دخول للمراجعة فقط (بدون إثبات دوام)') + '</button>') +
+      (out ? '' : ATT_ST === 'peek' ? '<button class="nwatt-b lt" data-a="x">' + T.cancel + '</button>' : '<button class="nwatt-out" data-a="so">' + T.so + '</button>') + '</div>';
     document.body.appendChild(b); ATT_BOX = b; document.documentElement.style.overflow = 'hidden';
     var q = function (s) { return b.querySelector(s); }, inp = q('input[type=file]'), img = q('.nwatt-img'), shot = null;
     var oSel = q('[data-osh]'); if (oSel) oSel.onchange = function () { var cur = (((api.att || {}).shifts || []).filter(function (s) { return s.name === (api.att || {}).shiftName; })[0] || {}).id;
@@ -960,6 +977,7 @@
       if (a === 'cam') { err(''); inp.value = ''; inp.click(); }
       else if (a === 'x') attHide();
       else if (a === 'so') { if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); }
+      else if (a === 'peek') attPeekAsk(b, en);
       else if (a === 'chk') { t.disabled = true; attGate(true).then(function () { t.disabled = false; if (ATT_BOX === b) err(en ? 'No proof yet — send it from your phone first.' : 'ما وصلنا إثبات للحين — أرسله من جوالك أول.'); }); }
       else if (a === 'send') attSend(t);
     });
@@ -989,6 +1007,27 @@
         err(e === 'OLD_PHOTO' ? (en ? 'Photo too old — retake it.' : 'الصورة قديمة — صوّر من جديد.') : e === 'NO_PHOTO' ? (en ? 'Photo not clear — retake it.' : 'الصورة ما وصلت كاملة — صوّر من جديد.') : (en ? 'Could not send: ' : 'تعذّر الإرسال: ') + esc(e || (en ? 'connection' : 'تأكد من النت')));
       }).catch(function () { btn.disabled = false; btn.textContent = T.send; err(en ? 'No connection — try again.' : 'النت ضعيف — جرّب مرة ثانية.'); });
     }
+  }
+  // تأكيد «دخول للمراجعة»: تنبيه واضح إنه ما ينحسب مداوم
+  function attPeekAsk(b, en) {
+    var c0 = b.querySelector('.nwatt-c'), keep = c0.innerHTML;
+    c0.innerHTML = '<div class="nwatt-ic">👁</div><h2>' + (en ? 'Review only — not on duty' : 'دخول للمراجعة — بدون إثبات دوام') + '</h2>' +
+      '<div class="nwatt-rs" style="background:#f5f3ff;border-color:#c4b5fd;color:#5b21b6">⚠️ ' + (en ? 'You are entering without attendance proof. This <u>will not be counted</u> as a working day, you will not appear among on-duty staff, and the manager will see this entry.'
+        : 'أنت داخل بدون إثبات دوام. هذا الدخول <u>ما ينحسب لك دوام</u>، وما يظهر اسمك مع المداومين، ويظهر للمدير إنك دخلت للمراجعة.') +
+      '<br>' + (en ? 'Valid for 1 hour.' : 'صالح لمدة ساعة، وتقدر تسوي إثبات الدوام في أي وقت.') + '</div>' +
+      '<input class="nwatt-in" data-pn maxlength="300" placeholder="' + (en ? 'Why? (optional)' : 'وش تبي تراجع؟ (اختياري)') + '">' +
+      '<button class="nwatt-b" data-pk="go" style="background:#7c3aed">' + (en ? 'Understood — continue' : 'فاهم، أكمل') + '</button><button class="nwatt-b lt" data-pk="back">' + (en ? 'Back' : 'رجوع') + '</button><div class="nwatt-err"></div>';
+    c0.querySelector('[data-pk=back]').onclick = function (e) { e.stopPropagation(); c0.innerHTML = keep; var sh = c0.querySelector('[data-sh]'); if (sh) sh.onchange = function () { attShow.sid = sh.value; c0.querySelector('[data-rsbox]').innerHTML = attNeedReason(false, en); }; };
+    c0.querySelector('[data-pk=go]').onclick = function (e) {
+      e.stopPropagation(); var t = this; t.disabled = true; t.textContent = en ? 'Please wait...' : 'لحظة...';
+      var local = function () { attSet({ on: true, state: 'peek', until: Date.now() + 3600e3, shifts: (api.att || {}).shifts }); attHide(); };
+      api.call('attPeek', { note: (c0.querySelector('[data-pn]').value || '').trim(), dev: navigator.userAgent.slice(0, 120) }).then(function (j) {
+        if (j && j.ok && j.state === 'in') { attSet(Object.assign({ on: true }, j)); attHide(); return; }
+        if (j && j.ok) { attSet(Object.assign({ on: true, shifts: (api.att || {}).shifts }, j)); attHide(); return; }
+        if (j && j.error === 'NOT_ENABLED') { attSet({ on: false }); attHide(); return; }
+        local();                                                       // سيرفر قديم: نسمح محلياً (ما نوقف الشغل)
+      }).catch(local);
+    };
   }
   function attToast(m) { var t = el('div', 'nwa-ro', esc(m)); t.style.background = '#15803d'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3500); }
 

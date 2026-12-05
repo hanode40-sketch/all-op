@@ -190,7 +190,8 @@ function draw(){
   $('box').innerHTML=!S.length?'<div class="msg">'+L('ما فيه موظفين','No staff')+'</div>':`<table><thead><tr><th>${L('الموظف','Employee')}</th><th class="num">${L('الإثبات','Proof')}</th><th>${L('الدخول','Check-in')}</th><th>${L('الخروج','Check-out')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>`+
     S.map(p=>{ const i=ins(p), o=outs(p);
       const st=p.leave?`<span class="chip" style="background:#e0f2fe;color:#075985">🌴 ${L('إجازة ','Leave: ')}${esc(p.leave.type)}</span><div class="muted sm">${esc(p.leave.from)} → ${esc(p.leave.to)}</div>`:!p.on?`<span class="chip" style="background:var(--soft);color:var(--muted)">${L('غير مفعّل','Off')}</span>`:!i.length?`<span class="chip gD">${L('ما أثبت','No proof')}</span>`:o.length?`<span class="chip gB">${L('أنهى الدوام','Done')}</span>`:`<span class="chip gA">${L('مداوم','On duty')}</span>`;
-      return `<tr class="${p.on?'':'off'}"><td><b dir="auto">${esc(p.n)}</b><div class="muted sm">${esc(p.r)}${p.g?' · '+esc(p.g):''}</div></td>
+      const pk=p.recs.filter(r=>r.type==='peek');
+      return `<tr class="${p.on?'':'off'}"><td><b dir="auto">${esc(p.n)}</b><div class="muted sm">${esc(p.r)}${p.g?' · '+esc(p.g):''}</div>${pk.length?`<div class="sm" style="margin-top:3px;color:#7c3aed;font-weight:700" title="${L('دخل البرامج بدون إثبات دوام — ما ينحسب دوام','Opened the apps without attendance proof — not counted')}">👁 ${L('مراجعة بدون إثبات','Review without proof')}: <bdi dir="ltr">${pk.map(r=>esc(r.at)).join('، ')}</bdi></div>`:''}</td>
         <td class="num"><label class="sw" title="${L('تفعيل / إلغاء','Enable / disable')}"><input type="checkbox" data-u="${esc(p.u)}" ${p.on?'checked':''}><span></span></label></td>
         <td>${cell(i)}</td><td>${cell(o)}</td><td>${st}</td></tr>`; }).join('')+'</tbody></table>';
 }
