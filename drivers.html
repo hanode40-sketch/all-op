@@ -1460,7 +1460,8 @@ if (window.NWAuth) load();
     if (!from || from.slice(8) !== '21') [from, to] = hrPeriod();
     else { const f = new Date(from + 'T12:00:00'); to = ymd(new Date(f.getFullYear(), f.getMonth() + 1, 20)); }
     $('rpFrom').value = from; $('rpTo').value = to; if (window.__rpMonSync) window.__rpMonSync();
-    const list = D.filter(r => inDep(r[C.DEP], $('fDepot').value));
+    // لو فيه سائقين مختارين في التقرير، الملف يطلع لهم بس
+    const list = RSEL.size ? D.filter(r => RSEL.has(String(r[C.IQ]))) : D.filter(r => inDep(r[C.DEP], $('fDepot').value));
     const b = $(KM ? 'rpKm' : 'rpHr'); b.disabled = true; $('rpOut').innerHTML = `<div class="msg">⏳ جاري تجهيز ${TITLE} من ${dmy(from)} إلى ${dmy(to)}...</div>`;
     try {
       const [data, , , tplBuf] = await Promise.all([fetchRange(addD(from, -31), addD(to, 7)), loadRates(), loadZip(), fetch('hr_template.xlsx?v=3').then(r => { if (!r.ok) throw new Error('ما لقيت قالب ملف التحضير'); return r.arrayBuffer(); })]);
