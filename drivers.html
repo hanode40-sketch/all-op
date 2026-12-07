@@ -190,9 +190,10 @@
     <div><label>الشهر (من 21 إلى 20)</label><select id="rpMon"></select></div>
     <div><label>من تاريخ</label><input id="rpFrom" type="date"></div>
     <div><label>إلى تاريخ</label><input id="rpTo" type="date"></div>
-    <div style="flex:2;position:relative"><label>السائق (اتركه فاضي لكل السائقين)</label><input id="rpDrv" type="search" autocomplete="off" list="rpDl" placeholder="اسم السائق أو رقم الإقامة"><datalist id="rpDl"></datalist></div>
+    <div style="flex:2;position:relative"><label>السائقين (اختر واحد أو أكثر — أو اتركه فاضي للكل)</label><div style="display:flex;gap:6px"><input id="rpDrv" type="search" autocomplete="off" list="rpDl" placeholder="اسم السائق أو رقم الإقامة ثم اختره" style="flex:1"><button class="btn light" id="rpPaste" type="button" title="الصق قائمة أرقام إقامات (من Excel مثلاً)" style="flex:0 0 auto">📋 لصق قائمة</button></div><datalist id="rpDl"></datalist></div>
     <div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn green" id="rpGo">عرض التقرير</button><button class="btn light" id="rpHr" title="ملف التحضير الشهري (Daily driver) اللي ينرسل للموارد كل شهر — الفترة من 21 إلى 20">📤 ملف التحضير الشهري</button><button class="btn light" id="rpKm" title="نفس ملف التحضير الشهري لكن بالكيلومترات بدل المبلغ">🛣️ ملف الكيلومترات</button></div>
   </div>
+  <div id="rpSel" style="display:none;margin-top:8px;flex-wrap:wrap;gap:6px;align-items:center"></div>
   <div id="rpOut" style="margin-top:12px"></div>
   </div>
 </div></div>
@@ -1237,6 +1238,18 @@ if (window.NWAuth) load();
   const kmf = v => Math.round(v || 0).toLocaleString('en-US');
   const sar = v => (Math.round((v || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const rpDrivers = () => D.filter(r => inDep(r[C.DEP], $('fDepot').value));
+  // اختيار أكثر من سائق للتقرير: من القائمة (يضاف كشريحة) أو لصق أرقام إقامات
+  const RSEL = new Map();
+  function rpSelDraw() { const b = $('rpSel'); b.style.display = RSEL.size ? 'flex' : 'none';
+    b.innerHTML = RSEL.size ? `<b style="font-size:13px">المختارين (${RSEL.size}):</b>` + [...RSEL].map(([iq, n]) => `<span class="chip" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.35);font-size:13px">${esc(n)} <small style="opacity:.7">${esc(iq)}</small><button type="button" data-rsx="${esc(iq)}" style="border:0;background:none;color:inherit;cursor:pointer;font-size:14px;padding:0">✕</button></span>`).join('') + '<button type="button" class="btn light" data-rsx="*" style="padding:4px 10px;font-size:12px">مسح الكل</button>' : ''; }
+  function rpAdd(v) { const iq = (String(v).match(/(\d{6,})\s*$/) || [])[1]; if (!iq) return false; const r = D.find(x => String(x[C.IQ]) === iq); if (!r) return false; RSEL.set(iq, String(r[C.NAME])); rpSelDraw(); return true; }
+  $('rpDrv').addEventListener('input', e => { const v = e.target.value; if (/—\s*\d{6,}\s*$/.test(v) && rpAdd(v)) e.target.value = ''; });
+  $('rpDrv').addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); const v = e.target.value.trim(); if (!v) return;
+    if (rpAdd(v)) { e.target.value = ''; return; } const m = rpDrivers().filter(r => (r[C.NAME] + ' ' + r[C.IQ]).toLowerCase().includes(v.toLowerCase())); if (m.length === 1) { rpAdd(m[0][C.IQ]); e.target.value = ''; } else alert(m.length ? 'فيه أكثر من سائق بهالاسم — اختره من القائمة' : 'ما لقيت السائق'); });
+  $('rpSel').addEventListener('click', e => { const b = e.target.closest('[data-rsx]'); if (!b) return; if (b.dataset.rsx === '*') RSEL.clear(); else RSEL.delete(b.dataset.rsx); rpSelDraw(); });
+  $('rpPaste').onclick = () => { const t = prompt('الصق أرقام الإقامات (كل رقم في سطر، أو مفصولة بفواصل):', ''); if (!t) return;
+    const ids = [...new Set(t.match(/\d{6,}/g) || [])]; let ok = 0; const miss = []; ids.forEach(iq => { const r = D.find(x => String(x[C.IQ]) === iq); if (r) { RSEL.set(iq, String(r[C.NAME])); ok++; } else miss.push(iq); });
+    rpSelDraw(); alert(`✅ انضاف ${ok} سائق` + (miss.length ? `\n⚠️ ما لقيت ${miss.length}: ${miss.slice(0, 10).join('، ')}${miss.length > 10 ? '…' : ''}` : '')); };
   $('bRpt').onclick = () => {
     if (!canRpt) return alert(LANG === 'en' ? 'You do not have reports permission' : 'ما عندك صلاحية التقارير — راجع المدير');
     const sel = $('fDate').value || ymd(new Date());
@@ -1536,7 +1549,8 @@ if (window.NWAuth) load();
     if (!from || !to || from > to) return alert('حدد الفترة بشكل صحيح');
     if ((new Date(to) - new Date(from)) / 864e5 > 92) return alert('أقصى فترة للتقرير 3 أشهر');
     const q = $('rpDrv').value.trim(); let list = rpDrivers();
-    if (q) { const iq = (q.match(/(\d{6,})\s*$/) || [])[1]; list = list.filter(r => iq ? String(r[C.IQ]) === iq : (r[C.NAME] + ' ' + r[C.IQ]).toLowerCase().includes(q.toLowerCase())); if (!list.length) return alert('ما لقيت السائق'); }
+    if (q && !RSEL.size) { const iq = (q.match(/(\d{6,})\s*$/) || [])[1]; list = list.filter(r => iq ? String(r[C.IQ]) === iq : (r[C.NAME] + ' ' + r[C.IQ]).toLowerCase().includes(q.toLowerCase())); if (!list.length) return alert('ما لقيت السائق'); }
+    if (RSEL.size) { list = D.filter(r => RSEL.has(String(r[C.IQ]))); if (!list.length) return alert('ما لقيت السائقين المختارين'); }
     const b = $('rpGo'); b.disabled = true; $('rpOut').innerHTML = '<div class="msg">⏳ جاري تجهيز التقرير...</div>';
     try {
       const [data] = await Promise.all([fetchRange(addD(from, -31), addD(to, 7)), loadRates()]);
