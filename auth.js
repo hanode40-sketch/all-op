@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-06.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-08.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -1004,7 +1004,7 @@
         if (e === 'NOT_ENABLED' || /UNKNOWN_ACTION/.test(e)) { attSet({ on: false }); attHide(); return; }
         if (e === 'NOT_IN') { attGate(true); attHide(); return; }
         btn.disabled = false; btn.textContent = T.send;
-        err(e === 'OLD_PHOTO' ? (en ? 'Photo too old — retake it.' : 'الصورة قديمة — صوّر من جديد.') : e === 'NO_PHOTO' ? (en ? 'Photo not clear — retake it.' : 'الصورة ما وصلت كاملة — صوّر من جديد.') : (en ? 'Could not send: ' : 'تعذّر الإرسال: ') + esc(e || (en ? 'connection' : 'تأكد من النت')));
+        err(e === 'OLD_PHOTO' ? (en ? 'Photo too old — retake it.' : 'الصورة قديمة — صوّر من جديد.') : e === 'NO_PHOTO' ? (en ? 'Photo not clear — retake it.' : 'الصورة ما وصلت كاملة — صوّر من جديد.') : (en ? 'Could not send: ' : 'تعذّر الإرسال: ') + esc(e || (en ? 'connection' : 'تأكد من النت')) + (j && j.msg ? ' — ' + esc(j.msg) : ''));
       }).catch(function () { btn.disabled = false; btn.textContent = T.send; err(en ? 'No connection — try again.' : 'النت ضعيف — جرّب مرة ثانية.'); });
     }
   }
