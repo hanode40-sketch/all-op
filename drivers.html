@@ -53,6 +53,12 @@
   .list .row>span,.list .row>div{min-width:0;font-size:13.5px}
   .list .row.hd{background:var(--soft);font-size:12px;color:var(--muted);font-weight:700;align-items:center;position:sticky;top:0}
   .list .row.hd>span{font-size:12px}
+  .list .row.hd{align-items:end}
+  .list .hf{display:block;width:100%;margin-top:5px;padding:3px 6px;height:30px;font:inherit;font-size:12px;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink,inherit);cursor:pointer}
+  .list .hf.on{border-color:#f97316;background:rgba(249,115,22,.12);color:#c2410c}
+  html[data-theme="dark"] .list .hf.on{color:#fdba74}
+  .list .hclr{color:#dc2626;font-weight:700;text-decoration:none;font-size:12px}
+  @media (min-width:701px){ #fStatus,#fNat{display:none} .bar>div:has(>#fStatus),.bar>div:has(>#fNat){display:none} }
   .list .sub2{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
   .list .dash{color:var(--muted)} .list .mono{font-variant-numeric:tabular-nums}
   .pager{display:flex;gap:8px;align-items:center;justify-content:center;padding:14px;flex-wrap:wrap} .pager span{font-weight:700;color:var(--muted);padding:0 8px} .pager .btn{padding:7px 14px} .pager .btn:disabled{cursor:not-allowed;opacity:.35}
@@ -460,16 +466,51 @@ function applyF(rows) {
   return rows;
 }
 let PAGE = 1; const PER = 50;
+/* فلاتر رأس الجدول (زي Excel): كل عمود له قائمة فلترة تحت عنوانه */
+const CF = { dep: '', day: '', next: '', last: '', card: '', ret: '' };
+const L2 = (a, e) => LANG === 'en' ? e : a;
+function colF(rows) {
+  const dt = $('fDate').value, d1 = addD(dt, 1), d3 = addD(dt, 3), y = addD(dt, -1), o3 = addD(dt, -3);
+  return rows.filter(r => { const iq = r[C.IQ], nx = NEXT[iq], lt = LAST[iq];
+    if (CF.dep && curDep(r) !== CF.dep) return false;
+    if (CF.day === 'trip' && !isOnTrip(r)) return false; if (CF.day === 'sb' && !isStandby(r)) return false;
+    if (CF.day === 'rest' && !isRest(r)) return false; if (CF.day === 'out' && !isOut(r)) return false;
+    if (CF.day === 'none' && (isOnTrip(r) || isStandby(r) || isRest(r))) return false;
+    if (CF.next === 'd1' && nx !== d1) return false; if (CF.next === 'd3' && !(nx && nx <= d3)) return false;
+    if (CF.next === 'none' && (nx || r[C.ST] !== 'operation')) return false;
+    if (CF.last === 'y' && !(lt && lt.date === y)) return false; if (CF.last === 'o3' && !(lt && lt.date < o3)) return false;
+    if (CF.last === 'none' && (lt || r[C.ST] !== 'operation')) return false;
+    if (CF.card === 'exp' && !cardExpired(r)) return false; if (CF.card === 'soon' && !cardSoon(r)) return false;
+    if (CF.card === 'nof' && CARDS[iq]) return false; if (CF.card === 'nod' && r[C.CARD]) return false;
+    if (CF.ret === 'late' && !(isLate(r) || r[C.ST] === 'Not Returned')) return false; if (CF.ret === 'due' && !isDue(r)) return false;
+    return true; });
+}
+function hSel(k, opts, cur) {
+  return `<select class="hf${cur ? ' on' : ''}" data-cf="${k}"><option value="">${L2('الكل', 'All')}</option>${opts.map(o => `<option value="${esc(o[0])}"${o[0] === cur ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+}
+const cfOn = () => Object.values(CF).some(Boolean) || $('fStatus').value || $('fNat').value;
 function renderList(reset) {
   if (reset) PAGE = 1;
   const q = $('q').value.trim().toLowerCase(), fs = $('fStatus').value, fn = $('fNat').value;
   const dv = $('fDepot').value, sbView = ['sb', 'rest'].includes(LISTF) || LISTF.startsWith('db:') || LISTF.startsWith('dr:');
   let rows = applyF(sbView ? D.filter(r => inDep(sbDep(r), dv)) : D.filter(r => inDep(curDep(r), dv))).filter(r => (!fs || r[C.ST] === fs) && (!fn || r[C.NAT] === fn) &&
     (!q || [r[C.NAME], r[C.IQ], r[C.EMP], r[C.MOB], ROSTER[r[C.IQ]] || ''].join(' ').toLowerCase().includes(q)));
+  rows = colF(rows);
   rows.sort(LISTF === 'sb6' ? (a, b) => sb6(b).n - sb6(a).n : (a, b) => String(a[C.NAME]).localeCompare(String(b[C.NAME])));
   if (!D.length) { $('list').innerHTML = `<div class="msg">${esc(t_('noData'))}</div>`; return; }
   const H = (t, c) => `<span class="${c || ''}">${t}</span>`;
-  const head = `<div class="row hd">${H(`${t_('fName')} · ${esc(t_('results')(rows.length))}${LISTF ? ` <a href="#" id="clrF" style="margin-inline-start:8px">✖</a>` : ''}`)}${H(t_('fDepot'), 'hm')}${H(t_('fNat'), 'hm')}${H(t_('fStatus'))}${H(t_('colDay'))}${H(t_('colNext'), 'hm')}${H(t_('colLast'), 'hm')}${H(t_('colCard'), 'hm')}${H(t_('colRet'), 'hm')}<span></span></div>`;
+  const HF = (t, sel, c) => `<span class="${c || ''}"><div>${t}</div>${sel}</span>`;
+  const depsNow = [...new Set(D.map(curDep).filter(Boolean))].sort((a, b) => String(depName(a)).localeCompare(String(depName(b))));
+  const nats = [...new Set(D.map(r => r[C.NAT]).filter(Boolean))].sort();
+  const head = `<div class="row hd">${H(`${t_('fName')} · ${esc(t_('results')(rows.length))}${LISTF || cfOn() ? ` <a href="#" id="clrF" class="hclr" style="margin-inline-start:8px">✖ ${L2('مسح الفلاتر', 'Clear filters')}</a>` : ''}`)}` +
+    HF(t_('fDepot'), hSel('dep', depsNow.map(d => [d, depName(d)]), CF.dep), 'hm') +
+    HF(t_('fNat'), hSel('nat', nats.map(n => [n, n]), $('fNat').value), 'hm') +
+    HF(t_('fStatus'), hSel('st', STATUSES.map(x => [x, stName(x)]), $('fStatus').value)) +
+    HF(t_('colDay'), hSel('day', [['trip', L2('على رحلة', 'On trip')], ['sb', t_('standby')], ['rest', t_('rest')], ['out', t_('outTile1')], ['none', L2('بدون (إجازة/غيره)', 'None')]], CF.day)) +
+    HF(t_('colNext'), hSel('next', [['d1', L2('بكرة', 'Tomorrow')], ['d3', L2('خلال 3 أيام', 'Within 3 days')], ['none', L2('ما له رحلة', 'No trip')]], CF.next), 'hm') +
+    HF(t_('colLast'), hSel('last', [['y', L2('أمس', 'Yesterday')], ['o3', L2('قبل أكثر من 3 أيام', 'Over 3 days ago')], ['none', L2('ما له رحلة', 'No trip')]], CF.last), 'hm') +
+    HF(t_('colCard'), hSel('card', [['exp', L2('منتهي', 'Expired')], ['soon', L2('ينتهي خلال 30 يوم', 'Expires in 30 days')], ['nod', L2('بدون تاريخ', 'No date')], ['nof', L2('بدون ملف كرت', 'No card file')]], CF.card), 'hm') +
+    HF(t_('colRet'), hSel('ret', [['late', L2('متأخر عن العودة', 'Late return')], ['due', L2('يرجع خلال 3 أيام', 'Returns in 3 days')]], CF.ret), 'hm') + '<span></span></div>';
   const sub = (txt, col) => `<div class="sub2"${col ? ` style="color:${col}"` : ''}>${txt}</div>`;
   const pages = Math.max(1, Math.ceil(rows.length / PER)); if (PAGE > pages) PAGE = pages;
   const pager = pages > 1 ? `<div class="pager"><button class="btn light" data-pg="1" ${PAGE === 1 ? 'disabled' : ''}>«</button><button class="btn light" data-pg="${PAGE - 1}" ${PAGE === 1 ? 'disabled' : ''}>‹</button><span>${t_('pageOf')(PAGE, pages, rows.length)}</span><button class="btn light" data-pg="${PAGE + 1}" ${PAGE === pages ? 'disabled' : ''}>›</button><button class="btn light" data-pg="${pages}" ${PAGE === pages ? 'disabled' : ''}>»</button></div>` : '';
@@ -1084,7 +1125,7 @@ document.addEventListener('click', e => {
   const us = e.target.closest('[data-unsw]'); if (us) { unswap(us.dataset.unsw); return; }
   const cd = e.target.closest('[data-cd]'); if (cd) { cardDownload(cd.dataset.cd, cd); return; }
   const ed = e.target.closest('[data-e]'); if (ed) { openEdit(ed.dataset.e); return; }
-  if (e.target.id === 'clrF') { e.preventDefault(); LISTF = ''; renderList(true); }
+  if (e.target.id === 'clrF') { e.preventDefault(); LISTF = ''; Object.keys(CF).forEach(k => CF[k] = ''); $('fStatus').value = ''; $('fNat').value = ''; renderList(true); }
   const pg = e.target.closest('[data-pg]'); if (pg && !pg.disabled) { PAGE = +pg.dataset.pg; renderList(); document.getElementById('list').scrollIntoView({ block: 'start' }); return; }
 });
 $('bAdd').onclick = () => openEdit('');
@@ -1198,6 +1239,8 @@ $('bRefresh').onclick = load;
 $('fDepot').onchange = () => { PAGE = 1; render(); };
 $('fDate').onchange = async () => { await loadRoster(); render(); syncDepots(); };
 ['fStatus', 'fNat'].forEach(id => $(id).addEventListener('input', () => renderList(true)));
+$('list').addEventListener('change', e => { const s = e.target.closest('.hf'); if (!s) return; const k = s.dataset.cf;
+  if (k === 'st') $('fStatus').value = s.value; else if (k === 'nat') $('fNat').value = s.value; else CF[k] = s.value; renderList(true); });
 /* بحث بالاقتراحات (نفس طريقة باقي البرامج) */
 let SUG = [], SUGI = -1;
 function sugHide() { $('qSug').classList.remove('on'); $('qSug').innerHTML = ''; SUG = []; SUGI = -1; }
