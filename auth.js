@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-09.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-09.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -405,7 +405,7 @@
     '.nws-tog:hover{background:rgba(255,255,255,.12);color:#fff}' +
     '.nws-nav{flex:1;overflow-y:auto;padding:10px 10px}' +
     '.nws-car{margin-inline-start:auto;background:none;border:0;color:inherit;font-size:14px;cursor:pointer;padding:2px 6px;border-radius:6px;transition:transform .15s}.nws-car:hover{background:rgba(255,255,255,.1)}' +
-    '.nws-grp.open .nws-car{transform:rotate(180deg)}.nws-sub{display:none;margin:0 0 4px;padding-inline-start:26px}.nws-grp.open .nws-sub{display:block}' +
+    '.nws-grp.nws-op .nws-car{transform:rotate(180deg)}.nws-sub{display:none;margin:0 0 4px;padding-inline-start:26px}.nws-grp.nws-op .nws-sub{display:block}' +
     '.nws-si{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:1px 0;border-radius:8px;color:#9fb3d1;text-decoration:none;font-size:13.5px;font-weight:600;border-inline-start:2px solid rgba(255,255,255,.1)}' +
     '.nws-si:hover{background:rgba(255,255,255,.06);color:#fff}.nws-si.on{color:#fff;background:rgba(249,115,22,.18);border-inline-start-color:#f97316}' +
     'html.nws-mini .nws-sub,html.nws-mini .nws-car{display:none!important}' +
@@ -550,7 +550,7 @@
         var name = en ? it.en : it.ar;
         if (it.sub) {   // قائمة منسدلة تحت البرنامج (مفتوحة تلقائياً لما تكون في صفحته)
           var op = isOn(it); try { var sv = localStorage.getItem('nwSideSub_' + it.ik); if (sv !== null) op = sv === '1' || isOn(it); } catch (e) {}
-          h += '<div class="nws-grp' + (op ? ' open' : '') + '" data-sk="' + it.ik + '"><a class="nws-i' + (isOn(it) && !location.hash ? ' on' : '') + '" href="' + it.url + '" title="' + esc(name) + '"><span class="ic">' + (icon(it.ik, 18) || it.ic) + '</span><span class="tx">' + esc(name) + '</span>' +
+          h += '<div class="nws-grp' + (op ? ' nws-op' : '') + '" data-sk="' + it.ik + '"><a class="nws-i' + (isOn(it) && !location.hash ? ' on' : '') + '" href="' + it.url + '" title="' + esc(name) + '"><span class="ic">' + (icon(it.ik, 18) || it.ic) + '</span><span class="tx">' + esc(name) + '</span>' +
             '<button class="nws-car" type="button" title="' + (en ? 'More' : 'المزيد') + '">▾</button></a><div class="nws-sub">' +
             it.sub.map(function (x) { var on = here.indexOf(x.url.split('#')[0]) === 0 && location.hash === '#' + x.url.split('#')[1];
               return '<a class="nws-si' + (on ? ' on' : '') + '" href="' + x.url + '"><span>' + x.ic + '</span>' + esc(en ? x.en : x.ar) + '</a>'; }).join('') + '</div></div>';
@@ -562,7 +562,7 @@
       h += '</div><div class="nws-foot"><div class="nws-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</div><div class="nws-u"><b dir="auto" title="' + esc(nm) + '">' + esc(nm) +
         '</b><small>' + esc(en ? (ROLE_EN[role] || role) : role) + '</small></div><button class="nws-out" type="button">' + (en ? 'Sign out' : 'خروج') + '</button></div>';
       nav.innerHTML = h;
-      nav.querySelectorAll('.nws-car').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var g = b.closest('.nws-grp'), o = !g.classList.contains('open'); g.classList.toggle('open', o);
+      nav.querySelectorAll('.nws-car').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var g = b.closest('.nws-grp'), o = !g.classList.contains('nws-op'); g.classList.toggle('nws-op', o);
         try { localStorage.setItem('nwSideSub_' + g.dataset.sk, o ? '1' : '0'); } catch (x) {} }; });
       nav.querySelector('.nws-out').onclick = function () { if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); };
       nav.querySelector('.nws-theme').onclick = function () { toggleTheme(); setTimeout(render, 30); };
