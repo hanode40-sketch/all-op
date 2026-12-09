@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-09.3';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-10.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -1113,8 +1113,35 @@
     '.nwh .nwh-back{margin-inline-start:auto}.nwh .nwum-b{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#fff}.nwh .nwum-n small{color:rgba(255,255,255,.75)}' +
     'html[data-nw-dark] .nwh,html[data-theme="dark"] .nwh{background:rgba(11,18,32,.88);border-bottom:1px solid #263042}' +
     '@media (max-width:600px){.nwh{padding:10px 12px}.nwh h1{font-size:17px}.nwh-back{font-size:13px;padding:7px 11px}}' +
-    '@media print{.nwh{display:none!important}}';
+    '@media print{.nwh{display:none!important}}' +
+    /* شكل الصفحة الرئيسية (شعار + اسم + شريط فاتح شفاف) — موحّد لكل البرامج */
+    '.nwhm{position:sticky!important;top:0!important;z-index:900!important;display:flex!important;align-items:center!important;justify-content:space-between;gap:12px;flex-wrap:nowrap;' +
+      'padding:10px 16px!important;border-radius:0!important;color:var(--nw-ink,#0f1e3d)!important;box-shadow:0 4px 14px rgba(15,30,61,.06)!important;' +
+      'background:color-mix(in srgb,var(--nw-bg,#eef2f8) 86%,transparent)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);' +
+      'border:0!important;border-bottom:1px solid var(--nw-line,#e2e8f0)!important;font-family:var(--nw-font,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif)}' +
+    '.nwhm .nwbrand{display:flex;align-items:center;gap:12px;min-width:0}' +
+    '.nwhm .nwlogo{height:46px;width:auto;background:#fff;border-radius:12px;padding:4px 8px;box-shadow:0 1px 2px rgba(15,30,61,.06),0 4px 16px rgba(15,30,61,.08);display:block;flex-shrink:0;box-sizing:content-box}' +
+    '.nwhm h1{margin:0!important;font-size:19px!important;line-height:1.3!important;font-weight:800!important;color:var(--nw-ink,#0f1e3d)!important;text-shadow:none!important;display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.nwhm h1 .tIc,.nwhm h1 #tIc{display:none!important}' +
+    '.nwhm small,.nwhm .en{display:block;color:var(--nw-muted,#64748b)!important;font-size:12.5px!important;opacity:1!important;margin-top:2px;font-weight:500;text-shadow:none!important}' +
+    '.nwhm .back,.nwhm .nwh-back{background:var(--nw-card,#fff)!important;color:var(--nw-ink,#0f1e3d)!important;border:1px solid var(--nw-line,#e2e8f0)!important;font-size:13px!important;font-weight:700!important;padding:7px 14px!important;border-radius:999px!important;text-decoration:none!important;white-space:nowrap}' +
+    '.nwhm .nwum-b{background:var(--nw-card,#fff)!important;color:var(--nw-ink,#0f1e3d)!important;border-color:var(--nw-line,#e2e8f0)!important}.nwhm .nwum-n small{color:var(--nw-muted,#64748b)!important}' +
+    'html[data-nw-dark] .nwhm{--nw-bg:#0b1220;--nw-card:#141c2e;--nw-ink:#e6ecf7;--nw-muted:#8b9ab5;--nw-line:#24304a}html[data-nw-dark] .nwhm img{filter:none!important}' +
+    '@media (max-width:640px){.nwhm{padding:8px 12px!important;gap:8px}.nwhm .nwlogo{height:34px}.nwhm h1{font-size:16px!important}.nwhm small,.nwhm .en{display:none!important}.nwhm .back,.nwhm .nwh-back{font-size:12px!important;padding:6px 10px!important}}' +
+    '@media print{.nwhm{display:none!important}}';
+  function nwLogo() { var i = el('img', 'nwlogo'); i.src = HOME_URL + 'logo.png?v=1'; i.alt = 'Northwest Bus'; return i; }
+  // الصفحات اللي لها شريطها الخاص: نعطيها نفس شكل الرئيسية (شعار + ألوان فاتحة) بدون ما نغيّر محتواها
+  function styleOwnHead() {
+    var t = document.querySelector('body>.top,body>.wrap>.top,body>.container>.top,.top');
+    if (!t || t.classList.contains('nwhm')) return;
+    var st = el('style'); st.textContent = headCss; document.head.appendChild(st);
+    t.classList.add('nwhm');
+    var first = t.firstElementChild; if (!first) return;
+    var b = el('div', 'nwbrand'); t.insertBefore(b, first); b.appendChild(nwLogo()); b.appendChild(first);
+    first.style.minWidth = '0';
+  }
   function buildHead() {
+    if (TOOL && OWN_HEAD[TOOL] && !(script && script.getAttribute('data-head') === 'off')) { styleOwnHead(); return; }
     if (!TOOL || OWN_HEAD[TOOL] || (script && script.getAttribute('data-head') === 'off')) return;
     var it = null;
     SIDE_ITEMS.forEach(function (x) { if (x.t === TOOL && !x.log) it = x; });
@@ -1122,12 +1149,12 @@
     if (it.grp && it.sub) it = Object.assign({}, it, { ar: it.sub[0].ar, en: it.sub[0].en });   // عنوان الصفحة «إدارة السائقين» (القائمة اسمها «السائقين»)
     var st = el('style'); st.textContent = headCss + (HIDE_OLD[TOOL] ? HIDE_OLD[TOOL] + '{display:none!important}' : '');
     document.head.appendChild(st);
-    var h = el('header', 'nwh');
+    var h = el('header', 'nwh nwhm');
     function render() {
       var en = false; try { en = localStorage.getItem('hubLang') === 'en'; } catch (e) {}
       h.setAttribute('dir', en ? 'ltr' : 'rtl');
-      h.innerHTML = '<div class="nwh-t"><span class="nwh-ic">' + (icon(it.ik, 22) || it.ic) + '</span><div style="min-width:0"><h1>' + esc(en ? it.en : it.ar) +
-        '</h1><small>' + esc(en ? it.ar : it.en) + '</small></div></div>' +
+      h.innerHTML = '<div class="nwbrand"><img class="nwlogo" src="' + HOME_URL + 'logo.png?v=1" alt="Northwest Bus"><div style="min-width:0"><h1>' + esc(en ? it.en : it.ar) +
+        '</h1><small>Northwest Bus · ' + esc(en ? it.ar : it.en) + '</small></div></div>' +
         '<a class="nwh-back" href="' + HOME_URL + '">' + (en ? '← Operations Tools' : '← أدوات التشغيل') + '</a>';
       if (UM && root.classList.contains('nws-um')) h.appendChild(UM);
     }
