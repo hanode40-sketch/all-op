@@ -663,7 +663,8 @@ function nextCol(r) {
   const a = STRIP[nk(parts[0])] || {}, b = STRIP[nk(parts[parts.length - 1])] || {};
   const days = Math.round((new Date(n.date + 'T12:00:00') - new Date($('fDate').value + 'T12:00:00')) / 864e5);
   const wd = new Date(n.date + 'T12:00:00').toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ar-SA', { weekday: 'long' });
-  return `<b class="mono">${esc(n.code)}</b><div class="sub2">📅 ${esc(wd)} ${esc(n.date.slice(8) + '/' + n.date.slice(5, 7))} · <b>${esc(t_('nxIn')(days))}</b></div>` +
+  const duty = (SDUTY || {})[nk(parts[0])] || '';
+  return `<b class="mono">${esc(duty || n.code)}</b><div class="sub2">📅 ${esc(wd)} ${esc(n.date.slice(8) + '/' + n.date.slice(5, 7))} · <b>${esc(t_('nxIn')(days))}</b></div>` +
     (a.t0 || a.dt ? `<div class="sub2">${a.dt ? '🏁 ' + (LANG === 'en' ? 'Exit ' : 'خروج ') + esc(a.dt) + ' · ' : ''}🕒 ${LANG === 'en' ? 'Dep. ' : 'مغادرة '}${esc(a.t0)}</div>` : '') +
     (a.fr ? `<div class="sub2">${esc(a.fr)} ← ${esc(b.to || tripEnd(n.code) || '')}</div>` : '');
 }
