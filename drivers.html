@@ -472,9 +472,13 @@ let PAGE = 1; const PER = 50;
 /* فلاتر رأس الجدول (زي Excel): كل عمود له قائمة فلترة تحت عنوانه */
 const CF = { dep: '', day: '', next: '', last: '', card: '', ret: '' };
 const L2 = (a, e) => LANG === 'en' ? e : a;
-function colF(rows) {
-  const dt = $('fDate').value, d1 = addD(dt, 1), d3 = addD(dt, 3), y = addD(dt, -1), o3 = addD(dt, -3);
-  return rows.filter(r => { const iq = r[C.IQ], nx = NEXT[iq], lt = LAST[iq];
+// skip: الفلتر اللي نتجاهله (عشان قائمة كل عمود تعرض بس الخيارات الموجودة مع باقي الفلاتر)
+function colF(rows, skip) {
+  const dt = $('fDate').value, d1 = addD(dt, 1), d3 = addD(dt, 3), y = addD(dt, -1), o3 = addD(dt, -3), fs = $('fStatus').value, fn = $('fNat').value;
+  const C2 = Object.assign({}, CF); if (skip && skip in C2) C2[skip] = '';
+  return rows.filter(r => { const iq = r[C.IQ], nx = NEXT[iq], lt = LAST[iq], CF = C2;
+    if (skip !== 'st' && fs && r[C.ST] !== fs) return false;
+    if (skip !== 'nat' && fn && r[C.NAT] !== fn) return false;
     if (CF.dep && curDep(r) !== CF.dep) return false;
     if (CF.day === 'trip' && !isOnTrip(r)) return false; if (CF.day === 'sb' && !isStandby(r)) return false;
     if (CF.day === 'rest' && !isRest(r)) return false; if (CF.day === 'out' && !isOut(r)) return false;
@@ -501,21 +505,23 @@ function renderList(reset) {
   if (reset) PAGE = 1;
   const q = $('q').value.trim().toLowerCase(), fs = $('fStatus').value, fn = $('fNat').value;
   const dv = $('fDepot').value, sbView = ['sb', 'rest'].includes(LISTF) || LISTF.startsWith('db:') || LISTF.startsWith('dr:');
-  let rows = applyF(sbView ? D.filter(r => inDep(sbDep(r), dv)) : D.filter(r => inDep(curDep(r), dv))).filter(r => (!fs || r[C.ST] === fs) && (!fn || r[C.NAT] === fn) &&
+  const BASE = applyF(sbView ? D.filter(r => inDep(sbDep(r), dv)) : D.filter(r => inDep(curDep(r), dv))).filter(r =>
     (!q || [r[C.NAME], r[C.IQ], r[C.EMP], r[C.MOB], ROSTER[r[C.IQ]] || ''].join(' ').toLowerCase().includes(q)));
-  rows = colF(rows);
+  let rows = colF(BASE);
+  const opt = (k, f, cur) => { const v = [...new Set(colF(BASE, k).map(f).filter(Boolean))]; if (cur && !v.includes(cur)) v.push(cur); return v; };   // خيارات العمود حسب باقي الفلاتر
   rows.sort(LISTF === 'sb6' ? (a, b) => sb6(b).n - sb6(a).n : (a, b) => String(a[C.NAME]).localeCompare(String(b[C.NAME])));
   if (!D.length) { $('list').innerHTML = `<div class="msg">${esc(t_('noData'))}</div>`; return; }
   const H = (t, c) => `<span class="${c || ''}">${t}</span>`;
   const HF = (t, sel, c) => `<span class="${c || ''}"><div>${t}</div>${sel}</span>`;
-  const depsNow = [...new Set(D.map(curDep).filter(Boolean))].sort((a, b) => String(depName(a)).localeCompare(String(depName(b))));
-  const nats = [...new Set(D.map(r => r[C.NAT]).filter(Boolean))].sort();
+  const depsNow = opt('dep', curDep, CF.dep).sort((a, b) => String(depName(a)).localeCompare(String(depName(b))));
+  const nats = opt('nat', r => r[C.NAT], fn).sort(), sts = opt('st', r => r[C.ST], fs);
+  const nxG = opt('next', r => dutyGrp(nextDuty(r[C.IQ])), CF.next.startsWith('du:') ? CF.next.slice(3) : '').sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   const head = `<div class="row hd">${H(`${t_('fName')} · ${esc(t_('results')(rows.length))}${LISTF || cfOn() ? ` <a href="#" id="clrF" class="hclr" style="margin-inline-start:8px">✖ ${L2('مسح الفلاتر', 'Clear filters')}</a>` : ''}`)}` +
     HF(t_('fDepot'), hSel('dep', depsNow.map(d => [d, depName(d)]), CF.dep), 'hm') +
-    HF(t_('fNat'), hSel('nat', nats.map(n => [n, n]), $('fNat').value), 'hm') +
-    HF(t_('fStatus'), hSel('st', STATUSES.map(x => [x, stName(x)]), $('fStatus').value)) +
+    HF(t_('fNat'), hSel('nat', nats.map(n => [n, n]), fn), 'hm') +
+    HF(t_('fStatus'), hSel('st', STATUSES.filter(x => sts.includes(x)).map(x => [x, stName(x)]), fs)) +
     HF(t_('colDay'), hSel('day', [['trip', L2('على رحلة', 'On trip')], ['sb', t_('standby')], ['rest', t_('rest')], ['out', t_('outTile1')], ['none', L2('بدون (إجازة/غيره)', 'None')]], CF.day)) +
-    HF(t_('colNext'), hSel('next', [...new Set(Object.keys(NEXTT).map(iq => dutyGrp(nextDuty(iq))).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map(d => ['du:' + d, d]), CF.next,
+    HF(t_('colNext'), hSel('next', nxG.map(d => ['du:' + d, d]), CF.next,
       [L2('رقم الواجب', 'Duty no.'), L2('حسب الموعد', 'By date'), [['d1', L2('بكرة', 'Tomorrow')], ['d3', L2('خلال 3 أيام', 'Within 3 days')], ['none', L2('ما له رحلة', 'No trip')]]]), 'hm') +
     HF(t_('colLast'), hSel('last', [['y', L2('أمس', 'Yesterday')], ['o3', L2('قبل أكثر من 3 أيام', 'Over 3 days ago')], ['none', L2('ما له رحلة', 'No trip')]], CF.last), 'hm') +
     HF(t_('colCard'), hSel('card', [['exp', L2('منتهي', 'Expired')], ['soon', L2('ينتهي خلال 30 يوم', 'Expires in 30 days')], ['nod', L2('بدون تاريخ', 'No date')], ['nof', L2('بدون ملف كرت', 'No card file')]], CF.card), 'hm') +
