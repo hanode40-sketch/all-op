@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-09.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-09.3';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -356,9 +356,10 @@
     { ik: 'shift', g: 1, t: 'shift',       ic: '🔄', ar: 'تسليم الوردية',       en: 'Shift Handover',    url: 'https://hanode40-sketch.github.io/shift_handover/' },
     { ik: 'tasks', g: 1, t: 'tasks',       ic: '✅', ar: 'المهام',              en: 'Tasks',             url: 'https://hanode40-sketch.github.io/tasks/' },
     { ik: 'trip', g: 1, t: 'trip',        ic: '🚌', ar: 'مسار الرحلة',         en: 'Trip Route',        url: 'https://hanode40-sketch.github.io/trip/' },
-    { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'إدارة السائقين',     en: 'Drivers Management', url: HOME_URL + 'drivers.html',
-      sub: [{ ic: '📄', ar: 'تقرير عمل السائقين', en: 'Drivers Work Report', url: HOME_URL + 'drivers.html#rpt' },
-            { ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' }] },
+    { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
+      sub: [{ ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
+            { ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' },
+            { ic: '📄', ar: 'التقرير الشهري', en: 'Monthly Report', url: HOME_URL + 'drivers.html#rpt' }] },
     { ik: 'housing', g: 1, t: 'housing',     ic: '🏠', ar: 'سكن السائقين',       en: 'Drivers Housing',   url: HOME_URL + 'housing.html' },
     { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة',         en: 'Violation Report',  url: 'https://hanode40-sketch.github.io/violation/' },
     { ik: 'fines', g: 2, t: '', ext: 1, ic: '🚦', ar: 'نظام المخالفات المرورية', en: 'Traffic Violations', url: 'https://hanode40-sketch.github.io/fines/' },
@@ -550,9 +551,9 @@
         var name = en ? it.en : it.ar;
         if (it.sub) {   // قائمة منسدلة تحت البرنامج (مفتوحة تلقائياً لما تكون في صفحته)
           var op = isOn(it); try { var sv = localStorage.getItem('nwSideSub_' + it.ik); if (sv !== null) op = sv === '1' || isOn(it); } catch (e) {}
-          h += '<div class="nws-grp' + (op ? ' nws-op' : '') + '" data-sk="' + it.ik + '"><a class="nws-i' + (isOn(it) && !location.hash ? ' on' : '') + '" href="' + it.url + '" title="' + esc(name) + '"><span class="ic">' + (icon(it.ik, 18) || it.ic) + '</span><span class="tx">' + esc(name) + '</span>' +
+          h += '<div class="nws-grp' + (op ? ' nws-op' : '') + '" data-sk="' + it.ik + '"><a class="nws-i' + (isOn(it) ? ' on' : '') + '" href="' + (it.grp ? '#' : it.url) + '"' + (it.grp ? ' data-grp="1"' : '') + ' title="' + esc(name) + '"><span class="ic">' + (icon(it.ik, 18) || it.ic) + '</span><span class="tx">' + esc(name) + '</span>' +
             '<button class="nws-car" type="button" title="' + (en ? 'More' : 'المزيد') + '">▾</button></a><div class="nws-sub">' +
-            it.sub.map(function (x) { var on = here.indexOf(x.url.split('#')[0]) === 0 && location.hash === '#' + x.url.split('#')[1];
+            it.sub.map(function (x) { var hs = x.url.split('#')[1] || '', on = here.indexOf(x.url.split('#')[0]) === 0 && (hs ? location.hash === '#' + hs : !!x.main && !location.hash);
               return '<a class="nws-si' + (on ? ' on' : '') + '" href="' + x.url + '"><span>' + x.ic + '</span>' + esc(en ? x.en : x.ar) + '</a>'; }).join('') + '</div></div>';
           return;
         }
@@ -562,7 +563,9 @@
       h += '</div><div class="nws-foot"><div class="nws-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</div><div class="nws-u"><b dir="auto" title="' + esc(nm) + '">' + esc(nm) +
         '</b><small>' + esc(en ? (ROLE_EN[role] || role) : role) + '</small></div><button class="nws-out" type="button">' + (en ? 'Sign out' : 'خروج') + '</button></div>';
       nav.innerHTML = h;
-      nav.querySelectorAll('.nws-car').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var g = b.closest('.nws-grp'), o = !g.classList.contains('nws-op'); g.classList.toggle('nws-op', o);
+      nav.querySelectorAll('.nws-car,[data-grp]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var g = b.closest('.nws-grp');
+        if (root.classList.contains('nws-mini') && b.matches('[data-grp]')) { location.href = HOME_URL + 'drivers.html'; return; }   // القائمة مصغّرة: الأيقونة تفتح إدارة السائقين
+        var o = !g.classList.contains('nws-op'); g.classList.toggle('nws-op', o);
         try { localStorage.setItem('nwSideSub_' + g.dataset.sk, o ? '1' : '0'); } catch (x) {} }; });
       nav.querySelector('.nws-out').onclick = function () { if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); };
       nav.querySelector('.nws-theme').onclick = function () { toggleTheme(); setTimeout(render, 30); };
@@ -1116,6 +1119,7 @@
     var it = null;
     SIDE_ITEMS.forEach(function (x) { if (x.t === TOOL && !x.log) it = x; });
     if (!it) return;
+    if (it.grp && it.sub) it = Object.assign({}, it, { ar: it.sub[0].ar, en: it.sub[0].en });   // عنوان الصفحة «إدارة السائقين» (القائمة اسمها «السائقين»)
     var st = el('style'); st.textContent = headCss + (HIDE_OLD[TOOL] ? HIDE_OLD[TOOL] + '{display:none!important}' : '');
     document.head.appendChild(st);
     var h = el('header', 'nwh');

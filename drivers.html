@@ -149,7 +149,7 @@
       <button class="btn light" id="bRefresh" data-i="refresh">↻ تحديث</button>
       <button class="btn light" id="bExport" data-i="export">⬇️ Excel</button>
       <button class="btn light" id="bDash" data-i="dash">📊 الداش بورد</button>
-      <button class="btn light" id="bRpt" style="display:none" data-i="rpt">📄 تقرير عمل السائقين</button>
+      <button class="btn light" id="bRpt" style="display:none" data-i="rpt">📄 التقرير الشهري</button>
       <button class="btn light" id="bCmp">⚖️ مقارنة يومين</button>
       <button class="btn" id="bAdd" style="display:none" data-i="add">➕ سائق جديد</button>
       <button class="btn light" id="bCards" style="display:none" data-i="cards">🪪 تحديث الكروت</button>
@@ -184,7 +184,7 @@
 
 <!-- تقرير عمل السائقين -->
 <div class="ov" id="rpOv"><div class="md lv-page">
-  <div class="lv-top"><h3>📄 تقرير عمل السائقين</h3><button class="btn light" id="rpX">→ رجوع لإدارة السائقين</button></div>
+  <div class="lv-top"><h3>📄 التقرير الشهري</h3><button class="btn light" id="rpX">→ رجوع لإدارة السائقين</button></div>
   <div class="lv-body rp-body">
   <div class="sub" id="rpSub">يوضح عمل كل سائق يوم بيوم حسب الروستر المرفوع: الرحلات، الراحة، الاستعداد، الإجازات، والتبديلات.</div>
   <div class="bar" style="margin-top:10px;align-items:flex-end">
@@ -266,7 +266,7 @@ const C = { IQ:0, EMP:1, NAME:2, NAT:3, ST:4, DEP:5, SB:6, MOB:7, FROM:8, TO:9, 
 
 let LANG = (() => { try { return localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
 const I18N = {
-  ar:{ rpt:'📄 تقرير عمل السائقين', title:'إدارة السائقين', subtitle:'Drivers Management', back:'← أدوات التشغيل', lDate:'تاريخ الروستر (على الرحلات / الاستعداد)', lDepot:'الكراج',
+  ar:{ rpt:'📄 التقرير الشهري', title:'إدارة السائقين', subtitle:'Drivers Management', back:'← أدوات التشغيل', lDate:'تاريخ الروستر (على الرحلات / الاستعداد)', lDepot:'الكراج',
     refresh:'↻ تحديث', cards:'🪪 تحديث الكروت', cardsHow:'اختر ملف Excel فيه عمود «رقم الإقامة» (أو ID Number) وعمود «تاريخ انتهاء كرت التشغيل» (أو oc). يتحدث تاريخ الكرت فقط وما يتغير أي شي ثاني.\n\nتقدر تصدّر القائمة من زر Excel وتعدّل عمود Operating card expiry وترفعها.', cardsBad:'ما لقيت عمود رقم الإقامة وعمود تاريخ انتهاء الكرت في الملف', cardsAsk:(n,f,c,x)=>`في الملف ${n} سائق:\n• موجودين في البرنامج: ${f}\n• تاريخ كرتهم بيتغير: ${c}\n• غير موجودين: ${x}\n\nتحديث؟`, cardsDone:(c,x)=>`✅ تم تحديث ${c} كرت${x ? `\n⚠️ ${x} رقم إقامة غير موجود:` : ''}`, export:'⬇️ Excel', dash:'📊 الداش بورد', add:'➕ سائق جديد', import:'📤 استيراد من Excel', secSum:'الملخص', secList:'قائمة السائقين', loading:'جاري التحميل...',
     natTitle:'السائقون حسب الجنسية والحالة', depTitle:'سائقو التشغيل والاستعداد في الكراجات', search:'ابحث برقم الإقامة أو الاسم أو الرحلة...',
     note:'«على الرحلات» = سائقو التشغيل المسجّلون في روستر التاريخ المختار. السائق اللي مو في روستر اليوم: إذا كان غير مجدول يومين متتاليين أو أقل = «راحة»، وإذا أكثر من يومين متتاليين = «استعداد». و«الاستعداد» اليدوي يبقى استعداد. ارفعوا الروستر يوم بيوم عشان يطلع الحساب دقيق.',
@@ -282,7 +282,7 @@ const I18N = {
     eIq:'رقم الإقامة غير صحيح', eName:'اكتب اسم السائق', exists:'السائق موجود — افتحه من القائمة وعدّله',
     impAsk:n=>`استيراد ${n} سائق من الملف؟ هذا يستبدل القائمة الحالية (الجوال والملاحظات الموجودة تبقى).`, impDone:n=>`✅ تم استيراد ${n} سائق`, impBad:'ما لقيت أعمدة Employee ID / ID Number / Driver Name / Status في الملف',
     saved:'✅ تم الحفظ', fCard:'🪪 انتهاء كرت التشغيل', fHire:'📅 تاريخ التعيين', eHire:'اكتب تاريخ التعيين', cardExp:n=>`🪪 ${n} سائق كرت التشغيل حقه منتهي`, cardSoon:n=>`🪪 ${n} سائق كرت التشغيل ينتهي خلال 30 يوم`, cExp:'كرت منتهي', cSoon:'كرت ينتهي', results:n=>`${n} سائق`, more:n=>`يظهر أول 300 من ${n} — استخدم البحث أو الفلتر` },
-  en:{ rpt:'📄 Drivers work report', title:'Drivers Management', subtitle:'إدارة السائقين', back:'← Operations Tools', lDate:'Roster date (on trips / standby)', lDepot:'Depot',
+  en:{ rpt:'📄 Monthly report', title:'Drivers Management', subtitle:'إدارة السائقين', back:'← Operations Tools', lDate:'Roster date (on trips / standby)', lDepot:'Depot',
     refresh:'↻ Refresh', cards:'🪪 Update cards', cardsHow:'Choose an Excel file with an Iqama (ID Number) column and an operating card expiry (oc) column. Only the card date is updated.\n\nTip: export with the Excel button, edit the Operating card expiry column and upload it back.', cardsBad:'Could not find Iqama and card expiry columns', cardsAsk:(n,f,c,x)=>`${n} drivers in file:\n• found: ${f}\n• card date will change: ${c}\n• not found: ${x}\n\nUpdate?`, cardsDone:(c,x)=>`✅ ${c} cards updated${x ? `\n⚠️ ${x} Iqama numbers not found:` : ''}`, export:'⬇️ Excel', dash:'📊 Dashboard', add:'➕ New driver', import:'📤 Import from Excel', secSum:'Summary', secList:'Drivers list', loading:'Loading...',
     natTitle:'Drivers by nationality & status', depTitle:'Operational & standby drivers by depot', search:'Search by Iqama, name or trip...',
     note:'"On trips" = operational drivers in the roster of the selected date. A driver missing from today\'s roster is on a "Rest day" if unscheduled for 2 consecutive days or fewer, otherwise "Standby". Manual standby always counts as standby.',
@@ -1388,10 +1388,10 @@ if (window.NWAuth) load();
   }
   const head = t => `<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1F3864;padding-bottom:8px;margin-bottom:10px"><div><h1 style="margin:0;font-size:20px;color:#1F3864">${t}</h1><div style="font-size:12px;color:#555">Northwest Bus · من ${dmy(LAST_RES.from)} إلى ${dmy(LAST_RES.to)} · ${esc(LAST_RES.scope)}</div></div><div style="font-size:11px;color:#777">طُبع: ${new Date().toLocaleString('en-GB')}${window.NWAuth && NWAuth.name ? ' · ' + esc(NWAuth.name) : ''}</div></div>`;
   function oneHtml(x) { return head('تقرير عمل السائق — ' + esc(x.r[C.NAME])) + `<p style="margin:0 0 6px">رقم الإقامة: <b>${esc(x.iq)}</b> · الكراج: <b>${esc(depName(x.r[C.DEP]))}</b> · الحالة الحالية: <b>${esc(stName(x.r[C.ST]))}</b></p>` + kpis(x) + oneTable(x); }
-  function allHtml(res) { const t = $('rpOut').querySelector('.rp-t').outerHTML; return head('تقرير عمل السائقين') + $('rpOut').querySelector('.rp-k').outerHTML + t; }
+  function allHtml(res) { const t = $('rpOut').querySelector('.rp-t').outerHTML; return head('التقرير الشهري للسائقين') + $('rpOut').querySelector('.rp-k').outerHTML + t; }
   function printIt(body) {
     const w = window.open('', '_blank'); if (!w) return alert('اسمح بالنوافذ المنبثقة للطباعة');
-    w.document.write(`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقرير عمل السائقين</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:18px;color:#111}
+    w.document.write(`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>التقرير الشهري للسائقين</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:18px;color:#111}
       .rp-k{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:8px 0}.rp-k div{border:1px solid #ccc;border-radius:8px;padding:6px;text-align:center}.rp-k b{display:block;font-size:18px}.rp-k span{font-size:11px;color:#555}
       table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{border:1px solid #bbb;padding:4px 6px;text-align:right}th{background:#1F3864;color:#fff}tr:nth-child(even) td{background:#f5f7fb}
       .rp-b{font-weight:700}.rp-trip{color:#15803d}.rp-rest{color:#475569}.rp-sb{color:#6d28d9}.rp-leave{color:#1d4ed8}.rp-swap{color:#c2410c}.rp-out{color:#b91c1c}.rp-none{color:#94a3b8}
@@ -1407,7 +1407,7 @@ if (window.NWAuth) load();
     res.forEach(x => x.rows.forEach(d => det.push([x.r[C.NAME], x.iq, d.date, wd(d.date), KIND[d.kind][0], d.trip, d.inc || 0, d.km || 0, d.note])));
     const ws2 = XLSX.utils.aoa_to_sheet(det); ws2['!cols'] = [{ wch: 32 }, { wch: 13 }, { wch: 12 }, { wch: 10 }, { wch: 16 }, { wch: 26 }, { wch: 12 }, { wch: 12 }, { wch: 30 }]; XLSX.utils.book_append_sheet(wb, ws2, 'التفاصيل اليومية');
     wb.Workbook = { Views: [{ RTL: true }] };
-    XLSX.writeFile(wb, (one ? 'تقرير عمل ' + one.r[C.NAME] : 'تقرير عمل السائقين') + ' ' + LAST_RES.from + ' — ' + LAST_RES.to + '.xlsx');
+    XLSX.writeFile(wb, (one ? 'تقرير عمل ' + one.r[C.NAME] : 'التقرير الشهري للسائقين') + ' ' + LAST_RES.from + ' — ' + LAST_RES.to + '.xlsx');
   }
   /* ===== ملف الموارد الشهري (Daily driver) — من 21 الشهر السابق إلى 20، بنفس تنسيق ملف الموارد (hr_template.xlsx) ===== */
   const hrPeriod = () => { const t = new Date(), y = t.getFullYear(), m = t.getMonth(), end = t.getDate() > 20 ? new Date(y, m, 20) : new Date(y, m - 1, 20), st = new Date(end.getFullYear(), end.getMonth() - 1, 21); return [ymd(st), ymd(end)]; };
