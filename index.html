@@ -208,6 +208,15 @@
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
     </a>
+    <a class="card" href="https://hanode40-sketch.github.io/trip/#support" data-tool="trip" data-ic="support">
+      <div class="icon icon-trip">🛠️</div>
+      <div class="card-text">
+        <p class="card-title" data-ar="حافلات الإسناد" data-en="Support Buses">حافلات الإسناد</p>
+        <p class="card-sub" data-ar="فتح بلاغ تعطّل حافلة ومتابعة البلاغات وسجلها لكل كراج" data-en="Report a bus breakdown, follow open reports and the log per depot">فتح بلاغ تعطّل حافلة ومتابعة البلاغات وسجلها لكل كراج</p>
+      </div>
+      <div class="arrow">‹</div>
+      <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
+    </a>
     <a class="card" href="drivers.html" data-tool="drivers">
       <div class="icon icon-drv">👨‍✈️</div>
       <div class="card-text">
@@ -433,7 +442,7 @@
   var IK={shift:'shift',tasks:'tasks',trip:'trip',drivers:'drivers',housing:'housing',violation:'violation',accident:'accident',evaluation:'evaluation',performance:'performance',stats:'stats',kpi:'kpi',review:'review'};
   function icons(){
     if(!window.NWIcon) return;
-    document.querySelectorAll('a.card[data-tool]').forEach(function(a){ var k=IK[a.dataset.tool], ic=a.querySelector('.icon'); if(k&&ic&&!ic.querySelector('svg')) ic.innerHTML=NWIcon(k,24); });
+    document.querySelectorAll('a.card[data-tool]').forEach(function(a){ var k=a.dataset.ic||IK[a.dataset.tool], ic=a.querySelector('.icon'); if(k&&ic&&!ic.querySelector('svg')) ic.innerHTML=NWIcon(k,24); });
   }
   function groups(){
     document.querySelectorAll('.grp').forEach(function(g){

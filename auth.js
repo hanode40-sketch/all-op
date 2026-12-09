@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-10.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-10.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -38,6 +38,7 @@
   var NW_IC = {
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     shift: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    support: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
     tasks: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
     trip: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16"/><path d="M8 3v8M16 3v8"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/><path d="M6 18v3M18 18v3"/>',
     drivers: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.6-2 2-3 3.5-3s2.9 1 3.5 3"/><path d="M15 10h3M15 14h3"/>',
@@ -356,6 +357,7 @@
     { ik: 'shift', g: 1, t: 'shift',       ic: '🔄', ar: 'تسليم الوردية',       en: 'Shift Handover',    url: 'https://hanode40-sketch.github.io/shift_handover/' },
     { ik: 'tasks', g: 1, t: 'tasks',       ic: '✅', ar: 'المهام',              en: 'Tasks',             url: 'https://hanode40-sketch.github.io/tasks/' },
     { ik: 'trip', g: 1, t: 'trip',        ic: '🚌', ar: 'مسار الرحلة',         en: 'Trip Route',        url: 'https://hanode40-sketch.github.io/trip/' },
+    { ik: 'support', g: 1, t: 'trip', hash: '#support', ic: '🛠️', ar: 'حافلات الإسناد', en: 'Support Buses', url: 'https://hanode40-sketch.github.io/trip/#support' },
     { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
       sub: [{ ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
             { ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' },
@@ -525,7 +527,7 @@
     document.body.appendChild(nav);
     var here = location.href.split('#')[0].split('?')[0];
     function isOn(it) {
-      if (TOOL) return it.t === TOOL && !!it.log === (location.hash === '#log');
+      if (TOOL) { var hs = location.hash; if (it.hash) return hs === it.hash; return it.t === TOOL && !!it.log === (hs === '#log') && !(it.t === 'trip' && hs === '#support'); }
       if (it.adm) return /\/settings\.html$/.test(here);
       if (it.ext) return here.indexOf(it.url) === 0;
       if (!it.t) return /\/all-op\/(index\.html)?$/.test(here);
@@ -1144,7 +1146,7 @@
     if (TOOL && OWN_HEAD[TOOL] && !(script && script.getAttribute('data-head') === 'off')) { styleOwnHead(); return; }
     if (!TOOL || OWN_HEAD[TOOL] || (script && script.getAttribute('data-head') === 'off')) return;
     var it = null;
-    SIDE_ITEMS.forEach(function (x) { if (x.t === TOOL && !x.log) it = x; });
+    SIDE_ITEMS.forEach(function (x) { if (x.t === TOOL && !x.log && !x.hash && !it) it = x; });
     if (!it) return;
     if (it.grp && it.sub) it = Object.assign({}, it, { ar: it.sub[0].ar, en: it.sub[0].en });   // عنوان الصفحة «إدارة السائقين» (القائمة اسمها «السائقين»)
     var st = el('style'); st.textContent = headCss + (HIDE_OLD[TOOL] ? HIDE_OLD[TOOL] + '{display:none!important}' : '');
