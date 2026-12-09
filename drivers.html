@@ -491,7 +491,8 @@ function renderList(reset) {
       sub(t_('outLine')(esc(SWOUT[iq].trip), esc(SWOUT[iq].repName || SWOUT[iq].rep))) + (SWOUT[iq].note ? sub('📝 ' + esc(SWOUT[iq].note) + (SWOUT[iq].by ? ' — ' + esc(SWOUT[iq].by) : '')) : '');
     if (!day) day = `<span class="dash">—</span>`;
     // آخر رحلة
-    const last = lt ? `<b class="mono">${esc(lt.code)}</b>${sub(esc(lt.date))}${sub('🏁 ' + esc(tripEnd(lt.code) || '?'))}` : '<span class="dash">—</span>';
+    const lduty = lt ? ((SDUTY || {})[String(lt.code).split('+')[0].toUpperCase().replace(/\s+/g, '')] || '') : '';
+    const last = lt ? `<b class="mono">${esc(lduty || lt.code)}</b>${sub(esc(lt.date))}${sub('🏁 ' + esc(tripEnd(lt.code) || '?'))}` : '<span class="dash">—</span>';
     // كرت التشغيل
     const card = !r[C.CARD] ? '<span class="dash">—</span>' : cardExpired(r) ? `<span class="chip s-late">${esc(r[C.CARD])}</span>${sub(t_('cExp'), '#dc2626')}` :
       cardSoon(r) ? `<span class="chip s-emergency">${esc(r[C.CARD])}</span>${sub(t_('cSoon'), '#b45309')}` : `<span class="mono">${esc(r[C.CARD])}</span>`;
