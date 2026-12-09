@@ -481,6 +481,7 @@ function colF(rows) {
     if (CF.day === 'none' && (isOnTrip(r) || isStandby(r) || isRest(r))) return false;
     if (CF.next === 'd1' && nx !== d1) return false; if (CF.next === 'd3' && !(nx && nx <= d3)) return false;
     if (CF.next === 'none' && (nx || r[C.ST] !== 'operation')) return false;
+    if (CF.next.startsWith('du:') && nextDuty(iq) !== CF.next.slice(3)) return false;
     if (CF.last === 'y' && !(lt && lt.date === y)) return false; if (CF.last === 'o3' && !(lt && lt.date < o3)) return false;
     if (CF.last === 'none' && (lt || r[C.ST] !== 'operation')) return false;
     if (CF.card === 'exp' && !cardExpired(r)) return false; if (CF.card === 'soon' && !cardSoon(r)) return false;
@@ -488,9 +489,12 @@ function colF(rows) {
     if (CF.ret === 'late' && !(isLate(r) || r[C.ST] === 'Not Returned')) return false; if (CF.ret === 'due' && !isDue(r)) return false;
     return true; });
 }
-function hSel(k, opts, cur) {
-  return `<select class="hf${cur ? ' on' : ''}" data-cf="${k}"><option value="">${L2('الكل', 'All')}</option>${opts.map(o => `<option value="${esc(o[0])}"${o[0] === cur ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+function hSel(k, opts, cur, extra) {
+  const o2 = L => L.map(o => `<option value="${esc(o[0])}"${o[0] === cur ? ' selected' : ''}>${esc(o[1])}</option>`).join('');
+  return `<select class="hf${cur ? ' on' : ''}" data-cf="${k}"><option value="">${L2('الكل', 'All')}</option>${extra ? `<optgroup label="${esc(extra[0])}">${o2(opts)}</optgroup><optgroup label="${esc(extra[1])}">${o2(extra[2])}</optgroup>` : o2(opts)}</select>`;
 }
+const dutyOf = code => { const c = String(code || ''); return (SDUTY || {})[c.split('+')[0].toUpperCase().replace(/\s+/g, '')] || c; };
+const nextDuty = iq => NEXTT[iq] ? dutyOf(NEXTT[iq].code) : '';
 const cfOn = () => Object.values(CF).some(Boolean) || $('fStatus').value || $('fNat').value;
 function renderList(reset) {
   if (reset) PAGE = 1;
@@ -510,7 +514,8 @@ function renderList(reset) {
     HF(t_('fNat'), hSel('nat', nats.map(n => [n, n]), $('fNat').value), 'hm') +
     HF(t_('fStatus'), hSel('st', STATUSES.map(x => [x, stName(x)]), $('fStatus').value)) +
     HF(t_('colDay'), hSel('day', [['trip', L2('على رحلة', 'On trip')], ['sb', t_('standby')], ['rest', t_('rest')], ['out', t_('outTile1')], ['none', L2('بدون (إجازة/غيره)', 'None')]], CF.day)) +
-    HF(t_('colNext'), hSel('next', [['d1', L2('بكرة', 'Tomorrow')], ['d3', L2('خلال 3 أيام', 'Within 3 days')], ['none', L2('ما له رحلة', 'No trip')]], CF.next), 'hm') +
+    HF(t_('colNext'), hSel('next', [...new Set(Object.keys(NEXTT).map(nextDuty).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map(d => ['du:' + d, d]), CF.next,
+      [L2('رقم الواجب', 'Duty no.'), L2('حسب الموعد', 'By date'), [['d1', L2('بكرة', 'Tomorrow')], ['d3', L2('خلال 3 أيام', 'Within 3 days')], ['none', L2('ما له رحلة', 'No trip')]]]), 'hm') +
     HF(t_('colLast'), hSel('last', [['y', L2('أمس', 'Yesterday')], ['o3', L2('قبل أكثر من 3 أيام', 'Over 3 days ago')], ['none', L2('ما له رحلة', 'No trip')]], CF.last), 'hm') +
     HF(t_('colCard'), hSel('card', [['exp', L2('منتهي', 'Expired')], ['soon', L2('ينتهي خلال 30 يوم', 'Expires in 30 days')], ['nod', L2('بدون تاريخ', 'No date')], ['nof', L2('بدون ملف كرت', 'No card file')]], CF.card), 'hm') +
     HF(t_('colRet'), hSel('ret', [['late', L2('متأخر عن العودة', 'Late return')], ['due', L2('يرجع خلال 3 أيام', 'Returns in 3 days')]], CF.ret), 'hm') + '<span></span></div>';
