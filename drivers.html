@@ -480,7 +480,7 @@ function renderList(reset) {
       (r[C.ST] !== 'operation' && r[C.FROM] ? sub(`${t_('fFrom')}: ${esc(r[C.FROM])}`) : '') + (r[C.NOTE] ? sub('📝 ' + esc(r[C.NOTE])) : '');
     // اليوم: رحلة / راحة / استعداد / معتذر / تبديل
     let day = '';
-    if (isOnTrip(r)) day = `<span class="chip s-trip">🚌 ${esc(tr)}</span>`;
+    if (isOnTrip(r)) day = `<span class="chip s-trip">🚌 ${esc((SDUTY || {})[String(tr).split('+')[0].toUpperCase().replace(/\s+/g, '')] || tr)}</span>`;
     if (isRest(r)) day = `<span class="chip" style="background:var(--nbg);color:var(--n)">😴 ${t_('rest')}${restManual(r) ? ' · ' + t_('manual') : ''}</span>`;
     if (isStandby(r)) day = `<span class="chip s-sb">${t_('standby')}${isOut(r) ? ' · ' + t_('outTile1') : r[C.SB] === 'نعم' ? ' · ' + t_('manual') : ''}</span>` +
       (!isOut(r) && r[C.SB] !== 'نعم' && SINCE[iq] ? sub(`${t_('since')(SINCE[iq])} · ${t_('offN')(sbDays(iq))}`) : '');
