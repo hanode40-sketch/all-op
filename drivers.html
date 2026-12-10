@@ -489,7 +489,7 @@ function colF(rows, skip) {
     if (CF.last === 'y' && !(lt && lt.date === y)) return false; if (CF.last === 'o3' && !(lt && lt.date < o3)) return false;
     if (CF.last === 'none' && (lt || r[C.ST] !== 'operation')) return false;
     if (CF.sb) { const x = lastSb(r), ago = x ? Math.round((new Date(dt + 'T12:00:00') - new Date(x.to + 'T12:00:00')) / 864e5) : 99;
-      if (CF.sb === 'now' && !(x && x.now)) return false; if (CF.sb === 'w7' && !(x && !x.now && ago <= 7)) return false;
+      if (CF.sb === 'w7' && !(x && !x.now && ago <= 7)) return false;
       if (CF.sb === 'o7' && !(x && !x.now && ago > 7)) return false; if (CF.sb === 'none' && (x || r[C.ST] !== 'operation')) return false; }
     if (CF.card === 'exp' && !cardExpired(r)) return false; if (CF.card === 'soon' && !cardSoon(r)) return false;
     if (CF.card === 'nof' && CARDS[iq]) return false; if (CF.card === 'nod' && r[C.CARD]) return false;
@@ -527,7 +527,7 @@ function renderList(reset) {
     HF(t_('colNext'), hSel('next', nxG.map(d => ['du:' + d, d]), CF.next,
       [L2('رقم الواجب', 'Duty no.'), L2('حسب الموعد', 'By date'), [['d1', L2('بكرة', 'Tomorrow')], ['d3', L2('خلال 3 أيام', 'Within 3 days')], ['none', L2('ما له رحلة', 'No trip')]]]), 'hm') +
     HF(t_('colLast'), hSel('last', [['y', L2('أمس', 'Yesterday')], ['o3', L2('قبل أكثر من 3 أيام', 'Over 3 days ago')], ['none', L2('ما له رحلة', 'No trip')]], CF.last), 'hm') +
-    HF(L2('آخر استعداد', 'Last standby'), hSel('sb', [['now', L2('حالياً على الاستعداد', 'On standby now')], ['w7', L2('خلال آخر 7 أيام', 'Within last 7 days')], ['o7', L2('قبل أكثر من 7 أيام', 'Over 7 days ago')], ['none', L2('ما له استعداد (30 يوم)', 'None (30 days)')]], CF.sb), 'hm') +
+    HF(L2('الاستعداد السابق', 'Previous standby'), hSel('sb', [['w7', L2('خلال آخر 7 أيام', 'Within last 7 days')], ['o7', L2('قبل أكثر من 7 أيام', 'Over 7 days ago')], ['none', L2('ما له استعداد (30 يوم)', 'None (30 days)')]], CF.sb), 'hm') +
     HF(t_('colCard'), hSel('card', [['exp', L2('منتهي', 'Expired')], ['soon', L2('ينتهي خلال 30 يوم', 'Expires in 30 days')], ['nod', L2('بدون تاريخ', 'No date')], ['nof', L2('بدون ملف كرت', 'No card file')]], CF.card), 'hm') +
     HF(t_('colRet'), hSel('ret', [['late', L2('متأخر عن العودة', 'Late return')], ['due', L2('يرجع خلال 3 أيام', 'Returns in 3 days')]], CF.ret), 'hm') + '<span></span></div>';
   const sub = (txt, col) => `<div class="sub2"${col ? ` style="color:${col}"` : ''}>${txt}</div>`;
@@ -724,12 +724,12 @@ function lastSb(r) {
   let out = null;
   if (r[C.ST] === 'operation' && Object.keys(SETS0).length) {
     const date = $('fDate').value;
-    if (isStandby(r)) out = { from: SINCE[iq] || date, to: date, n: sbDays(iq) || 1, now: true };
-    else {
+    {   // الاستعداد السابق: لو هو على الاستعداد الحين نبدأ من قبل بداية الفترة الحالية
+      const st0 = isStandby(r) && SINCE[iq] ? Math.round((new Date(date + 'T12:00:00') - new Date(SINCE[iq] + 'T12:00:00')) / 864e5) + 1 : 1;
       const back = /^\d{4}-\d{2}-\d{2}$/.test(r[C.TO] || '') && r[C.TO] <= date ? r[C.TO] : '';
       let run = [];
       const done = () => { if (run.length > 2) { out = { from: run[run.length - 1], to: run[0], n: run.length, now: false }; return true; } run = []; return false; };
-      for (let i = 1; i <= 30; i++) { const k = addD(date, -i), st = SETS0[k]; if (!st || (back && k < back)) break;
+      for (let i = st0; i <= 30; i++) { const k = addD(date, -i), st = SETS0[k]; if (!st || (back && k < back)) break;
         if (!st[iq]) run.push(k); else if (run.length && done()) break; }
       if (!out) done();
     }
@@ -739,8 +739,7 @@ function lastSb(r) {
 function sbCol(r) {
   const x = lastSb(r); if (!x) return '<span class="dash">—</span>';
   const dm = d => d.slice(8) + '/' + d.slice(5, 7), ago = Math.round((new Date($('fDate').value + 'T12:00:00') - new Date(x.to + 'T12:00:00')) / 864e5);
-  return x.now ? `<span class="chip s-sb">${L2('حالياً', 'Now')}</span><div class="sub2">${L2('من', 'Since')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div>`
-    : `<b class="mono">${esc(dm(x.to))}</b><div class="sub2">${L2('من', 'From')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div><div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
+  return `<b class="mono">${esc(dm(x.to))}</b><div class="sub2">${L2('من', 'From')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div><div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
 }
 /* الرحلة التالية: أول رحلة له في الروستر المرفوع بعد التاريخ المختار (متى + أي رحلة + وقت الخروج) */
 function nextCol(r) {
