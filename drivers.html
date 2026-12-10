@@ -699,6 +699,12 @@ async function loadRoster_() {
     const set = {}; days[k].forEach(r => [r[1], r[2]].forEach(x => { if (x) set[String(x).trim()] = String(r[0]); }));
     SETS[k] = set; if (k === date) { ROSTER = set; ROSTER_N = days[k].length; ROSTER_ROWS = days[k]; }
   });
+  // التبديلات (بديل / تبادل) على باقي الأيام: السائق الأصلي ما نفّذ الرحلة والبديل هو اللي طلع — اليوم المختار له منطقه الخاص (SWOUT/SWIN)
+  const swapSets = (S, L) => { const by = {}; (L || []).forEach(x => { if (x && x.date && x.orig && x.rep && x.date !== date && S[x.date]) (by[x.date] = by[x.date] || []).push(x); });
+    Object.keys(by).forEach(k => { const s0 = S[k], s1 = Object.assign({}, s0);
+      by[k].forEach(x => { const o = String(x.orig).trim(), q = String(x.rep).trim(), code = s0[o] || x.trip || ''; if (s1[o] === code) delete s1[o]; if (code) s1[q] = code; });
+      S[k] = s1; }); };
+  swapSets(SETS, subs);
   WEEK_N = Object.keys(SETS).filter(k => k >= addD(date, -6)).length;
   // أول رحلة جاية لكل سائق بعد التاريخ المختار (من الروستر المرفوع)
   NEXT = {}; ROSTER_TO = '';
@@ -711,7 +717,7 @@ async function loadRoster_() {
   if (!LVB && window.NWLvBase) window.NWLvBase().then(b => { LVB = b || {}; LASTSB = {}; renderList(); }).catch(() => { LVB = {}; });
   SUBIN = {}; const SO = {}; subs.concat(oldSubs).forEach(x => { if (x && x.date && x.orig) (SO[x.date] = SO[x.date] || {})[String(x.orig).trim()] = 1; });
   subs.concat(oldSubs).forEach(x => { const q = x && String(x.rep || '').trim(); if (q && x.date && !(SO[x.date] && SO[x.date][q])) (SUBIN[x.date] = SUBIN[x.date] || {})[q] = 1; });   // تبادل رحلتين ما ينحسب
-  if (old) Object.keys(old).filter(k => (old[k] || []).length && !SETS0[k]).forEach(k => { const set = {}; old[k].forEach(r => [r[1], r[2]].forEach(x => { if (x) set[String(x).trim()] = String(r[0]); })); SETS0[k] = set; });
+  if (old) { const S2 = {}; Object.keys(old).filter(k => (old[k] || []).length && !SETS0[k]).forEach(k => { const set = {}; old[k].forEach(r => [r[1], r[2]].forEach(x => { if (x) set[String(x).trim()] = String(r[0]); })); S2[k] = set; }); swapSets(S2, oldSubs); Object.assign(SETS0, S2); }
   if (!ROSTER_N) return;
   D.forEach(r => {
     const iq = r[C.IQ]; if (ROSTER[iq]) return;
