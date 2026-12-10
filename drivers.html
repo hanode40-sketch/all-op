@@ -502,7 +502,7 @@ function colF(rows, skip) {
     if (CF.last === 'none' && (lt || r[C.ST] !== 'operation')) return false;
     if (CF.sb) { const x = lastSb(r), ago = x ? Math.round((new Date(dt + 'T12:00:00') - new Date(x.to + 'T12:00:00')) / 864e5) : 99;
       if (CF.sb === 'w7' && !(x && !x.now && ago <= 7)) return false;
-      if (CF.sb === 'o7' && !(x && !x.now && ago > 7)) return false; if (CF.sb === 'none' && (x || r[C.ST] !== 'operation')) return false; }
+      if (CF.sb === 'o7' && !(x && !x.now && ago > 7)) return false; if (CF.sb === 'm1' && !(x && ago > 30)) return false; if (CF.sb === 'm6' && !(x && ago > 180)) return false; if (CF.sb === 'none' && (x || r[C.ST] !== 'operation')) return false; }
     if (CF.card === 'exp' && !cardExpired(r)) return false; if (CF.card === 'soon' && !cardSoon(r)) return false;
     if (CF.card === 'nof' && CARDS[iq]) return false; if (CF.card === 'nod' && r[C.CARD]) return false;
     if (CF.ret === 'late' && !(isLate(r) || r[C.ST] === 'Not Returned')) return false; if (CF.ret === 'due' && !isDue(r)) return false;
@@ -539,7 +539,7 @@ function renderList(reset) {
     HF(t_('colNext'), hSel('next', nxG.map(d => ['du:' + d, d]), CF.next,
       [L2('رقم الواجب', 'Duty no.'), L2('حسب الموعد', 'By date'), [['d1', L2('بكرة', 'Tomorrow')], ['d3', L2('خلال 3 أيام', 'Within 3 days')], ['none', L2('ما له رحلة', 'No trip')]]]), 'hm') +
     HF(t_('colLast'), hSel('last', [['y', L2('أمس', 'Yesterday')], ['o3', L2('قبل أكثر من 3 أيام', 'Over 3 days ago')], ['none', L2('ما له رحلة', 'No trip')]], CF.last), 'hm') +
-    HF(L2('الاستعداد السابق', 'Previous standby'), hSel('sb', [['w7', L2('خلال آخر 7 أيام', 'Within last 7 days')], ['o7', L2('قبل أكثر من 7 أيام', 'Over 7 days ago')], ['none', L2('ما له استعداد (60 يوم)', 'None (60 days)')]], CF.sb), 'hm') +
+    HF(L2('الاستعداد السابق', 'Previous standby'), hSel('sb', [['w7', L2('خلال آخر 7 أيام', 'Within last 7 days')], ['o7', L2('قبل أكثر من 7 أيام', 'Over 7 days ago')], ['m1', L2('قبل أكثر من شهر', 'Over a month ago')], ['m6', L2('قبل أكثر من 6 شهور', 'Over 6 months ago')], ['none', L2('لم ينزل استعداد أبداً', 'Never on standby')]], CF.sb), 'hm') +
     HF(t_('colCard'), hSel('card', [['exp', L2('منتهي', 'Expired')], ['soon', L2('ينتهي خلال 30 يوم', 'Expires in 30 days')], ['nod', L2('بدون تاريخ', 'No date')], ['nof', L2('بدون ملف كرت', 'No card file')]], CF.card), 'hm') +
     HF(t_('colRet'), hSel('ret', [['late', L2('متأخر عن العودة', 'Late return')], ['due', L2('يرجع خلال 3 أيام', 'Returns in 3 days')]], CF.ret), 'hm') + '<span></span></div>';
   const sub = (txt, col) => `<div class="sub2"${col ? ` style="color:${col}"` : ''}>${txt}</div>`;
