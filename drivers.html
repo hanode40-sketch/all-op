@@ -328,7 +328,7 @@ const depName = d => d ? (LANG==='en' ? d : (DEP[d] || d)) : (LANG==='en' ? 'Una
 const pad = n => String(n).padStart(2,'0');
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
 
-let RESTM = {};   // راحة يدوية للتاريخ المختار
+let RESTM = {}, SBM = {}, MKALL = {};   // راحة / استعداد يدوي للتاريخ المختار · MKALL: كل العلامات اليدوية (تاريخ → سائق → rest/sb)
 let SWOUT = {}, SWIN = {};   // تبديلات التاريخ المختار: الأصلي ← البديل
 let CARDS = {};   // أرقام الإقامة اللي لها ملف كرت في Drive
 let D = [], ROSTER = {}, ROSTER_N = 0, ABSENT = {}, SINCE = {}, WEEK_N = 0, canEdit = false, canCardsE = false, canImport = false, canRpt = false, LISTS = {};   // canRpt: صلاحية التقارير (من السيرفر)
@@ -384,8 +384,9 @@ const isX = iq => !!(SWIN[iq] && SWOUT[iq] && SWOUT[iq].rep === SWIN[iq].orig); 
 const isOut = r => !!SWOUT[r[C.IQ]] && !ROSTER[r[C.IQ]];   // اعتذر/استُبدل اليوم
 const offToday = r => !isOut(r) && r[C.ST] === 'operation' && r[C.SB] !== 'نعم' && ROSTER_N > 0 && !ROSTER[r[C.IQ]];
 const restManual = r => !!RESTM[r[C.IQ]] && r[C.ST] === 'operation' && !ROSTER[r[C.IQ]] && !isOut(r);
-function isRest(r) { return restManual(r) || (offToday(r) && (ABSENT[r[C.IQ]] || 0) <= 2); }
-function isStandby(r) { return r[C.ST] === 'operation' && !ROSTER[r[C.IQ]] && !restManual(r) && (isOut(r) || r[C.SB] === 'نعم' || (offToday(r) && (ABSENT[r[C.IQ]] || 0) > 2)); }
+const sbManual = r => !!SBM[r[C.IQ]] && r[C.ST] === 'operation' && !ROSTER[r[C.IQ]] && !isOut(r);
+function isRest(r) { return restManual(r) || (!sbManual(r) && offToday(r) && (ABSENT[r[C.IQ]] || 0) <= 2); }
+function isStandby(r) { return r[C.ST] === 'operation' && !ROSTER[r[C.IQ]] && !restManual(r) && (isOut(r) || sbManual(r) || r[C.SB] === 'نعم' || (offToday(r) && (ABSENT[r[C.IQ]] || 0) > 2)); }
 const in30 = () => { const d = new Date(); d.setDate(d.getDate() + 30); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
 const cardOk = r => r[C.ST] === 'operation';   // تنبيهات الكرت لمن هو على رأس العمل فقط
 function cardExpired(r) { return cardOk(r) && r[C.CARD] && r[C.CARD] < today(); }
@@ -572,7 +573,7 @@ function renderList(reset) {
     const lv = ST[r[C.ST]] && ST[r[C.ST]].grp === 'leave';
     const ret = !(lv || r[C.ST] === 'Not Returned') || !r[C.TO] ? '<span class="dash">—</span>' : isLate(r) || r[C.ST] === 'Not Returned' ? `<span class="chip s-late">⏰ ${esc(r[C.TO])}</span>${sub(t_('lateS'), '#dc2626')}` :
       isDue(r) ? `<span class="chip s-annual">↩ ${esc(r[C.TO])}</span>${r[C.TO] === today() ? sub(t_('retToday'), '#1d4ed8') : ''}` : `<span class="mono">${esc(r[C.TO])}</span>`;
-    const btns = `${canEdit && r[C.ST] === 'operation' && !ROSTER[iq] && !isOut(r) && (isStandby(r) || restManual(r)) ? `<button class="btn light" data-rm="${esc(iq)}" data-v="${restManual(r) ? '' : 'rest'}" title="${restManual(r) ? t_('toSbT') : t_('toRestT')}">${restManual(r) ? '↩︎ ' + t_('standby') : '😴 ' + t_('rest')}</button>` : ''}${canEdit && ROSTER_N && (isStandby(r) || isRest(r)) ? `<button class="btn" data-swf="${esc(iq)}" title="${t_('swFromT')}" style="background:#7c3aed">🔄 ${t_('swFromB')}</button>` : ''}${canEdit && isOnTrip(r) && !SWIN[iq] ? `<button class="btn light" data-sw="${esc(iq)}" title="${t_('swapT')}">🔄</button>` : ''}${canEdit && SWIN[iq] ? `<button class="btn light" data-unsw="${esc(iq)}" title="${t_('unswap')}" style="color:#b91c1c">↩︎</button>` : ''}<button class="btn light" data-e="${esc(iq)}">${canEdit ? t_('edit') : '👁'}</button>`;
+    const btns = `${canEdit && sbManual(r) ? `<button class="btn light" data-rm="${esc(iq)}" data-v="" title="${L2('إلغاء الاستعداد اليدوي لهذا اليوم', 'Remove manual standby for this day')}">↩︎ ${L2('إلغاء الاستعداد', 'Undo standby')}</button>` : ''}${canEdit && r[C.ST] === 'operation' && !ROSTER[iq] && !isOut(r) && isRest(r) ? `<button class="btn light" data-sbm="${esc(iq)}" title="${L2('تحديد السائق استعداد (يوم أو فترة) حتى لو الغياب يومين أو أقل', 'Mark as standby (day or range)')}" style="color:#7c3aed">🟣 ${t_('standby')}</button>` : ''}${canEdit && r[C.ST] === 'operation' && !ROSTER[iq] && !isOut(r) && !sbManual(r) && (isStandby(r) || restManual(r)) ? `<button class="btn light" data-rm="${esc(iq)}" data-v="${restManual(r) ? '' : 'rest'}" title="${restManual(r) ? t_('toSbT') : t_('toRestT')}">${restManual(r) ? '↩︎ ' + t_('standby') : '😴 ' + t_('rest')}</button>` : ''}${canEdit && ROSTER_N && (isStandby(r) || isRest(r)) ? `<button class="btn" data-swf="${esc(iq)}" title="${t_('swFromT')}" style="background:#7c3aed">🔄 ${t_('swFromB')}</button>` : ''}${canEdit && isOnTrip(r) && !SWIN[iq] ? `<button class="btn light" data-sw="${esc(iq)}" title="${t_('swapT')}">🔄</button>` : ''}${canEdit && SWIN[iq] ? `<button class="btn light" data-unsw="${esc(iq)}" title="${t_('unswap')}" style="color:#b91c1c">↩︎</button>` : ''}<button class="btn light" data-e="${esc(iq)}">${canEdit ? t_('edit') : '👁'}</button>`;
     return `<div class="row"><div class="nm"><b>${esc(r[C.NAME])}</b><small>${esc(iq)}${r[C.EMP] ? ' · ' + esc(r[C.EMP]) : ''}${r[C.MOB] ? ' · 📞 ' + esc(r[C.MOB]) : ''}${r[C.WA] ? ' · 💬 ' + esc(r[C.WA]) : ''}</small></div>
       <span class="hm" data-l="${esc(t_('fDepot'))}"><div class="cv">${esc(depName(curDep(r)))}${curDep(r) !== dep(r) ? sub(`📍 ${isRest(r) ? t_('rest') : t_('standby')} · ${t_('baseDep')}: ${esc(depName(dep(r)))}`, '#7c3aed') : ''}</div></span><span class="hm" data-l="${esc(t_('fNat'))}"><div class="cv">${esc(r[C.NAT])}</div></span><span>${stCol}</span><span>${day}</span><span class="hm" data-l="${esc(t_('colNext'))}"><div class="cv">${nextCol(r)}</div></span><span class="hm" data-l="${esc(t_('colLast'))}"><div class="cv">${last}</div></span><span class="hm" data-l="${esc(L2('الاستعداد السابق', 'Previous standby'))}"><div class="cv">${sbCol(r)}</div></span><span class="hm" data-l="${esc(t_('colCard'))}"><div class="cv">${card}${cardF}</div></span><span class="hm" data-l="${esc(t_('colRet'))}"><div class="cv">${ret}</div></span>
       <span class="acts">${btns}</span></div>`;
@@ -686,10 +687,11 @@ async function loadRoster_() {
   const date = $('fDate').value, from = addD(date, -30), to = addD(date, 6);
   let days = null;
   let subs = [], marks = [];
-  let old = null, oldSubs = [];   // أيام 31–60 قبل التاريخ (لعمود «الاستعداد السابق» فقط) — طلب ثاني لأن السيرفر يرجّع 45 يوم بحد أقصى
-  try { const [j, , j2] = await Promise.all([NWAuth.call('rosterRange', { from, to }), loadDuties(), NWAuth.call('rosterRange', { from: addD(date, -60), to: addD(date, -31) }).catch(() => null)]); old = j2 && j2.ok ? j2.days || {} : null; oldSubs = j2 && j2.ok ? j2.subs || [] : []; if (j && j.ok) { days = j.days || {}; subs = j.subs || []; marks = j.marks || []; (j.extras || []).forEach(x => { EXTRA_END[String(x.trip).toUpperCase().replace(/\s+/g, ' ').trim()] = x.to; }); } } catch (e) {}
+  let old = null, oldSubs = [], oldMarks = [];   // أيام 31–60 قبل التاريخ (لعمود «الاستعداد السابق» فقط) — طلب ثاني لأن السيرفر يرجّع 45 يوم بحد أقصى
+  try { const [j, , j2] = await Promise.all([NWAuth.call('rosterRange', { from, to }), loadDuties(), NWAuth.call('rosterRange', { from: addD(date, -60), to: addD(date, -31) }).catch(() => null)]); old = j2 && j2.ok ? j2.days || {} : null; oldSubs = j2 && j2.ok ? j2.subs || [] : []; oldMarks = j2 && j2.ok ? j2.marks || [] : []; if (j && j.ok) { days = j.days || {}; subs = j.subs || []; marks = j.marks || []; (j.extras || []).forEach(x => { EXTRA_END[String(x.trip).toUpperCase().replace(/\s+/g, ' ').trim()] = x.to; }); } } catch (e) {}
   if (!days) { try { const j = await NWAuth.call('rosterGet', { date }); days = {}; if (j && j.ok) { if ((j.rows || []).length) days[date] = j.rows; subs = j.subs || []; marks = j.marks || []; } } catch (e) { days = {}; } }
   RESTM = {}; marks.filter(x => x.date === date && x.mark === 'rest').forEach(x => { RESTM[x.iqama] = x; });
+  SBM = {}; marks.filter(x => x.date === date && x.mark === 'sb').forEach(x => { SBM[x.iqama] = x; });
   SWOUT = {}; SWIN = {};
   subs.filter(x => x.date === date).forEach(x => { SWOUT[x.orig] = x; SWIN[x.rep] = x; });
   const SETS = {}; LAST = {};
@@ -705,6 +707,7 @@ async function loadRoster_() {
   Object.keys(SETS).filter(k => k < date).sort().forEach(k => { Object.keys(SETS[k]).forEach(iq => { LAST[iq] = { code: SETS[k][iq], date: k }; }); });
   SETS0 = Object.assign({}, SETS); LASTSB = {};
   // أيام البديل: السائق اللي انكلّف بديل (تبديل من مسار الرحلة / إدارة السائقين) — يومه يُحسب «استعداد مكلّف» وما يقطع فترة استعداده
+  MKALL = {}; oldMarks.concat(marks).forEach(x => { if (x && x.date && x.iqama) (MKALL[x.date] = MKALL[x.date] || {})[String(x.iqama)] = x.mark; });
   SUBIN = {}; const SO = {}; subs.concat(oldSubs).forEach(x => { if (x && x.date && x.orig) (SO[x.date] = SO[x.date] || {})[String(x.orig).trim()] = 1; });
   subs.concat(oldSubs).forEach(x => { const q = x && String(x.rep || '').trim(); if (q && x.date && !(SO[x.date] && SO[x.date][q])) (SUBIN[x.date] = SUBIN[x.date] || {})[q] = 1; });   // تبادل رحلتين ما ينحسب
   if (old) Object.keys(old).filter(k => (old[k] || []).length && !SETS0[k]).forEach(k => { const set = {}; old[k].forEach(r => [r[1], r[2]].forEach(x => { if (x) set[String(x).trim()] = String(r[0]); })); SETS0[k] = set; });
@@ -760,15 +763,16 @@ function lastSb(r) {
       // أيام الإجازة الفعلية (من سجل التغييرات) ما تنحسب استعداد — نفس التقرير الشهري
       const dOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '').slice(0, 10)), lvT = dOk(r[C.TO]) ? String(r[C.TO]).slice(0, 10) : '', lvF = dOk(r[C.FROM]) ? String(r[C.FROM]).slice(0, 10) : '';
       const H = Array.isArray(HLV[iq]) ? HLV[iq] : null, onLv = k => !!H && H.some(v => k >= v[0] && k <= v[1]);
-      let run = [], subN = 0;
-      const isSub = k => !!(SUBIN[k] && SUBIN[k][iq]);
-      const done = () => { if (run.length > 2 && run.length > subN) { out = { from: run[run.length - 1], to: run[0], n: run.length, now: false, sub: subN }; return true; } run = []; subN = 0; return false; };
+      let run = [], subN = 0, mkN = 0;
+      const isSub = k => !!(SUBIN[k] && SUBIN[k][iq]), mk = k => (MKALL[k] || {})[iq] || '';
+      // استعداد يدوي (علامة «استعداد») يعتمد الفترة حتى لو يومين أو أقل
+      const done = () => { if ((run.length > 2 || mkN) && run.length > subN) { out = { from: run[run.length - 1], to: run[0], n: run.length, now: false, sub: subN }; return true; } run = []; subN = 0; mkN = 0; return false; };
       // يوم ما فيه روستر مرفوع: يقفل الفترة (زي التقرير الشهري) ونكمّل للأيام اللي قبله بدل ما نوقف
       let i0 = st0;   // على الاستعداد الحين: نتجاوز الفترة الحالية كاملة (حتى لو فيها يوم بدون روستر) لين أول يوم له رحلة
-      if (isStandby(r)) while (i0 <= 60 && (!((SETS0[addD(date, -i0)] || {})[iq]) || isSub(addD(date, -i0)))) i0++;
+      if (isStandby(r)) while (i0 <= 60 && (!((SETS0[addD(date, -i0)] || {})[iq]) || isSub(addD(date, -i0))) && mk(addD(date, -i0)) !== 'rest') i0++;
       for (let i = i0; i <= 60; i++) { const k = addD(date, -i), st = SETS0[k];
-        if (!st || onLv(k)) { if (run.length && done()) break; continue; }
-        if (!st[iq]) run.push(k); else if (isSub(k)) { run.push(k); subN++; } else if (run.length && done()) break; }
+        if (!st || onLv(k) || (!st[iq] && mk(k) === 'rest')) { if (run.length && done()) break; continue; }
+        if (!st[iq]) { run.push(k); if (mk(k) === 'sb') mkN++; } else if (isSub(k)) { run.push(k); subN++; } else if (run.length && done()) break; }
       if (!out) done();
       // الفترة المحسوبة تتقاطع مع تواريخ إجازة مسجلة؟ نتأكد من سجل التغييرات قبل ما نعتمدها
       if (out && !H && lvT && out.from <= lvT && (!lvF || out.to >= lvF)) { hlvLoad(iq); out.pending = true; }
@@ -1204,6 +1208,7 @@ document.getElementById('png').onclick=function(){var b=this;b.disabled=true;b.t
 document.addEventListener('click', e => {
   const f = e.target.closest('[data-f]'); if (f) { LISTF = f.dataset.f; renderList(true); document.getElementById('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const rm = e.target.closest('[data-rm]'); if (rm) { dayMark(rm.dataset.rm, rm.dataset.v); return; }
+  const sbm = e.target.closest('[data-sbm]'); if (sbm) { sbMarkOpen(sbm.dataset.sbm); return; }
   const swf = e.target.closest('[data-swf]'); if (swf) { openSwapFrom(swf.dataset.swf); return; }
   const sw = e.target.closest('[data-sw]'); if (sw) { openSwap(sw.dataset.sw); return; }
   const us = e.target.closest('[data-unsw]'); if (us) { unswap(us.dataset.unsw); return; }
@@ -1299,14 +1304,45 @@ $('swSave').onclick = async () => {
     $('swOv').classList.remove('on'); SW = null; await loadRoster(); render(); alert(t_('swDone'));
   } catch (e) { alert(e.message); } finally { b.disabled = false; }
 };
+/* 🟣 استعداد يدوي: يوم أو فترة (من – إلى) — ينفع لأيام سابقة بعد (مثلاً STAND-BY في ملف التخطيط ليومين) */
+function sbMarkOpen(iq) {
+  const r = D.find(x => x[C.IQ] === iq), d0 = $('fDate').value;
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML = `<div style="background:var(--nw-card,#fff);color:var(--ink);border-radius:16px;padding:18px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+    <h3 style="margin:0 0 6px">🟣 ${L2('تحديد استعداد', 'Mark standby')}</h3>
+    <div class="sub2" style="margin-bottom:12px">${esc(r ? r[C.NAME] : iq)} · ${esc(iq)}<br>${L2('يُحسب استعداد حتى لو الغياب يومين أو أقل.', 'Counts as standby even for 1–2 days.')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label style="font-size:13px;font-weight:700">${L2('من', 'From')}<input type="date" id="sbF" value="${d0}" style="width:100%;margin-top:4px"></label>
+      <label style="font-size:13px;font-weight:700">${L2('إلى', 'To')}<input type="date" id="sbT" value="${d0}" style="width:100%;margin-top:4px"></label></div>
+    <div id="sbE" style="color:#dc2626;font-size:13px;margin-top:8px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn light" id="sbX">${L2('إلغاء', 'Cancel')}</button><button class="btn" id="sbOk" style="background:#7c3aed">🟣 ${L2('حفظ', 'Save')}</button></div></div>`;
+  document.body.appendChild(ov);
+  const q = s2 => ov.querySelector(s2), close = () => ov.remove();
+  q('#sbX').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  q('#sbOk').onclick = async () => {
+    const f = q('#sbF').value, t = q('#sbT').value;
+    if (!f || !t || t < f) { q('#sbE').textContent = L2('حدد الفترة صح', 'Pick a valid range'); return; }
+    if ((new Date(t) - new Date(f)) / 864e5 > 30) { q('#sbE').textContent = L2('أقصى فترة 31 يوم', 'Max 31 days'); return; }
+    q('#sbOk').disabled = true; q('#sbOk').textContent = '⏳';
+    try {
+      const j = await NWAuth.call('dayMark', { date: f, to: t, iqama: iq, mark: 'sb' });
+      if (j.error === 'AUTH') { NWAuth.relogin(); throw new Error(t_('eAuth')); }
+      if (!j.ok) throw new Error(j.error === 'FORBIDDEN' ? t_('eForb') : t_('eErr') + j.error);
+      if (j.mark !== 'sb') throw new Error(L2('السيرفر يحتاج تحديث (Code.gs) عشان يحفظ «استعداد» — انحفظ كإلغاء لهذا اليوم بس.', 'Server needs the Code.gs update to save standby.'));
+      close(); await loadRoster(); render();
+    } catch (e) { q('#sbOk').disabled = false; q('#sbOk').textContent = '🟣 ' + L2('حفظ', 'Save'); q('#sbE').textContent = e.message; }
+  };
+}
 async function dayMark(iq, mark) {
   const r = D.find(x => x[C.IQ] === iq), date = $('fDate').value;
-  if (!confirm((mark ? t_('toRestAsk') : t_('toSbAsk'))(r ? r[C.NAME] : iq, date))) return;
+  if (!confirm(!mark && SBM[iq] ? L2(`إلغاء الاستعداد اليدوي لـ ${r ? r[C.NAME] : iq} يوم ${date}؟`, `Remove manual standby for ${r ? r[C.NAME] : iq} on ${date}?`) : (mark ? t_('toRestAsk') : t_('toSbAsk'))(r ? r[C.NAME] : iq, date))) return;
   try {
     const j = await NWAuth.call('dayMark', { date, iqama: iq, mark });
     if (j.error === 'AUTH') { NWAuth.relogin(); throw new Error(t_('eAuth')); }
     if (!j.ok) throw new Error(j.error === 'FORBIDDEN' ? t_('eForb') : t_('eErr') + j.error);
-    if (mark) RESTM[iq] = { date, iqama: iq, mark }; else delete RESTM[iq];
+    if (mark) RESTM[iq] = { date, iqama: iq, mark }; else { delete RESTM[iq]; delete SBM[iq]; }
+    if (MKALL[date]) delete MKALL[date][iq]; if (mark) (MKALL[date] = MKALL[date] || {})[iq] = mark;
     render();
   } catch (e) { alert(e.message); }
 }
@@ -1483,6 +1519,7 @@ if (window.NWAuth) load();
             x.alt = n <= 2 ? 'R' : 'SB'; }
           else if (SET[k][iq]) { x.kind = 'trip'; x.trip = SET[k][iq]; }
           else if (MK[k] && MK[k][iq] === 'rest') { x.kind = 'rest'; x.note = 'راحة يدوية'; }
+          else if (MK[k] && MK[k][iq] === 'sb') { x.kind = 'sb'; x.note = 'استعداد يدوي'; }
           else if (leaveOn(k)) { x.kind = 'leave'; x.note = stName(r[C.ST]); x.st = r[C.ST]; }
           else if (hOn(k)) { const v = hOn(k), g = (ST[v.st] || {}).grp; x.kind = g === 'leave' ? 'leave' : 'out'; x.note = stName(v.st) + ' (من سجل التغييرات)'; x.st = v.st; }
           else if (st.grp === 'out') { x.kind = 'out'; x.note = stName(r[C.ST]); }
