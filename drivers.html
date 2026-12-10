@@ -708,6 +708,7 @@ async function loadRoster_() {
   SETS0 = Object.assign({}, SETS); LASTSB = {};
   // أيام البديل: السائق اللي انكلّف بديل (تبديل من مسار الرحلة / إدارة السائقين) — يومه يُحسب «استعداد مكلّف» وما يقطع فترة استعداده
   MKALL = {}; oldMarks.concat(marks).forEach(x => { if (x && x.date && x.iqama) (MKALL[x.date] = MKALL[x.date] || {})[String(x.iqama)] = x.mark; });
+  if (!LVB && window.NWLvBase) window.NWLvBase().then(b => { LVB = b || {}; LASTSB = {}; renderList(); }).catch(() => { LVB = {}; });
   SUBIN = {}; const SO = {}; subs.concat(oldSubs).forEach(x => { if (x && x.date && x.orig) (SO[x.date] = SO[x.date] || {})[String(x.orig).trim()] = 1; });
   subs.concat(oldSubs).forEach(x => { const q = x && String(x.rep || '').trim(); if (q && x.date && !(SO[x.date] && SO[x.date][q])) (SUBIN[x.date] = SUBIN[x.date] || {})[q] = 1; });   // تبادل رحلتين ما ينحسب
   if (old) Object.keys(old).filter(k => (old[k] || []).length && !SETS0[k]).forEach(k => { const set = {}; old[k].forEach(r => [r[1], r[2]].forEach(x => { if (x) set[String(x).trim()] = String(r[0]); })); SETS0[k] = set; });
@@ -739,7 +740,7 @@ function fillFilters() {
 /* آخر استعداد: آخر فترة غاب فيها عن الروستر أكثر من يومين متتاليين (حتى 30 يوم قبل التاريخ المختار)
    حالياً على الاستعداد = الفترة الحالية. يومين أو أقل = راحة (ما تنحسب). يوقف عند يوم ما فيه روستر مرفوع أو قبل الرجوع من الإجازة */
 /* فترات الإجازة الفعلية من سجل تغييرات السائق (زي التقرير الشهري): تتحمّل بس للسائق اللي استعداده المحسوب يتقاطع مع تواريخ إجازة مسجلة */
-const HLV = {};
+const HLV = {}; let LVB = null;   // LVB: أساس الإجازات والاستعداد (ملف الروستر الأصلي) من leaves.js
 const stK = v => { v = String(v || '').trim(); if (ST[v]) return v; return STATUSES.find(k => ST[k].ar === v || ST[k].en === v) || ''; };
 function hlvLoad(iq) {
   if (iq in HLV) return; HLV[iq] = 'loading';
@@ -777,7 +778,11 @@ function lastSb(r) {
       if (!out) done();
       // ما لقينا في آخر 60 يوم: آخر استعداد يدوي مسجّل (حتى سنة) — أيام متتالية تنجمع كفترة وحدة
       if (!out) { const L = Object.keys(MKALL).filter(k => k < addD(date, -60) && MKALL[k][iq] === 'sb').sort();
-        if (L.length) { let a = L[L.length - 1], b = a, n = 1; while (L.includes(addD(a, -1))) { a = addD(a, -1); n++; } out = { from: a, to: b, n, now: false, sub: 0, man: 1 }; } }
+        if (L.length) { let a = L[L.length - 1], b = a, n = 1; while (L.includes(addD(a, -1))) { a = addD(a, -1); n++; } out = { from: a, to: b, n, now: false, sub: 0, man: 1 }; }
+        // وإلا (أو لو أحدث): آخر استعداد من ملف الروستر الأصلي (نفس «الإجازات والاستعداد ← آخر استعداد»)
+        const B = LVB && LVB.d && LVB.d[String(iq)] && LVB.d[String(iq)].s;
+        if (B && B[0] && B[0] < date && (!out || B[0] > out.to)) { const ps = /^\d{4}-\d{2}-\d{2}$/.test(B[2] || '') && B[2] <= B[0] ? B[2] : '';
+          out = { from: ps || B[0], to: B[0], n: ps ? Math.round((new Date(B[0] + 'T12:00:00') - new Date(ps + 'T12:00:00')) / 864e5) + 1 : 0, now: false, sub: 0, base: 1 }; } }
       // الفترة المحسوبة تتقاطع مع تواريخ إجازة مسجلة؟ نتأكد من سجل التغييرات قبل ما نعتمدها
       if (out && !H && lvT && out.from <= lvT && (!lvF || out.to >= lvF)) { hlvLoad(iq); out.pending = true; }
     }
@@ -789,7 +794,8 @@ function sbCol(r) {
   if (!x) return '<span class="dash">—</span>' + (canEdit && r[C.ST] === 'operation' ? `<div style="margin-top:6px"><button class="btn light" data-sbm="${esc(r[C.IQ])}" data-add="1" style="padding:4px 9px;font-size:12px">➕ ${L2('إضافة آخر استعداد', 'Add last standby')}</button></div>` : '');
   if (x.pending) return '<span class="dash">⏳</span>';
   const dm = d => d.slice(8) + '/' + d.slice(5, 7), ago = Math.round((new Date($('fDate').value + 'T12:00:00') - new Date(x.to + 'T12:00:00')) / 864e5);
-  return `<b class="mono">${esc(dm(x.to))}</b><div class="sub2">${L2('من', 'From')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div>${x.man ? `<div class="sub2" style="color:#7c3aed">✍️ ${L2('مسجّل يدوي', 'Manual')}</div>` : ''}${x.sub ? `<div class="sub2" style="color:#0f766e">🔄 ${L2('منها', 'incl.')} ${esc(t_('offN')(x.sub))} ${L2('بديل', 'as substitute')}</div>` : ''}<div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
+  const dmy2 = d => d.slice(0, 4) !== $('fDate').value.slice(0, 4) ? dm(d) + '/' + d.slice(0, 4) : dm(d);
+  return `<b class="mono">${esc(dmy2(x.to))}</b>${x.n ? `<div class="sub2">${L2('من', 'From')} ${esc(dmy2(x.from))} · ${esc(t_('offN')(x.n))}</div>` : ''}${x.man ? `<div class="sub2" style="color:#7c3aed">✍️ ${L2('مسجّل يدوي', 'Manual')}</div>` : ''}${x.base ? `<div class="sub2" style="color:#0369a1">📁 ${L2('من ملف الروستر الأصلي', 'From original roster file')}</div>` : ''}${x.sub ? `<div class="sub2" style="color:#0f766e">🔄 ${L2('منها', 'incl.')} ${esc(t_('offN')(x.sub))} ${L2('بديل', 'as substitute')}</div>` : ''}<div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
 }
 /* الرحلة التالية: أول رحلة له في الروستر المرفوع بعد التاريخ المختار (متى + أي رحلة + وقت الخروج) */
 function nextCol(r) {
@@ -1757,6 +1763,6 @@ if (window.NWAuth) load();
   };
 })();
 </script>
-<script src="leaves.js?v=20261205a"></script>
+<script src="leaves.js?v=20261210a"></script>
 </body>
 </html>

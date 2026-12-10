@@ -36,6 +36,7 @@
     return BASEP;
   }
   const cut = () => (BASE && BASE.cutoff) || '0000-00-00';
+  window.NWLvBase = () => loadBase();   // إدارة السائقين: عمود «الاستعداد السابق» ياخذ آخر استعداد من ملف الروستر الأصلي للي ما لهم تاريخ
 
   /* ---------- سجل التغييرات → فترات إجازة (نفس منطق تقرير عمل السائقين) ---------- */
   const stKey = v => { v = String(v || '').trim(); if (ST[v]) return v; return STATUSES.find(k => ST[k].ar === v || ST[k].en === v) || ''; };
