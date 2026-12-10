@@ -336,7 +336,7 @@ let D = [], ROSTER = {}, ROSTER_N = 0, ABSENT = {}, SINCE = {}, WEEK_N = 0, canE
 /* ---------- الحسابات ---------- */
 const dep = r => r[C.DEP] || 'Unassigned';
 /* كراج الاستعداد حسب آخر رحلة نفّذها السائق: تنتهي في مكة أو جدة أو ينبع = الشميسي، والباقي حسب كراج مدينة الوصول */
-let TRIP_END = {}, EXTRA_END = {}, LAST = {}, NEXT = {}, NEXTT = {}, LASTSB = {}, SETS0 = {}, STRIP = {}, ROSTER_TO = '';   // EXTRA_END: نهاية الرحلات الإضافية
+let TRIP_END = {}, EXTRA_END = {}, LAST = {}, NEXT = {}, NEXTT = {}, LASTSB = {}, SETS0 = {}, SUBIN = {}, STRIP = {}, ROSTER_TO = '';   // EXTRA_END: نهاية الرحلات الإضافية
 const END_DEPOT = [[/jeddah|makkah|mecca|jarwal|yanbu|جدة|مكة|ينبع/i, 'Shumaysi'], [/madinah|medina|rafha|المدينة|رفحاء/i, 'Madinah'], [/tabuk|haql|تبوك|حقل/i, 'Tabuk'],
   [/riyadh|dawadmi|الرياض|الدوادمي/i, 'Riyadh'], [/jazan|jizan|جازان/i, 'Jazan'], [/khamis|خميس/i, 'Khamis Mushait'], [/bashayer|البشائر/i, 'Al Bashayer'],
   [/buraydah|qassim|بريدة|القصيم/i, 'Buraydah'], [/hail|حائل/i, 'Hail']];
@@ -686,8 +686,8 @@ async function loadRoster_() {
   const date = $('fDate').value, from = addD(date, -30), to = addD(date, 6);
   let days = null;
   let subs = [], marks = [];
-  let old = null;   // أيام 31–60 قبل التاريخ (لعمود «الاستعداد السابق» فقط) — طلب ثاني لأن السيرفر يرجّع 45 يوم بحد أقصى
-  try { const [j, , j2] = await Promise.all([NWAuth.call('rosterRange', { from, to }), loadDuties(), NWAuth.call('rosterRange', { from: addD(date, -60), to: addD(date, -31) }).catch(() => null)]); old = j2 && j2.ok ? j2.days || {} : null; if (j && j.ok) { days = j.days || {}; subs = j.subs || []; marks = j.marks || []; (j.extras || []).forEach(x => { EXTRA_END[String(x.trip).toUpperCase().replace(/\s+/g, ' ').trim()] = x.to; }); } } catch (e) {}
+  let old = null, oldSubs = [];   // أيام 31–60 قبل التاريخ (لعمود «الاستعداد السابق» فقط) — طلب ثاني لأن السيرفر يرجّع 45 يوم بحد أقصى
+  try { const [j, , j2] = await Promise.all([NWAuth.call('rosterRange', { from, to }), loadDuties(), NWAuth.call('rosterRange', { from: addD(date, -60), to: addD(date, -31) }).catch(() => null)]); old = j2 && j2.ok ? j2.days || {} : null; oldSubs = j2 && j2.ok ? j2.subs || [] : []; if (j && j.ok) { days = j.days || {}; subs = j.subs || []; marks = j.marks || []; (j.extras || []).forEach(x => { EXTRA_END[String(x.trip).toUpperCase().replace(/\s+/g, ' ').trim()] = x.to; }); } } catch (e) {}
   if (!days) { try { const j = await NWAuth.call('rosterGet', { date }); days = {}; if (j && j.ok) { if ((j.rows || []).length) days[date] = j.rows; subs = j.subs || []; marks = j.marks || []; } } catch (e) { days = {}; } }
   RESTM = {}; marks.filter(x => x.date === date && x.mark === 'rest').forEach(x => { RESTM[x.iqama] = x; });
   SWOUT = {}; SWIN = {};
@@ -704,6 +704,9 @@ async function loadRoster_() {
   // آخر رحلة لكل سائق قبل التاريخ المختار (حتى 30 يوم)
   Object.keys(SETS).filter(k => k < date).sort().forEach(k => { Object.keys(SETS[k]).forEach(iq => { LAST[iq] = { code: SETS[k][iq], date: k }; }); });
   SETS0 = Object.assign({}, SETS); LASTSB = {};
+  // أيام البديل: السائق اللي انكلّف بديل (تبديل من مسار الرحلة / إدارة السائقين) — يومه يُحسب «استعداد مكلّف» وما يقطع فترة استعداده
+  SUBIN = {}; const SO = {}; subs.concat(oldSubs).forEach(x => { if (x && x.date && x.orig) (SO[x.date] = SO[x.date] || {})[String(x.orig).trim()] = 1; });
+  subs.concat(oldSubs).forEach(x => { const q = x && String(x.rep || '').trim(); if (q && x.date && !(SO[x.date] && SO[x.date][q])) (SUBIN[x.date] = SUBIN[x.date] || {})[q] = 1; });   // تبادل رحلتين ما ينحسب
   if (old) Object.keys(old).filter(k => (old[k] || []).length && !SETS0[k]).forEach(k => { const set = {}; old[k].forEach(r => [r[1], r[2]].forEach(x => { if (x) set[String(x).trim()] = String(r[0]); })); SETS0[k] = set; });
   if (!ROSTER_N) return;
   D.forEach(r => {
@@ -757,14 +760,15 @@ function lastSb(r) {
       // أيام الإجازة الفعلية (من سجل التغييرات) ما تنحسب استعداد — نفس التقرير الشهري
       const dOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '').slice(0, 10)), lvT = dOk(r[C.TO]) ? String(r[C.TO]).slice(0, 10) : '', lvF = dOk(r[C.FROM]) ? String(r[C.FROM]).slice(0, 10) : '';
       const H = Array.isArray(HLV[iq]) ? HLV[iq] : null, onLv = k => !!H && H.some(v => k >= v[0] && k <= v[1]);
-      let run = [];
-      const done = () => { if (run.length > 2) { out = { from: run[run.length - 1], to: run[0], n: run.length, now: false }; return true; } run = []; return false; };
+      let run = [], subN = 0;
+      const isSub = k => !!(SUBIN[k] && SUBIN[k][iq]);
+      const done = () => { if (run.length > 2 && run.length > subN) { out = { from: run[run.length - 1], to: run[0], n: run.length, now: false, sub: subN }; return true; } run = []; subN = 0; return false; };
       // يوم ما فيه روستر مرفوع: يقفل الفترة (زي التقرير الشهري) ونكمّل للأيام اللي قبله بدل ما نوقف
       let i0 = st0;   // على الاستعداد الحين: نتجاوز الفترة الحالية كاملة (حتى لو فيها يوم بدون روستر) لين أول يوم له رحلة
-      if (isStandby(r)) while (i0 <= 60 && !((SETS0[addD(date, -i0)] || {})[iq])) i0++;
+      if (isStandby(r)) while (i0 <= 60 && (!((SETS0[addD(date, -i0)] || {})[iq]) || isSub(addD(date, -i0)))) i0++;
       for (let i = i0; i <= 60; i++) { const k = addD(date, -i), st = SETS0[k];
         if (!st || onLv(k)) { if (run.length && done()) break; continue; }
-        if (!st[iq]) run.push(k); else if (run.length && done()) break; }
+        if (!st[iq]) run.push(k); else if (isSub(k)) { run.push(k); subN++; } else if (run.length && done()) break; }
       if (!out) done();
       // الفترة المحسوبة تتقاطع مع تواريخ إجازة مسجلة؟ نتأكد من سجل التغييرات قبل ما نعتمدها
       if (out && !H && lvT && out.from <= lvT && (!lvF || out.to >= lvF)) { hlvLoad(iq); out.pending = true; }
@@ -775,7 +779,7 @@ function lastSb(r) {
 function sbCol(r) {
   const x = lastSb(r); if (!x) return '<span class="dash">—</span>'; if (x.pending) return '<span class="dash">⏳</span>';
   const dm = d => d.slice(8) + '/' + d.slice(5, 7), ago = Math.round((new Date($('fDate').value + 'T12:00:00') - new Date(x.to + 'T12:00:00')) / 864e5);
-  return `<b class="mono">${esc(dm(x.to))}</b><div class="sub2">${L2('من', 'From')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div><div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
+  return `<b class="mono">${esc(dm(x.to))}</b><div class="sub2">${L2('من', 'From')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div>${x.sub ? `<div class="sub2" style="color:#0f766e">🔄 ${L2('منها', 'incl.')} ${esc(t_('offN')(x.sub))} ${L2('بديل', 'as substitute')}</div>` : ''}<div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
 }
 /* الرحلة التالية: أول رحلة له في الروستر المرفوع بعد التاريخ المختار (متى + أي رحلة + وقت الخروج) */
 function nextCol(r) {
