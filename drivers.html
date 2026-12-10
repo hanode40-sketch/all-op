@@ -61,7 +61,18 @@
   .list .hf.on{border-color:#f97316;background:#fff4e5;color:#c2410c}
   html[data-theme="dark"] .list .hf.on{background:#3a2410;border-color:#f97316;color:#fdba74}
   .list .hclr{color:#dc2626;font-weight:700;text-decoration:none;font-size:12px}
-  @media (min-width:701px){ #fStatus,#fNat{display:none} .bar>div:has(>#fStatus),.bar>div:has(>#fNat){display:none} }
+  #fStatus,#fNat,.bar>div:has(>#fStatus),.bar>div:has(>#fNat){display:none!important}
+  /* الجوال: كل الأعمدة تظهر تحت اسم السائق (عنوان + قيمة)، وفلاتر رأس الجدول في شبكة عمودين */
+  @media (max-width:700px){
+    .list .row.hd{grid-template-columns:1fr 1fr!important;gap:8px;position:static!important}
+    .list .row.hd>span:first-child{grid-column:1/-1}
+    .list .row.hd>span.hm{display:block!important}
+    .list .row.hd>span:last-child:empty{display:none}
+    .list .row:not(.hd)>.hm[data-l]{display:flex!important;grid-column:1/-1;gap:10px;align-items:flex-start;padding-top:6px;border-top:1px dashed var(--line)}
+    .list .row:not(.hd)>.hm[data-l]::before{content:attr(data-l);flex:0 0 108px;font-size:12px;font-weight:700;color:var(--muted)}
+    .list .row:not(.hd)>.hm[data-l]>.cv{min-width:0;flex:1}
+    .list .row:not(.hd)>.hm[data-l]:has(>.cv>.dash:only-child){display:none!important}
+  }
   .list .sub2{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
   .list .dash{color:var(--muted)} .list .mono{font-variant-numeric:tabular-nums}
   .pager{display:flex;gap:8px;align-items:center;justify-content:center;padding:14px;flex-wrap:wrap} .pager span{font-weight:700;color:var(--muted);padding:0 8px} .pager .btn{padding:7px 14px} .pager .btn:disabled{cursor:not-allowed;opacity:.35}
@@ -563,7 +574,7 @@ function renderList(reset) {
       isDue(r) ? `<span class="chip s-annual">↩ ${esc(r[C.TO])}</span>${r[C.TO] === today() ? sub(t_('retToday'), '#1d4ed8') : ''}` : `<span class="mono">${esc(r[C.TO])}</span>`;
     const btns = `${canEdit && r[C.ST] === 'operation' && !ROSTER[iq] && !isOut(r) && (isStandby(r) || restManual(r)) ? `<button class="btn light" data-rm="${esc(iq)}" data-v="${restManual(r) ? '' : 'rest'}" title="${restManual(r) ? t_('toSbT') : t_('toRestT')}">${restManual(r) ? '↩︎ ' + t_('standby') : '😴 ' + t_('rest')}</button>` : ''}${canEdit && ROSTER_N && (isStandby(r) || isRest(r)) ? `<button class="btn" data-swf="${esc(iq)}" title="${t_('swFromT')}" style="background:#7c3aed">🔄 ${t_('swFromB')}</button>` : ''}${canEdit && isOnTrip(r) && !SWIN[iq] ? `<button class="btn light" data-sw="${esc(iq)}" title="${t_('swapT')}">🔄</button>` : ''}${canEdit && SWIN[iq] ? `<button class="btn light" data-unsw="${esc(iq)}" title="${t_('unswap')}" style="color:#b91c1c">↩︎</button>` : ''}<button class="btn light" data-e="${esc(iq)}">${canEdit ? t_('edit') : '👁'}</button>`;
     return `<div class="row"><div class="nm"><b>${esc(r[C.NAME])}</b><small>${esc(iq)}${r[C.EMP] ? ' · ' + esc(r[C.EMP]) : ''}${r[C.MOB] ? ' · 📞 ' + esc(r[C.MOB]) : ''}${r[C.WA] ? ' · 💬 ' + esc(r[C.WA]) : ''}</small></div>
-      <span class="hm">${esc(depName(curDep(r)))}${curDep(r) !== dep(r) ? sub(`📍 ${isRest(r) ? t_('rest') : t_('standby')} · ${t_('baseDep')}: ${esc(depName(dep(r)))}`, '#7c3aed') : ''}</span><span class="hm">${esc(r[C.NAT])}</span><span>${stCol}</span><span>${day}</span><span class="hm">${nextCol(r)}</span><span class="hm">${last}</span><span class="hm">${sbCol(r)}</span><span class="hm">${card}${cardF}</span><span class="hm">${ret}</span>
+      <span class="hm" data-l="${esc(t_('fDepot'))}"><div class="cv">${esc(depName(curDep(r)))}${curDep(r) !== dep(r) ? sub(`📍 ${isRest(r) ? t_('rest') : t_('standby')} · ${t_('baseDep')}: ${esc(depName(dep(r)))}`, '#7c3aed') : ''}</div></span><span class="hm" data-l="${esc(t_('fNat'))}"><div class="cv">${esc(r[C.NAT])}</div></span><span>${stCol}</span><span>${day}</span><span class="hm" data-l="${esc(t_('colNext'))}"><div class="cv">${nextCol(r)}</div></span><span class="hm" data-l="${esc(t_('colLast'))}"><div class="cv">${last}</div></span><span class="hm" data-l="${esc(L2('الاستعداد السابق', 'Previous standby'))}"><div class="cv">${sbCol(r)}</div></span><span class="hm" data-l="${esc(t_('colCard'))}"><div class="cv">${card}${cardF}</div></span><span class="hm" data-l="${esc(t_('colRet'))}"><div class="cv">${ret}</div></span>
       <span class="acts">${btns}</span></div>`;
   }).join('') + pager;
 }
