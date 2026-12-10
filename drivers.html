@@ -732,6 +732,21 @@ function fillFilters() {
 
 /* آخر استعداد: آخر فترة غاب فيها عن الروستر أكثر من يومين متتاليين (حتى 30 يوم قبل التاريخ المختار)
    حالياً على الاستعداد = الفترة الحالية. يومين أو أقل = راحة (ما تنحسب). يوقف عند يوم ما فيه روستر مرفوع أو قبل الرجوع من الإجازة */
+/* فترات الإجازة الفعلية من سجل تغييرات السائق (زي التقرير الشهري): تتحمّل بس للسائق اللي استعداده المحسوب يتقاطع مع تواريخ إجازة مسجلة */
+const HLV = {};
+const stK = v => { v = String(v || '').trim(); if (ST[v]) return v; return STATUSES.find(k => ST[k].ar === v || ST[k].en === v) || ''; };
+function hlvLoad(iq) {
+  if (iq in HLV) return; HLV[iq] = 'loading';
+  NWAuth.call('driverHistory', { iqama: iq }).then(j => {
+    const ev = ((j && j.history) || []).map(x => ({ ts: String(x[0] || ''), f: String(x[3] || ''), o: stK(x[4]), n: stK(x[5]) }))
+      .filter(x => x.n && (x.o || /status|الحالة|حالة/i.test(x.f))).sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
+    const out = []; let cur = null; const lv = k => (ST[k] || {}).grp === 'leave';
+    ev.forEach(x => { const d = x.ts.slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      if (cur && !lv(x.n)) { out.push([cur, addD(d, -1)]); cur = null; } else if (!cur && lv(x.n)) cur = d; });
+    if (cur) out.push([cur, '9999-12-31']);
+    HLV[iq] = out;
+  }).catch(() => { HLV[iq] = []; }).then(() => { delete LASTSB[iq]; clearTimeout(hlvLoad.t); hlvLoad.t = setTimeout(() => renderList(), 300); });
+}
 function lastSb(r) {
   const iq = r[C.IQ]; if (iq in LASTSB) return LASTSB[iq];
   let out = null;
@@ -739,9 +754,9 @@ function lastSb(r) {
     const date = $('fDate').value;
     {   // الاستعداد السابق: لو هو على الاستعداد الحين نبدأ من قبل بداية الفترة الحالية
       const st0 = isStandby(r) && SINCE[iq] ? Math.round((new Date(date + 'T12:00:00') - new Date(SINCE[iq] + 'T12:00:00')) / 864e5) + 1 : 1;
-      // آخر إجازة مسجلة (من – إلى): أيامها بس ما تنحسب استعداد، والأيام اللي قبلها نكمل نفحصها عادي
+      // أيام الإجازة الفعلية (من سجل التغييرات) ما تنحسب استعداد — نفس التقرير الشهري
       const dOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '').slice(0, 10)), lvT = dOk(r[C.TO]) ? String(r[C.TO]).slice(0, 10) : '', lvF = dOk(r[C.FROM]) ? String(r[C.FROM]).slice(0, 10) : '';
-      const onLv = k => lvT && lvT <= date && k <= lvT && (lvF ? k >= lvF : k >= addD(lvT, -30));
+      const H = Array.isArray(HLV[iq]) ? HLV[iq] : null, onLv = k => !!H && H.some(v => k >= v[0] && k <= v[1]);
       let run = [];
       const done = () => { if (run.length > 2) { out = { from: run[run.length - 1], to: run[0], n: run.length, now: false }; return true; } run = []; return false; };
       // يوم ما فيه روستر مرفوع: يقفل الفترة (زي التقرير الشهري) ونكمّل للأيام اللي قبله بدل ما نوقف
@@ -751,12 +766,14 @@ function lastSb(r) {
         if (!st || onLv(k)) { if (run.length && done()) break; continue; }
         if (!st[iq]) run.push(k); else if (run.length && done()) break; }
       if (!out) done();
+      // الفترة المحسوبة تتقاطع مع تواريخ إجازة مسجلة؟ نتأكد من سجل التغييرات قبل ما نعتمدها
+      if (out && !H && lvT && out.from <= lvT && (!lvF || out.to >= lvF)) { hlvLoad(iq); out.pending = true; }
     }
   }
   return (LASTSB[iq] = out);
 }
 function sbCol(r) {
-  const x = lastSb(r); if (!x) return '<span class="dash">—</span>';
+  const x = lastSb(r); if (!x) return '<span class="dash">—</span>'; if (x.pending) return '<span class="dash">⏳</span>';
   const dm = d => d.slice(8) + '/' + d.slice(5, 7), ago = Math.round((new Date($('fDate').value + 'T12:00:00') - new Date(x.to + 'T12:00:00')) / 864e5);
   return `<b class="mono">${esc(dm(x.to))}</b><div class="sub2">${L2('من', 'From')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div><div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
 }
