@@ -688,7 +688,7 @@ async function loadRoster_() {
   let days = null;
   let subs = [], marks = [];
   let old = null, oldSubs = [], oldMarks = [];   // أيام 31–60 قبل التاريخ (لعمود «الاستعداد السابق» فقط) — طلب ثاني لأن السيرفر يرجّع 45 يوم بحد أقصى
-  try { const [j, , j2] = await Promise.all([NWAuth.call('rosterRange', { from, to }), loadDuties(), NWAuth.call('rosterRange', { from: addD(date, -60), to: addD(date, -31) }).catch(() => null)]); old = j2 && j2.ok ? j2.days || {} : null; oldSubs = j2 && j2.ok ? j2.subs || [] : []; oldMarks = j2 && j2.ok ? j2.marks || [] : []; if (j && j.ok) { days = j.days || {}; subs = j.subs || []; marks = j.marks || []; (j.extras || []).forEach(x => { EXTRA_END[String(x.trip).toUpperCase().replace(/\s+/g, ' ').trim()] = x.to; }); } } catch (e) {}
+  try { const [j, , j2, j3] = await Promise.all([NWAuth.call('rosterRange', { from, to }), loadDuties(), NWAuth.call('rosterRange', { from: addD(date, -60), to: addD(date, -31) }).catch(() => null), NWAuth.call('dayMarks', { from: addD(date, -365), to: addD(date, -61), mark: 'sb' }).catch(() => null)]); old = j2 && j2.ok ? j2.days || {} : null; oldSubs = j2 && j2.ok ? j2.subs || [] : []; oldMarks = (j2 && j2.ok ? j2.marks || [] : []).concat(j3 && j3.ok ? j3.marks || [] : []); if (j && j.ok) { days = j.days || {}; subs = j.subs || []; marks = j.marks || []; (j.extras || []).forEach(x => { EXTRA_END[String(x.trip).toUpperCase().replace(/\s+/g, ' ').trim()] = x.to; }); } } catch (e) {}
   if (!days) { try { const j = await NWAuth.call('rosterGet', { date }); days = {}; if (j && j.ok) { if ((j.rows || []).length) days[date] = j.rows; subs = j.subs || []; marks = j.marks || []; } } catch (e) { days = {}; } }
   RESTM = {}; marks.filter(x => x.date === date && x.mark === 'rest').forEach(x => { RESTM[x.iqama] = x; });
   SBM = {}; marks.filter(x => x.date === date && x.mark === 'sb').forEach(x => { SBM[x.iqama] = x; });
@@ -771,9 +771,13 @@ function lastSb(r) {
       let i0 = st0;   // على الاستعداد الحين: نتجاوز الفترة الحالية كاملة (حتى لو فيها يوم بدون روستر) لين أول يوم له رحلة
       if (isStandby(r)) while (i0 <= 60 && (!((SETS0[addD(date, -i0)] || {})[iq]) || isSub(addD(date, -i0))) && mk(addD(date, -i0)) !== 'rest') i0++;
       for (let i = i0; i <= 60; i++) { const k = addD(date, -i), st = SETS0[k];
+        if (!st && mk(k) === 'sb' && !onLv(k)) { run.push(k); mkN++; continue; }   // استعداد يدوي ليوم ما له روستر
         if (!st || onLv(k) || (!st[iq] && mk(k) === 'rest')) { if (run.length && done()) break; continue; }
         if (!st[iq]) { run.push(k); if (mk(k) === 'sb') mkN++; } else if (isSub(k)) { run.push(k); subN++; } else if (run.length && done()) break; }
       if (!out) done();
+      // ما لقينا في آخر 60 يوم: آخر استعداد يدوي مسجّل (حتى سنة) — أيام متتالية تنجمع كفترة وحدة
+      if (!out) { const L = Object.keys(MKALL).filter(k => k < addD(date, -60) && MKALL[k][iq] === 'sb').sort();
+        if (L.length) { let a = L[L.length - 1], b = a, n = 1; while (L.includes(addD(a, -1))) { a = addD(a, -1); n++; } out = { from: a, to: b, n, now: false, sub: 0, man: 1 }; } }
       // الفترة المحسوبة تتقاطع مع تواريخ إجازة مسجلة؟ نتأكد من سجل التغييرات قبل ما نعتمدها
       if (out && !H && lvT && out.from <= lvT && (!lvF || out.to >= lvF)) { hlvLoad(iq); out.pending = true; }
     }
@@ -781,9 +785,11 @@ function lastSb(r) {
   return (LASTSB[iq] = out);
 }
 function sbCol(r) {
-  const x = lastSb(r); if (!x) return '<span class="dash">—</span>'; if (x.pending) return '<span class="dash">⏳</span>';
+  const x = lastSb(r);
+  if (!x) return '<span class="dash">—</span>' + (canEdit && r[C.ST] === 'operation' ? `<div style="margin-top:6px"><button class="btn light" data-sbm="${esc(r[C.IQ])}" data-add="1" style="padding:4px 9px;font-size:12px">➕ ${L2('إضافة آخر استعداد', 'Add last standby')}</button></div>` : '');
+  if (x.pending) return '<span class="dash">⏳</span>';
   const dm = d => d.slice(8) + '/' + d.slice(5, 7), ago = Math.round((new Date($('fDate').value + 'T12:00:00') - new Date(x.to + 'T12:00:00')) / 864e5);
-  return `<b class="mono">${esc(dm(x.to))}</b><div class="sub2">${L2('من', 'From')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div>${x.sub ? `<div class="sub2" style="color:#0f766e">🔄 ${L2('منها', 'incl.')} ${esc(t_('offN')(x.sub))} ${L2('بديل', 'as substitute')}</div>` : ''}<div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
+  return `<b class="mono">${esc(dm(x.to))}</b><div class="sub2">${L2('من', 'From')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div>${x.man ? `<div class="sub2" style="color:#7c3aed">✍️ ${L2('مسجّل يدوي', 'Manual')}</div>` : ''}${x.sub ? `<div class="sub2" style="color:#0f766e">🔄 ${L2('منها', 'incl.')} ${esc(t_('offN')(x.sub))} ${L2('بديل', 'as substitute')}</div>` : ''}<div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
 }
 /* الرحلة التالية: أول رحلة له في الروستر المرفوع بعد التاريخ المختار (متى + أي رحلة + وقت الخروج) */
 function nextCol(r) {
@@ -1208,7 +1214,7 @@ document.getElementById('png').onclick=function(){var b=this;b.disabled=true;b.t
 document.addEventListener('click', e => {
   const f = e.target.closest('[data-f]'); if (f) { LISTF = f.dataset.f; renderList(true); document.getElementById('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const rm = e.target.closest('[data-rm]'); if (rm) { dayMark(rm.dataset.rm, rm.dataset.v); return; }
-  const sbm = e.target.closest('[data-sbm]'); if (sbm) { sbMarkOpen(sbm.dataset.sbm); return; }
+  const sbm = e.target.closest('[data-sbm]'); if (sbm) { sbMarkOpen(sbm.dataset.sbm, !!sbm.dataset.add); return; }
   const swf = e.target.closest('[data-swf]'); if (swf) { openSwapFrom(swf.dataset.swf); return; }
   const sw = e.target.closest('[data-sw]'); if (sw) { openSwap(sw.dataset.sw); return; }
   const us = e.target.closest('[data-unsw]'); if (us) { unswap(us.dataset.unsw); return; }
@@ -1305,13 +1311,13 @@ $('swSave').onclick = async () => {
   } catch (e) { alert(e.message); } finally { b.disabled = false; }
 };
 /* 🟣 استعداد يدوي: يوم أو فترة (من – إلى) — ينفع لأيام سابقة بعد (مثلاً STAND-BY في ملف التخطيط ليومين) */
-function sbMarkOpen(iq) {
-  const r = D.find(x => x[C.IQ] === iq), d0 = $('fDate').value;
+function sbMarkOpen(iq, add) {
+  const r = D.find(x => x[C.IQ] === iq), d0 = add ? '' : $('fDate').value;
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
   ov.innerHTML = `<div style="background:var(--nw-card,#fff);color:var(--ink);border-radius:16px;padding:18px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)">
-    <h3 style="margin:0 0 6px">🟣 ${L2('تحديد استعداد', 'Mark standby')}</h3>
-    <div class="sub2" style="margin-bottom:12px">${esc(r ? r[C.NAME] : iq)} · ${esc(iq)}<br>${L2('يُحسب استعداد حتى لو الغياب يومين أو أقل.', 'Counts as standby even for 1–2 days.')}</div>
+    <h3 style="margin:0 0 6px">🟣 ${add ? L2('إضافة آخر استعداد', 'Add last standby') : L2('تحديد استعداد', 'Mark standby')}</h3>
+    <div class="sub2" style="margin-bottom:12px">${esc(r ? r[C.NAME] : iq)} · ${esc(iq)}<br>${add ? L2('اكتب فترة آخر استعداد كان عليه السائق (حتى سنة للخلف).', 'Enter the last standby period (up to a year back).') : L2('يُحسب استعداد حتى لو الغياب يومين أو أقل.', 'Counts as standby even for 1–2 days.')}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <label style="font-size:13px;font-weight:700">${L2('من', 'From')}<input type="date" id="sbF" value="${d0}" style="width:100%;margin-top:4px"></label>
       <label style="font-size:13px;font-weight:700">${L2('إلى', 'To')}<input type="date" id="sbT" value="${d0}" style="width:100%;margin-top:4px"></label></div>
@@ -1323,6 +1329,7 @@ function sbMarkOpen(iq) {
   q('#sbOk').onclick = async () => {
     const f = q('#sbF').value, t = q('#sbT').value;
     if (!f || !t || t < f) { q('#sbE').textContent = L2('حدد الفترة صح', 'Pick a valid range'); return; }
+    if (f < addD($('fDate').value, -365)) { q('#sbE').textContent = L2('أقدم تاريخ: قبل سنة', 'Max one year back'); return; }
     if ((new Date(t) - new Date(f)) / 864e5 > 30) { q('#sbE').textContent = L2('أقصى فترة 31 يوم', 'Max 31 days'); return; }
     q('#sbOk').disabled = true; q('#sbOk').textContent = '⏳';
     try {
