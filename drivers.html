@@ -527,7 +527,7 @@ function renderList(reset) {
     HF(t_('colNext'), hSel('next', nxG.map(d => ['du:' + d, d]), CF.next,
       [L2('رقم الواجب', 'Duty no.'), L2('حسب الموعد', 'By date'), [['d1', L2('بكرة', 'Tomorrow')], ['d3', L2('خلال 3 أيام', 'Within 3 days')], ['none', L2('ما له رحلة', 'No trip')]]]), 'hm') +
     HF(t_('colLast'), hSel('last', [['y', L2('أمس', 'Yesterday')], ['o3', L2('قبل أكثر من 3 أيام', 'Over 3 days ago')], ['none', L2('ما له رحلة', 'No trip')]], CF.last), 'hm') +
-    HF(L2('الاستعداد السابق', 'Previous standby'), hSel('sb', [['w7', L2('خلال آخر 7 أيام', 'Within last 7 days')], ['o7', L2('قبل أكثر من 7 أيام', 'Over 7 days ago')], ['none', L2('ما له استعداد (30 يوم)', 'None (30 days)')]], CF.sb), 'hm') +
+    HF(L2('الاستعداد السابق', 'Previous standby'), hSel('sb', [['w7', L2('خلال آخر 7 أيام', 'Within last 7 days')], ['o7', L2('قبل أكثر من 7 أيام', 'Over 7 days ago')], ['none', L2('ما له استعداد (60 يوم)', 'None (60 days)')]], CF.sb), 'hm') +
     HF(t_('colCard'), hSel('card', [['exp', L2('منتهي', 'Expired')], ['soon', L2('ينتهي خلال 30 يوم', 'Expires in 30 days')], ['nod', L2('بدون تاريخ', 'No date')], ['nof', L2('بدون ملف كرت', 'No card file')]], CF.card), 'hm') +
     HF(t_('colRet'), hSel('ret', [['late', L2('متأخر عن العودة', 'Late return')], ['due', L2('يرجع خلال 3 أيام', 'Returns in 3 days')]], CF.ret), 'hm') + '<span></span></div>';
   const sub = (txt, col) => `<div class="sub2"${col ? ` style="color:${col}"` : ''}>${txt}</div>`;
@@ -675,7 +675,8 @@ async function loadRoster_() {
   const date = $('fDate').value, from = addD(date, -30), to = addD(date, 6);
   let days = null;
   let subs = [], marks = [];
-  try { const [j] = await Promise.all([NWAuth.call('rosterRange', { from, to }), loadDuties()]); if (j && j.ok) { days = j.days || {}; subs = j.subs || []; marks = j.marks || []; (j.extras || []).forEach(x => { EXTRA_END[String(x.trip).toUpperCase().replace(/\s+/g, ' ').trim()] = x.to; }); } } catch (e) {}
+  let old = null;   // أيام 31–60 قبل التاريخ (لعمود «الاستعداد السابق» فقط) — طلب ثاني لأن السيرفر يرجّع 45 يوم بحد أقصى
+  try { const [j, , j2] = await Promise.all([NWAuth.call('rosterRange', { from, to }), loadDuties(), NWAuth.call('rosterRange', { from: addD(date, -60), to: addD(date, -31) }).catch(() => null)]); old = j2 && j2.ok ? j2.days || {} : null; if (j && j.ok) { days = j.days || {}; subs = j.subs || []; marks = j.marks || []; (j.extras || []).forEach(x => { EXTRA_END[String(x.trip).toUpperCase().replace(/\s+/g, ' ').trim()] = x.to; }); } } catch (e) {}
   if (!days) { try { const j = await NWAuth.call('rosterGet', { date }); days = {}; if (j && j.ok) { if ((j.rows || []).length) days[date] = j.rows; subs = j.subs || []; marks = j.marks || []; } } catch (e) { days = {}; } }
   RESTM = {}; marks.filter(x => x.date === date && x.mark === 'rest').forEach(x => { RESTM[x.iqama] = x; });
   SWOUT = {}; SWIN = {};
@@ -691,7 +692,8 @@ async function loadRoster_() {
   NEXTT = {}; Object.keys(SETS).filter(k => k > date).sort().forEach(k => { ROSTER_TO = k; Object.keys(SETS[k]).forEach(iq => { if (!NEXT[iq]) { NEXT[iq] = k; NEXTT[iq] = { date: k, code: SETS[k][iq] }; } }); });
   // آخر رحلة لكل سائق قبل التاريخ المختار (حتى 30 يوم)
   Object.keys(SETS).filter(k => k < date).sort().forEach(k => { Object.keys(SETS[k]).forEach(iq => { LAST[iq] = { code: SETS[k][iq], date: k }; }); });
-  SETS0 = SETS; LASTSB = {};
+  SETS0 = Object.assign({}, SETS); LASTSB = {};
+  if (old) Object.keys(old).filter(k => (old[k] || []).length && !SETS0[k]).forEach(k => { const set = {}; old[k].forEach(r => [r[1], r[2]].forEach(x => { if (x) set[String(x).trim()] = String(r[0]); })); SETS0[k] = set; });
   if (!ROSTER_N) return;
   D.forEach(r => {
     const iq = r[C.IQ]; if (ROSTER[iq]) return;
@@ -729,7 +731,7 @@ function lastSb(r) {
       const back = /^\d{4}-\d{2}-\d{2}$/.test(r[C.TO] || '') && r[C.TO] <= date ? r[C.TO] : '';
       let run = [];
       const done = () => { if (run.length > 2) { out = { from: run[run.length - 1], to: run[0], n: run.length, now: false }; return true; } run = []; return false; };
-      for (let i = st0; i <= 30; i++) { const k = addD(date, -i), st = SETS0[k]; if (!st || (back && k < back)) break;
+      for (let i = st0; i <= 60; i++) { const k = addD(date, -i), st = SETS0[k]; if (!st || (back && k < back)) break;
         if (!st[iq]) run.push(k); else if (run.length && done()) break; }
       if (!out) done();
     }
