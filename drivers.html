@@ -49,7 +49,7 @@
   .s-operation{background:var(--gbg);color:var(--g)} .s-annual{background:var(--bbg);color:var(--b)} .s-emergency{background:var(--ybg);color:var(--y)} .s-sick{background:#fce7f3;color:#9d174d}
   .s-out{background:var(--rbg);color:var(--r)} .s-sb{background:#ede9fe;color:#6d28d9} .s-trip{background:#ccfbf1;color:#0f766e} .s-late{background:#dc2626;color:#fff}
   .list{overflow-x:auto}
-  .list .row{display:grid;grid-template-columns:minmax(210px,1.7fr) minmax(90px,.8fr) minmax(80px,.7fr) minmax(120px,1fr) minmax(170px,1.4fr) minmax(150px,1.1fr) minmax(130px,1fr) minmax(110px,.9fr) minmax(110px,.9fr) 150px;gap:12px;align-items:start;padding:12px;border-bottom:1px solid var(--line);min-width:1400px}
+  .list .row{display:grid;grid-template-columns:minmax(210px,1.7fr) minmax(90px,.8fr) minmax(80px,.7fr) minmax(120px,1fr) minmax(170px,1.4fr) minmax(150px,1.1fr) minmax(130px,1fr) minmax(120px,.9fr) minmax(110px,.9fr) minmax(110px,.9fr) 150px;gap:12px;align-items:start;padding:12px;border-bottom:1px solid var(--line);min-width:1530px}
   .list .row>span,.list .row>div{min-width:0;font-size:13.5px}
   .list .row.hd{background:var(--soft);font-size:12px;color:var(--muted);font-weight:700;align-items:center;position:sticky;top:0}
   .list .row.hd>span{font-size:12px}
@@ -325,7 +325,7 @@ let D = [], ROSTER = {}, ROSTER_N = 0, ABSENT = {}, SINCE = {}, WEEK_N = 0, canE
 /* ---------- الحسابات ---------- */
 const dep = r => r[C.DEP] || 'Unassigned';
 /* كراج الاستعداد حسب آخر رحلة نفّذها السائق: تنتهي في مكة أو جدة أو ينبع = الشميسي، والباقي حسب كراج مدينة الوصول */
-let TRIP_END = {}, EXTRA_END = {}, LAST = {}, NEXT = {}, NEXTT = {}, STRIP = {}, ROSTER_TO = '';   // EXTRA_END: نهاية الرحلات الإضافية
+let TRIP_END = {}, EXTRA_END = {}, LAST = {}, NEXT = {}, NEXTT = {}, LASTSB = {}, SETS0 = {}, STRIP = {}, ROSTER_TO = '';   // EXTRA_END: نهاية الرحلات الإضافية
 const END_DEPOT = [[/jeddah|makkah|mecca|jarwal|yanbu|جدة|مكة|ينبع/i, 'Shumaysi'], [/madinah|medina|rafha|المدينة|رفحاء/i, 'Madinah'], [/tabuk|haql|تبوك|حقل/i, 'Tabuk'],
   [/riyadh|dawadmi|الرياض|الدوادمي/i, 'Riyadh'], [/jazan|jizan|جازان/i, 'Jazan'], [/khamis|خميس/i, 'Khamis Mushait'], [/bashayer|البشائر/i, 'Al Bashayer'],
   [/buraydah|qassim|بريدة|القصيم/i, 'Buraydah'], [/hail|حائل/i, 'Hail']];
@@ -470,7 +470,7 @@ function applyF(rows) {
 }
 let PAGE = 1; const PER = 50;
 /* فلاتر رأس الجدول (زي Excel): كل عمود له قائمة فلترة تحت عنوانه */
-const CF = { dep: '', day: '', next: '', last: '', card: '', ret: '' };
+const CF = { dep: '', day: '', next: '', last: '', sb: '', card: '', ret: '' };
 const L2 = (a, e) => LANG === 'en' ? e : a;
 // skip: الفلتر اللي نتجاهله (عشان قائمة كل عمود تعرض بس الخيارات الموجودة مع باقي الفلاتر)
 function colF(rows, skip) {
@@ -488,6 +488,9 @@ function colF(rows, skip) {
     if (CF.next.startsWith('du:') && dutyGrp(nextDuty(iq)) !== CF.next.slice(3)) return false;
     if (CF.last === 'y' && !(lt && lt.date === y)) return false; if (CF.last === 'o3' && !(lt && lt.date < o3)) return false;
     if (CF.last === 'none' && (lt || r[C.ST] !== 'operation')) return false;
+    if (CF.sb) { const x = lastSb(r), ago = x ? Math.round((new Date(dt + 'T12:00:00') - new Date(x.to + 'T12:00:00')) / 864e5) : 99;
+      if (CF.sb === 'now' && !(x && x.now)) return false; if (CF.sb === 'w7' && !(x && !x.now && ago <= 7)) return false;
+      if (CF.sb === 'o7' && !(x && !x.now && ago > 7)) return false; if (CF.sb === 'none' && (x || r[C.ST] !== 'operation')) return false; }
     if (CF.card === 'exp' && !cardExpired(r)) return false; if (CF.card === 'soon' && !cardSoon(r)) return false;
     if (CF.card === 'nof' && CARDS[iq]) return false; if (CF.card === 'nod' && r[C.CARD]) return false;
     if (CF.ret === 'late' && !(isLate(r) || r[C.ST] === 'Not Returned')) return false; if (CF.ret === 'due' && !isDue(r)) return false;
@@ -502,7 +505,7 @@ const nextDuty = iq => NEXTT[iq] ? dutyOf(NEXTT[iq].code) : '';
 const dutyGrp = d => String(d || '').split('-')[0].trim();   // أول جزء من رقم الواجب: NW01-2-1 ← NW01
 const cfOn = () => Object.values(CF).some(Boolean) || $('fStatus').value || $('fNat').value;
 function renderList(reset) {
-  if (reset) PAGE = 1;
+  if (reset) PAGE = 1; LASTSB = {};
   const q = $('q').value.trim().toLowerCase(), fs = $('fStatus').value, fn = $('fNat').value;
   const dv = $('fDepot').value, sbView = ['sb', 'rest'].includes(LISTF) || LISTF.startsWith('db:') || LISTF.startsWith('dr:');
   const BASE = applyF(sbView ? D.filter(r => inDep(sbDep(r), dv)) : D.filter(r => inDep(curDep(r), dv))).filter(r =>
@@ -524,6 +527,7 @@ function renderList(reset) {
     HF(t_('colNext'), hSel('next', nxG.map(d => ['du:' + d, d]), CF.next,
       [L2('رقم الواجب', 'Duty no.'), L2('حسب الموعد', 'By date'), [['d1', L2('بكرة', 'Tomorrow')], ['d3', L2('خلال 3 أيام', 'Within 3 days')], ['none', L2('ما له رحلة', 'No trip')]]]), 'hm') +
     HF(t_('colLast'), hSel('last', [['y', L2('أمس', 'Yesterday')], ['o3', L2('قبل أكثر من 3 أيام', 'Over 3 days ago')], ['none', L2('ما له رحلة', 'No trip')]], CF.last), 'hm') +
+    HF(L2('آخر استعداد', 'Last standby'), hSel('sb', [['now', L2('حالياً على الاستعداد', 'On standby now')], ['w7', L2('خلال آخر 7 أيام', 'Within last 7 days')], ['o7', L2('قبل أكثر من 7 أيام', 'Over 7 days ago')], ['none', L2('ما له استعداد (30 يوم)', 'None (30 days)')]], CF.sb), 'hm') +
     HF(t_('colCard'), hSel('card', [['exp', L2('منتهي', 'Expired')], ['soon', L2('ينتهي خلال 30 يوم', 'Expires in 30 days')], ['nod', L2('بدون تاريخ', 'No date')], ['nof', L2('بدون ملف كرت', 'No card file')]], CF.card), 'hm') +
     HF(t_('colRet'), hSel('ret', [['late', L2('متأخر عن العودة', 'Late return')], ['due', L2('يرجع خلال 3 أيام', 'Returns in 3 days')]], CF.ret), 'hm') + '<span></span></div>';
   const sub = (txt, col) => `<div class="sub2"${col ? ` style="color:${col}"` : ''}>${txt}</div>`;
@@ -559,7 +563,7 @@ function renderList(reset) {
       isDue(r) ? `<span class="chip s-annual">↩ ${esc(r[C.TO])}</span>${r[C.TO] === today() ? sub(t_('retToday'), '#1d4ed8') : ''}` : `<span class="mono">${esc(r[C.TO])}</span>`;
     const btns = `${canEdit && r[C.ST] === 'operation' && !ROSTER[iq] && !isOut(r) && (isStandby(r) || restManual(r)) ? `<button class="btn light" data-rm="${esc(iq)}" data-v="${restManual(r) ? '' : 'rest'}" title="${restManual(r) ? t_('toSbT') : t_('toRestT')}">${restManual(r) ? '↩︎ ' + t_('standby') : '😴 ' + t_('rest')}</button>` : ''}${canEdit && ROSTER_N && (isStandby(r) || isRest(r)) ? `<button class="btn" data-swf="${esc(iq)}" title="${t_('swFromT')}" style="background:#7c3aed">🔄 ${t_('swFromB')}</button>` : ''}${canEdit && isOnTrip(r) && !SWIN[iq] ? `<button class="btn light" data-sw="${esc(iq)}" title="${t_('swapT')}">🔄</button>` : ''}${canEdit && SWIN[iq] ? `<button class="btn light" data-unsw="${esc(iq)}" title="${t_('unswap')}" style="color:#b91c1c">↩︎</button>` : ''}<button class="btn light" data-e="${esc(iq)}">${canEdit ? t_('edit') : '👁'}</button>`;
     return `<div class="row"><div class="nm"><b>${esc(r[C.NAME])}</b><small>${esc(iq)}${r[C.EMP] ? ' · ' + esc(r[C.EMP]) : ''}${r[C.MOB] ? ' · 📞 ' + esc(r[C.MOB]) : ''}${r[C.WA] ? ' · 💬 ' + esc(r[C.WA]) : ''}</small></div>
-      <span class="hm">${esc(depName(curDep(r)))}${curDep(r) !== dep(r) ? sub(`📍 ${isRest(r) ? t_('rest') : t_('standby')} · ${t_('baseDep')}: ${esc(depName(dep(r)))}`, '#7c3aed') : ''}</span><span class="hm">${esc(r[C.NAT])}</span><span>${stCol}</span><span>${day}</span><span class="hm">${nextCol(r)}</span><span class="hm">${last}</span><span class="hm">${card}${cardF}</span><span class="hm">${ret}</span>
+      <span class="hm">${esc(depName(curDep(r)))}${curDep(r) !== dep(r) ? sub(`📍 ${isRest(r) ? t_('rest') : t_('standby')} · ${t_('baseDep')}: ${esc(depName(dep(r)))}`, '#7c3aed') : ''}</span><span class="hm">${esc(r[C.NAT])}</span><span>${stCol}</span><span>${day}</span><span class="hm">${nextCol(r)}</span><span class="hm">${last}</span><span class="hm">${sbCol(r)}</span><span class="hm">${card}${cardF}</span><span class="hm">${ret}</span>
       <span class="acts">${btns}</span></div>`;
   }).join('') + pager;
 }
@@ -687,6 +691,7 @@ async function loadRoster_() {
   NEXTT = {}; Object.keys(SETS).filter(k => k > date).sort().forEach(k => { ROSTER_TO = k; Object.keys(SETS[k]).forEach(iq => { if (!NEXT[iq]) { NEXT[iq] = k; NEXTT[iq] = { date: k, code: SETS[k][iq] }; } }); });
   // آخر رحلة لكل سائق قبل التاريخ المختار (حتى 30 يوم)
   Object.keys(SETS).filter(k => k < date).sort().forEach(k => { Object.keys(SETS[k]).forEach(iq => { LAST[iq] = { code: SETS[k][iq], date: k }; }); });
+  SETS0 = SETS; LASTSB = {};
   if (!ROSTER_N) return;
   D.forEach(r => {
     const iq = r[C.IQ]; if (ROSTER[iq]) return;
@@ -712,6 +717,31 @@ function fillFilters() {
   $('eDepot').innerHTML = DEPOTS.map(d => `<option value="${d}">${esc(depName(d))}</option>`).join('');
 }
 
+/* آخر استعداد: آخر فترة غاب فيها عن الروستر أكثر من يومين متتاليين (حتى 30 يوم قبل التاريخ المختار)
+   حالياً على الاستعداد = الفترة الحالية. يومين أو أقل = راحة (ما تنحسب). يوقف عند يوم ما فيه روستر مرفوع أو قبل الرجوع من الإجازة */
+function lastSb(r) {
+  const iq = r[C.IQ]; if (iq in LASTSB) return LASTSB[iq];
+  let out = null;
+  if (r[C.ST] === 'operation' && Object.keys(SETS0).length) {
+    const date = $('fDate').value;
+    if (isStandby(r)) out = { from: SINCE[iq] || date, to: date, n: sbDays(iq) || 1, now: true };
+    else {
+      const back = /^\d{4}-\d{2}-\d{2}$/.test(r[C.TO] || '') && r[C.TO] <= date ? r[C.TO] : '';
+      let run = [];
+      const done = () => { if (run.length > 2) { out = { from: run[run.length - 1], to: run[0], n: run.length, now: false }; return true; } run = []; return false; };
+      for (let i = 1; i <= 30; i++) { const k = addD(date, -i), st = SETS0[k]; if (!st || (back && k < back)) break;
+        if (!st[iq]) run.push(k); else if (run.length && done()) break; }
+      if (!out) done();
+    }
+  }
+  return (LASTSB[iq] = out);
+}
+function sbCol(r) {
+  const x = lastSb(r); if (!x) return '<span class="dash">—</span>';
+  const dm = d => d.slice(8) + '/' + d.slice(5, 7), ago = Math.round((new Date($('fDate').value + 'T12:00:00') - new Date(x.to + 'T12:00:00')) / 864e5);
+  return x.now ? `<span class="chip s-sb">${L2('حالياً', 'Now')}</span><div class="sub2">${L2('من', 'Since')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div>`
+    : `<b class="mono">${esc(dm(x.to))}</b><div class="sub2">${L2('من', 'From')} ${esc(dm(x.from))} · ${esc(t_('offN')(x.n))}</div><div class="sub2">${L2(ago === 1 ? 'أمس' : `قبل ${ago} أيام`, ago === 1 ? 'Yesterday' : `${ago} days ago`)}</div>`;
+}
 /* الرحلة التالية: أول رحلة له في الروستر المرفوع بعد التاريخ المختار (متى + أي رحلة + وقت الخروج) */
 function nextCol(r) {
   const iq = r[C.IQ], n = NEXTT[iq];
