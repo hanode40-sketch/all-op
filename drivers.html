@@ -739,14 +739,16 @@ function lastSb(r) {
     const date = $('fDate').value;
     {   // الاستعداد السابق: لو هو على الاستعداد الحين نبدأ من قبل بداية الفترة الحالية
       const st0 = isStandby(r) && SINCE[iq] ? Math.round((new Date(date + 'T12:00:00') - new Date(SINCE[iq] + 'T12:00:00')) / 864e5) + 1 : 1;
-      const back = /^\d{4}-\d{2}-\d{2}$/.test(r[C.TO] || '') && r[C.TO] <= date ? r[C.TO] : '';
+      // آخر إجازة مسجلة (من – إلى): أيامها بس ما تنحسب استعداد، والأيام اللي قبلها نكمل نفحصها عادي
+      const dOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '').slice(0, 10)), lvT = dOk(r[C.TO]) ? String(r[C.TO]).slice(0, 10) : '', lvF = dOk(r[C.FROM]) ? String(r[C.FROM]).slice(0, 10) : '';
+      const onLv = k => lvT && lvT <= date && k <= lvT && (lvF ? k >= lvF : k >= addD(lvT, -30));
       let run = [];
       const done = () => { if (run.length > 2) { out = { from: run[run.length - 1], to: run[0], n: run.length, now: false }; return true; } run = []; return false; };
       // يوم ما فيه روستر مرفوع: يقفل الفترة (زي التقرير الشهري) ونكمّل للأيام اللي قبله بدل ما نوقف
       let i0 = st0;   // على الاستعداد الحين: نتجاوز الفترة الحالية كاملة (حتى لو فيها يوم بدون روستر) لين أول يوم له رحلة
       if (isStandby(r)) while (i0 <= 60 && !((SETS0[addD(date, -i0)] || {})[iq])) i0++;
-      for (let i = i0; i <= 60; i++) { const k = addD(date, -i), st = SETS0[k]; if (back && k < back) break;
-        if (!st) { if (run.length && done()) break; continue; }
+      for (let i = i0; i <= 60; i++) { const k = addD(date, -i), st = SETS0[k];
+        if (!st || onLv(k)) { if (run.length && done()) break; continue; }
         if (!st[iq]) run.push(k); else if (run.length && done()) break; }
       if (!out) done();
     }
