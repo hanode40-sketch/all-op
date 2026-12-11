@@ -71,7 +71,7 @@
     const one = only && rows[0] ? String(rows[0][C.IQ]) : '', s0 = one && typeof SINCE !== 'undefined' && SINCE[one] && SINCE[one] <= d0 && typeof isStandby === 'function' && isStandby(rows[0]) ? SINCE[one] : d0;
     const ov = document.createElement('div'); ov.className = 'msov';
     ov.innerHTML = `<div class="msbox">
-      <div class="mshd"><h3>✉️ ${T2('رسالة للسائقين', 'Message drivers')} <small>(${rows.length})</small></h3><button class="btn light" data-x>✖</button></div>
+      <div class="mshd"><h3>✉️ ${T2('رسائل السائقين', 'Driver messages')} <small>(${rows.length})</small></h3><button class="btn light" data-x>→ ${T2('رجوع لإدارة السائقين', 'Back to drivers')}</button></div>
       <div class="msgrid">
         <label>${T2('نوع الرسالة', 'Message type')}<select id="msK"><option value="sb">🟣 ${T2('إشعار استعداد', 'Standby notice')}</option><option value="hrs">🕒 ${T2('وقت الدوام في الكراج', 'Garage duty time')}</option><option value="call">📣 ${T2('استدعاء للمكتب', 'Summons to office')}</option><option value="free">✍️ ${T2('رسالة حرة', 'Free message')}</option></select></label>
         <label data-k="sb">${T2('من تاريخ', 'From')}<input type="date" id="msF" value="${s0}"></label>
@@ -91,8 +91,12 @@
     document.body.appendChild(ov);
     const q = s => ov.querySelector(s), SEL = new Set(rows.map(r => String(r[C.IQ]))), LG = {}, DONE = {}, NM = {};   // NM: اسم معدّل يدوي للرسالة
     rows.forEach(r => { LG[r[C.IQ]] = langOf(r[C.NAT]); });
-    const close = () => ov.remove();
-    q('[data-x]').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    // صفحة كاملة: زر الرجوع في الجوال/المتصفح يقفلها
+    document.body.classList.add('ms-open'); try { history.pushState({ ms: 1 }, '', '#messages'); } catch (e) {}
+    const shut = () => { ov.remove(); document.body.classList.remove('ms-open'); window.removeEventListener('popstate', onPop); };
+    const onPop = () => shut(); window.addEventListener('popstate', onPop);
+    const close = () => { if (history.state && history.state.ms) history.back(); else shut(); };
+    q('[data-x]').onclick = close;
 
     const vars = r => {
       const iq = String(r[C.IQ]), k = q('#msK').value, lg = LG[iq], g = (typeof curDep === 'function' ? curDep(r) : r[C.DEP]) || r[C.DEP] || '';
@@ -168,9 +172,13 @@
     // زر ✉️ قدام كل سائق في القائمة: نفس النافذة لهالسائق بس
     $('list').addEventListener('click', e => { const m = e.target.closest('[data-msg]'); if (m) { e.preventDefault(); e.stopPropagation(); open(m.dataset.msg); } }, true);
     const st = document.createElement('style');
-    st.textContent = `.msov{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto}
-      .msbox{background:var(--nw-card,#fff);color:var(--ink,#0f172a);border-radius:16px;max-width:860px;width:100%;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-      html[data-theme="dark"] .msbox{background:#141c2e;color:#e6ecf7}
+    st.textContent = `.msov{position:fixed;inset:0;z-index:99990;background:var(--nw-bg,#eef2f8);overflow:auto}
+      html[data-theme="dark"] .msov{background:#0b1220}
+      .msbox{color:var(--ink,#0f172a);max-width:1100px;margin:0 auto;padding:0 16px 30px;min-height:100%;box-sizing:border-box}
+      html[data-theme="dark"] .msbox{color:#e6ecf7}
+      .mshd{position:sticky;top:0;z-index:2;padding:14px 0;background:inherit;background:var(--nw-bg,#eef2f8);border-bottom:1px solid var(--line,#e2e8f0);margin-bottom:14px!important}
+      html[data-theme="dark"] .mshd{background:#0b1220;border-color:#24304a}
+      body.ms-open{overflow:hidden}
       .mshd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mshd h3{margin:0}.mshd small{color:var(--muted)}
       .msgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:10px}
       .msgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
@@ -178,7 +186,8 @@
       html[data-theme="dark"] .msgrid input,html[data-theme="dark"] .msgrid select,html[data-theme="dark"] .msgrid textarea,html[data-theme="dark"] .msact select{background:#1b2436;border-color:#3a4760;color:#e6ecf7;color-scheme:dark}
       .mschk{flex-direction:row!important;align-items:center;gap:6px!important;cursor:pointer}
       .mstb{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line,#e2e8f0);font-size:13px;font-weight:700}
-      .mslist{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto}
+      .mslist{display:flex;flex-direction:column;gap:8px}
+      .msrow{background:var(--nw-card,#fff)}html[data-theme="dark"] .msrow{background:#141c2e}
       .msrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line,#e2e8f0);border-radius:12px}
       .msrow.off{opacity:.55}.msrow.done{border-color:#16a34a}
       .msname{font:inherit;font-weight:800;font-size:15px;padding:4px 8px;border-radius:8px;border:1px dashed var(--line,#cbd5e1);background:transparent;color:inherit;min-width:0;width:min(320px,100%)}
