@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-10.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-12.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -361,6 +361,7 @@
     { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
       sub: [{ ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
             { ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' },
+            { ic: '✉️', ar: 'رسائل السائقين', en: 'Driver Messages', url: HOME_URL + 'drivers.html#msg' },
             { ic: '📄', ar: 'التقرير الشهري', en: 'Monthly Report', url: HOME_URL + 'drivers.html#rpt' }] },
     { ik: 'housing', g: 1, t: 'housing',     ic: '🏠', ar: 'سكن السائقين',       en: 'Drivers Housing',   url: HOME_URL + 'housing.html' },
     { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة',         en: 'Violation Report',  url: 'https://hanode40-sketch.github.io/violation/' },

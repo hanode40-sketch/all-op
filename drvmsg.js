@@ -60,11 +60,12 @@
     } catch (e) {}
   }
   window.msgLoadLog = loadLog;
+  window.msgOpen = iq => open(iq == null ? '' : iq);   // من القائمة الجانبية (drivers.html#msg): نافذة فاضية + بحث
 
   /* النافذة */
   function open(only) {
-    const rows = only ? D.filter(r => String(r[C.IQ]) === String(only)) : (window.NW_ROWS || []).slice();
-    if (!rows.length) return alert(T2('ما فيه سائقين في القائمة — غيّر الفلاتر أول', 'No drivers in the list — change the filters first'));
+    const rows = only === '' ? [] : only ? D.filter(r => String(r[C.IQ]) === String(only)) : (window.NW_ROWS || []).slice();
+    if (!rows.length && only !== '') return alert(T2('ما فيه سائقين في القائمة — غيّر الفلاتر أول', 'No drivers in the list — change the filters first'));
     const d0 = $('fDate').value || today();
     // البداية الافتراضية: لسائق واحد على الاستعداد = بداية استعداده من الروستر، وإلا التاريخ المختار — والنهاية بعد 6 أيام
     const one = only && rows[0] ? String(rows[0][C.IQ]) : '', s0 = one && typeof SINCE !== 'undefined' && SINCE[one] && SINCE[one] <= d0 && typeof isStandby === 'function' && isStandby(rows[0]) ? SINCE[one] : d0;
@@ -82,6 +83,7 @@
         <label data-k="sb" class="mschk"><input type="checkbox" id="msHon" checked> ${T2('أضف وقت الدوام للرسالة', 'Include duty time')}</label>
         <label data-k="free" style="grid-column:1/-1">${T2('نص الرسالة — تقدر تستخدم {name} و {garage}', 'Text — you can use {name} and {garage}')}<textarea id="msTx" rows="4"></textarea></label>
       </div>
+      <div class="msadd"><input id="msAdd" list="msDl" autocomplete="off" placeholder="➕ ${T2('إضافة سائق — ابحث بالاسم أو رقم الإقامة', 'Add a driver — search name or iqama')}"></div>
       <div class="mstb"><label class="mschk"><input type="checkbox" id="msAll" checked> ${T2('تحديد الكل', 'Select all')}</label><span id="msCnt"></span></div>
       <div class="mslist" id="msList"></div><datalist id="msDl">${D.filter(r => r[C.ST] === 'operation' || r[C.ST] === 'Not Returned').map(r => `<option value="${E(r[C.NAME])} — ${E(r[C.IQ])}">`).join('')}</datalist>
       <div class="msft">${T2('اضغط «إرسال» جنب كل سائق — ينفتح واتساب والرسالة جاهزة، وتنسجل في السجل.', 'Tap «Send» next to each driver — WhatsApp opens with the message ready, and it is logged.')}</div>
@@ -110,6 +112,8 @@
       q('#msDur').textContent = nd ? T2(nd === 1 ? 'يوم واحد' : nd === 2 ? 'يومين' : nd + ' أيام', nd + (nd === 1 ? ' day' : ' days')) : T2('حدد التاريخ', 'Pick dates');
       ov.querySelectorAll('[data-k]').forEach(el => { el.style.display = el.dataset.k.split(' ').includes(k) ? '' : 'none'; });
       q('#msCnt').textContent = T2(`المحدد: ${SEL.size} من ${rows.length}`, `Selected: ${SEL.size} of ${rows.length}`) + (Object.keys(DONE).length ? ' · ✓ ' + Object.keys(DONE).length : '');
+      ov.querySelector('.mshd small').textContent = '(' + rows.length + ')';
+      if (!rows.length) { q('#msList').innerHTML = `<div class="msempty">${T2('ابحث فوق وأضف السائق اللي تبي ترسل له', 'Search above to add a driver')}</div>`; return; }
       q('#msList').innerHTML = rows.map(r => {
         const iq = String(r[C.IQ]), on = SEL.has(iq), ph = phone(r), lg = LG[iq], m = MSGLAST[iq];
         const sb = typeof isStandby === 'function' && isStandby(r) ? `<span class="mstag">🟣 ${T2('استعداد', 'Standby')}${typeof SINCE !== 'undefined' && SINCE[iq] ? ' ' + T2('من', 'since') + ' ' + E(SINCE[iq].slice(8) + '/' + SINCE[iq].slice(5, 7)) : ''}</span>` : '';
@@ -122,6 +126,8 @@
       }).join('');
     };
     q('.msgrid').addEventListener('input', draw); q('.msgrid').addEventListener('change', draw);
+    q('#msAdd').addEventListener('input', e => { const m = String(e.target.value).match(/—\s*(\d{6,})\s*$/), nr = m && D.find(x => String(x[C.IQ]) === m[1]); if (!nr) return;
+      const k2 = String(nr[C.IQ]); if (!rows.some(x => String(x[C.IQ]) === k2)) { rows.unshift(nr); SEL.add(k2); LG[k2] = langOf(nr[C.NAT]); } e.target.value = ''; draw(); });
     q('#msAll').onchange = e => { SEL.clear(); if (e.target.checked) rows.forEach(r => SEL.add(String(r[C.IQ]))); draw(); };
     // تعديل الاسم: نحدّث المعاينة بس (بدون إعادة رسم عشان ما يضيع المؤشر)
     q('#msList').addEventListener('input', e => { const n = e.target.closest('[data-n]'); if (!n) return;
@@ -185,6 +191,9 @@
       .msact .btn{color:#fff;border:0;white-space:nowrap}
       .msdur{padding:8px 10px;border-radius:9px;background:#ede9fe;color:#5b21b6;font-weight:800;text-align:center}
       html[data-theme="dark"] .msdur{background:rgba(139,92,246,.2);color:#c4b5fd}
+      .msadd input{width:100%;box-sizing:border-box;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:inherit;margin-bottom:6px}
+      html[data-theme="dark"] .msadd input{background:#1b2436;border-color:#3a4760;color:#e6ecf7}
+      .msempty{padding:24px;text-align:center;color:var(--muted,#64748b);font-weight:700}
       .msft{margin-top:10px;font-size:12px;color:var(--muted,#64748b)}
       @media (max-width:640px){.msrow{grid-template-columns:auto minmax(0,1fr)}.msact{grid-column:1/-1;flex-direction:row}}`;
     document.head.appendChild(st);
