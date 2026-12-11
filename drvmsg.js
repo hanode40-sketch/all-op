@@ -8,8 +8,8 @@
   'use strict';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const T2 = (a, e) => (typeof LANG !== 'undefined' && LANG === 'en') ? e : a;
-  const KIND = { sb: 'إشعار استعداد', hrs: 'وقت الدوام في الكراج', free: 'رسالة' };
-  const KIND_EN = { sb: 'Standby notice', hrs: 'Garage duty time', free: 'Message' };
+  const KIND = { sb: 'إشعار استعداد', hrs: 'وقت الدوام في الكراج', call: 'استدعاء', free: 'رسالة' };
+  const KIND_EN = { sb: 'Standby notice', hrs: 'Garage duty time', call: 'Summons', free: 'Message' };
   window.MSGLAST = window.MSGLAST || {};
 
   /* لغة السائق حسب الجنسية */
@@ -32,6 +32,11 @@
       en: 'Hello {name},\nPlease be informed that you are currently on *STANDBY* for {days} days, from {from} to {to}.\nDuring this period you will be at {garage} garage to carry out the tasks assigned to you there.{hours}\nThank you — Northwest Bus'
     },
     sbH: { ar: '\nوقت تواجدك في الكراج: من {t1} إلى {t2}.', ur: '\nگیراج میں آپ کی ڈیوٹی کا وقت: {t1} سے {t2} تک۔', en: '\nYour duty time at the garage: {t1} to {t2}.' },
+    call: {
+      ar: 'السلام عليكم {name}\nمطلوب حضورك إلى *المكتب* في كراج {garage} *حالاً*.\nنرجو عدم التأخير — نورث ويست باص',
+      ur: 'السلام علیکم {name}\nآپ کو *فوراً* {garage} گیراج کے *دفتر* میں حاضر ہونے کا کہا جاتا ہے۔\nبراہ کرم تاخیر نہ کریں — نارتھ ویسٹ بس',
+      en: 'Hello {name},\nYou are required to come to the *office* at {garage} garage *immediately*.\nPlease do not delay — Northwest Bus'
+    },
     hrs: {
       ar: 'السلام عليكم {name}\nوقت دوامك في كراج {garage} يوم {wd} {day}: من الساعة *{t1}* إلى الساعة *{t2}*.\nنرجو الالتزام بالحضور في الوقت المحدد — نورث ويست باص',
       ur: 'السلام علیکم {name}\n{wd} {day} کو {garage} گیراج میں آپ کی ڈیوٹی کا وقت: *{t1}* سے *{t2}* تک۔\nبراہ کرم وقت پر حاضری یقینی بنائیں — نارتھ ویسٹ بس',
@@ -67,7 +72,7 @@
     ov.innerHTML = `<div class="msbox">
       <div class="mshd"><h3>✉️ ${T2('رسالة للسائقين', 'Message drivers')} <small>(${rows.length})</small></h3><button class="btn light" data-x>✖</button></div>
       <div class="msgrid">
-        <label>${T2('نوع الرسالة', 'Message type')}<select id="msK"><option value="sb">🟣 ${T2('إشعار استعداد', 'Standby notice')}</option><option value="hrs">🕒 ${T2('وقت الدوام في الكراج', 'Garage duty time')}</option><option value="free">✍️ ${T2('رسالة حرة', 'Free message')}</option></select></label>
+        <label>${T2('نوع الرسالة', 'Message type')}<select id="msK"><option value="sb">🟣 ${T2('إشعار استعداد', 'Standby notice')}</option><option value="hrs">🕒 ${T2('وقت الدوام في الكراج', 'Garage duty time')}</option><option value="call">📣 ${T2('استدعاء للمكتب', 'Summons to office')}</option><option value="free">✍️ ${T2('رسالة حرة', 'Free message')}</option></select></label>
         <label data-k="sb">${T2('من تاريخ', 'From')}<input type="date" id="msF" value="${s0}"></label>
         <label data-k="sb">${T2('إلى تاريخ', 'To')}<input type="date" id="msT" value="${addD(s0, 5)}"></label>
         <label data-k="sb">${T2('المدة', 'Duration')}<span id="msDur" class="msdur"></span></label>
@@ -133,7 +138,7 @@
       window.open(typeof waLink === 'function' ? waLink(ph, text) : 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text), '_blank');
       DONE[iq] = 1; draw();
       try {
-        const j = await NWAuth.call('drvMsgLog', { iqama: iq, name: r[C.NAME], kind: KIND[k], from: k !== 'free' ? x.from : '', to: k !== 'free' ? x.to : '', hours: (k !== 'free' && (k === 'hrs' || q('#msHon').checked)) ? q('#msT1').value + '–' + q('#msT2').value : '', garage: x.g, lang: x.lg, text });
+        const j = await NWAuth.call('drvMsgLog', { iqama: iq, name: r[C.NAME], kind: KIND[k], from: k === 'sb' || k === 'hrs' ? x.from : '', to: k === 'sb' || k === 'hrs' ? x.to : '', hours: ((k === 'sb' && q('#msHon').checked) || k === 'hrs') ? q('#msT1').value + '–' + q('#msT2').value : '', garage: x.g, lang: x.lg, text });
         if (j && j.ok) { MSGLAST[iq] = { at: j.at, iqama: iq, kind: KIND[k], by: '' }; if (typeof renderList === 'function') renderList(); }
         else if (j && j.error && j.error !== 'AUTH') console.warn('drvMsgLog', j.error);
       } catch (err) {}
