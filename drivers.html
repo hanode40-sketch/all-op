@@ -1670,9 +1670,9 @@ if (window.NWAuth) load();
   const hrExport = async (mode) => {
     const KM = mode === 'km', TITLE = KM ? 'ملف الكيلومترات' : 'ملف التحضير الشهري';
     let from = $('rpFrom').value, to = $('rpTo').value;
-    // الفترة دايماً من 21 إلى 20 الشهر اللي بعده — نصححها تلقائياً بدل رسالة خطأ
-    if (!from || from.slice(8) !== '21') [from, to] = hrPeriod();
-    else { const f = new Date(from + 'T12:00:00'); to = ymd(new Date(f.getFullYear(), f.getMonth() + 1, 20)); }
+    // الفترة: اللي اختارها (شهر أو فترة مخصصة) — وإذا ناقصة أو غلط نرجع لشهر 21 → 20 الحالي
+    if (!from || !to || to < from) [from, to] = hrPeriod();
+    else if (Math.round((new Date(to + 'T12:00:00') - new Date(from + 'T12:00:00')) / 864e5) + 1 > 31) { $('rpOut').innerHTML = '<div class="msg err">أقصى فترة للملف 31 يوم</div>'; return; }
     $('rpFrom').value = from; $('rpTo').value = to; if (window.__rpMonSync) window.__rpMonSync();
     // لو فيه سائقين مختارين في التقرير، الملف يطلع لهم بس
     const list = RSEL.size ? D.filter(r => RSEL.has(String(r[C.IQ]))) : D.filter(r => inDep(r[C.DEP], $('fDepot').value));
