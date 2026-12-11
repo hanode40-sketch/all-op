@@ -59,15 +59,16 @@
     const rows = only ? D.filter(r => String(r[C.IQ]) === String(only)) : (window.NW_ROWS || []).slice();
     if (!rows.length) return alert(T2('ما فيه سائقين في القائمة — غيّر الفلاتر أول', 'No drivers in the list — change the filters first'));
     const d0 = $('fDate').value || today();
+    // البداية الافتراضية: لسائق واحد على الاستعداد = بداية استعداده من الروستر، وإلا التاريخ المختار — والنهاية بعد 6 أيام
+    const one = only && rows[0] ? String(rows[0][C.IQ]) : '', s0 = one && typeof SINCE !== 'undefined' && SINCE[one] && SINCE[one] <= d0 && typeof isStandby === 'function' && isStandby(rows[0]) ? SINCE[one] : d0;
     const ov = document.createElement('div'); ov.className = 'msov';
     ov.innerHTML = `<div class="msbox">
       <div class="mshd"><h3>✉️ ${T2('رسالة للسائقين', 'Message drivers')} <small>(${rows.length})</small></h3><button class="btn light" data-x>✖</button></div>
       <div class="msgrid">
         <label>${T2('نوع الرسالة', 'Message type')}<select id="msK"><option value="sb">🟣 ${T2('إشعار استعداد', 'Standby notice')}</option><option value="hrs">🕒 ${T2('وقت الدوام في الكراج', 'Garage duty time')}</option><option value="free">✍️ ${T2('رسالة حرة', 'Free message')}</option></select></label>
-        <label data-k="sb">${T2('مدة الاستعداد (أيام)', 'Standby days')}<input type="number" id="msDays" min="1" max="30" value="6"></label>
-        <label data-k="sb">${T2('يبدأ من', 'Starts')}<select id="msStart"><option value="since">${T2('بداية استعداده (من الروستر)', 'His standby start (roster)')}</option><option value="date">${T2('التاريخ المختار', 'Selected date')} (${dmy(d0)})</option></select></label>
-        <label data-k="hrs">${T2('من تاريخ', 'From')}<input type="date" id="msF" value="${d0}"></label>
-        <label data-k="hrs">${T2('إلى تاريخ', 'To')}<input type="date" id="msT" value="${addD(d0, 5)}"></label>
+        <label data-k="sb hrs">${T2('من تاريخ', 'From')}<input type="date" id="msF" value="${s0}"></label>
+        <label data-k="sb hrs">${T2('إلى تاريخ', 'To')}<input type="date" id="msT" value="${addD(s0, 5)}"></label>
+        <label data-k="sb hrs">${T2('المدة', 'Duration')}<span id="msDur" class="msdur"></span></label>
         <label data-k="sb hrs">${T2('الدوام من', 'Duty from')}<input type="time" id="msT1" value="08:00"></label>
         <label data-k="sb hrs">${T2('الدوام إلى', 'Duty to')}<input type="time" id="msT2" value="16:00"></label>
         <label data-k="sb" class="mschk"><input type="checkbox" id="msHon" checked> ${T2('أضف وقت الدوام للرسالة', 'Include duty time')}</label>
@@ -86,9 +87,8 @@
     const vars = r => {
       const iq = String(r[C.IQ]), k = q('#msK').value, lg = LG[iq], g = (typeof curDep === 'function' ? curDep(r) : r[C.DEP]) || r[C.DEP] || '';
       const t1 = q('#msT1').value, t2 = q('#msT2').value;
-      let from = d0, to = d0, days = +q('#msDays').value || 6;
-      if (k === 'sb') { const s0 = q('#msStart').value === 'since' && typeof SINCE !== 'undefined' && SINCE[iq] && SINCE[iq] <= d0 ? SINCE[iq] : d0; from = s0; to = addD(s0, days - 1); }
-      if (k === 'hrs') { from = q('#msF').value || d0; to = q('#msT').value || from; }
+      let from = q('#msF').value || d0, to = q('#msT').value || from; if (to < from) to = from;
+      const days = Math.round((new Date(to + 'T12:00:00') - new Date(from + 'T12:00:00')) / 864e5) + 1;
       const v = { name: r[C.NAME], days, from: dmy(from), to: dmy(to), garage: GAR[lg](g), t1, t2, hours: '' };
       if (k === 'sb' && q('#msHon').checked && t1 && t2) v.hours = fill(TPL.sbH[lg], v);
       return { v, from, to, g, lg, k };
@@ -97,7 +97,8 @@
     const phone = r => { let d = String(r[C.WA] || r[C.MOB] || '').replace(/\D/g, '').replace(/^00/, ''); if (/^05\d{8}$/.test(d)) d = d.slice(1); if (/^5\d{8}$/.test(d)) d = '966' + d; return d.length >= 9 ? d : ''; };
 
     const draw = () => {
-      const k = q('#msK').value;
+      const k = q('#msK').value, f = q('#msF').value, t = q('#msT').value, nd = f && t && t >= f ? Math.round((new Date(t + 'T12:00:00') - new Date(f + 'T12:00:00')) / 864e5) + 1 : 0;
+      q('#msDur').textContent = nd ? T2(nd === 1 ? 'يوم واحد' : nd === 2 ? 'يومين' : nd + ' أيام', nd + (nd === 1 ? ' day' : ' days')) : T2('حدد التاريخ', 'Pick dates');
       ov.querySelectorAll('[data-k]').forEach(el => { el.style.display = el.dataset.k.split(' ').includes(k) ? '' : 'none'; });
       q('#msCnt').textContent = T2(`المحدد: ${SEL.size} من ${rows.length}`, `Selected: ${SEL.size} of ${rows.length}`) + (Object.keys(DONE).length ? ' · ✓ ' + Object.keys(DONE).length : '');
       q('#msList').innerHTML = rows.map(r => {
@@ -123,6 +124,7 @@
       const k = q('#msK').value;
       if (k === 'free' && !q('#msTx').value.trim()) return alert(T2('اكتب نص الرسالة', 'Write the message text'));
       if (k === 'hrs' && (!q('#msT1').value || !q('#msT2').value)) return alert(T2('حدد وقت الدوام', 'Set the duty time'));
+      if (k !== 'free' && (!q('#msF').value || !q('#msT').value || q('#msT').value < q('#msF').value)) return alert(T2('حدد الفترة من – إلى صح', 'Pick a valid date range'));
       const text = textOf(r), x = vars(r), ph = phone(r);
       window.open(typeof waLink === 'function' ? waLink(ph, text) : 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text), '_blank');
       DONE[iq] = 1; draw();
@@ -162,6 +164,8 @@
       html[data-theme="dark"] .mspv{background:#1b2436}
       .msact{display:flex;flex-direction:column;gap:6px;align-items:stretch}.msact select{font:inherit;font-size:12px;padding:4px 6px;border-radius:8px;border:1px solid var(--line,#cbd5e1)}
       .msact .btn{color:#fff;border:0;white-space:nowrap}
+      .msdur{padding:8px 10px;border-radius:9px;background:#ede9fe;color:#5b21b6;font-weight:800;text-align:center}
+      html[data-theme="dark"] .msdur{background:rgba(139,92,246,.2);color:#c4b5fd}
       .msft{margin-top:10px;font-size:12px;color:var(--muted,#64748b)}
       @media (max-width:640px){.msrow{grid-template-columns:auto minmax(0,1fr)}.msact{grid-column:1/-1;flex-direction:row}}`;
     document.head.appendChild(st);
