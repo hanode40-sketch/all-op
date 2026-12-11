@@ -87,7 +87,7 @@
       <div class="msft">${T2('اضغط «إرسال» جنب كل سائق — ينفتح واتساب والرسالة جاهزة، وتنسجل في السجل.', 'Tap «Send» next to each driver — WhatsApp opens with the message ready, and it is logged.')}</div>
     </div>`;
     document.body.appendChild(ov);
-    const q = s => ov.querySelector(s), SEL = new Set(rows.map(r => String(r[C.IQ]))), LG = {}, DONE = {};
+    const q = s => ov.querySelector(s), SEL = new Set(rows.map(r => String(r[C.IQ]))), LG = {}, DONE = {}, NM = {};   // NM: اسم معدّل يدوي للرسالة
     rows.forEach(r => { LG[r[C.IQ]] = langOf(r[C.NAT]); });
     const close = () => ov.remove();
     q('[data-x]').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); });
@@ -97,7 +97,7 @@
       const t1 = q('#msT1').value, t2 = q('#msT2').value;
       let from = q('#msF').value || d0, to = q('#msT').value || from; if (to < from) to = from;
       const days = Math.round((new Date(to + 'T12:00:00') - new Date(from + 'T12:00:00')) / 864e5) + 1;
-      const dd = q('#msD').value || d0, v = { name: r[C.NAME], days, from: dmy(from), to: dmy(to), garage: GAR[lg](g), t1, t2, hours: '', day: dmy(dd), wd: WD[lg][new Date(dd + 'T12:00:00').getDay()] };
+      const dd = q('#msD').value || d0, v = { name: NM[iq] != null ? NM[iq] : r[C.NAME], days, from: dmy(from), to: dmy(to), garage: GAR[lg](g), t1, t2, hours: '', day: dmy(dd), wd: WD[lg][new Date(dd + 'T12:00:00').getDay()] };
       if (k === 'hrs') { from = dd; to = dd; }
       if (k === 'sb' && q('#msHon').checked && t1 && t2) v.hours = fill(TPL.sbH[lg], v);
       return { v, from, to, g, lg, k };
@@ -115,14 +115,17 @@
         const sb = typeof isStandby === 'function' && isStandby(r) ? `<span class="mstag">🟣 ${T2('استعداد', 'Standby')}${typeof SINCE !== 'undefined' && SINCE[iq] ? ' ' + T2('من', 'since') + ' ' + E(SINCE[iq].slice(8) + '/' + SINCE[iq].slice(5, 7)) : ''}</span>` : '';
         return `<div class="msrow${on ? '' : ' off'}${DONE[iq] ? ' done' : ''}">
           <label class="mschk"><input type="checkbox" data-s="${E(iq)}"${on ? ' checked' : ''}></label>
-          <div class="msnm"><b>${E(r[C.NAME])}</b> ${sb}<small>${E(iq)} · ${ph ? '💬 ' + E(ph) : '<span style="color:#dc2626">' + T2('ما له رقم', 'No number') + '</span>'}${m ? ' · ✉️ ' + E(m.kind) + ' ' + E(String(m.at).slice(5, 10)) : ''}</small>
-            ${on ? `<pre class="mspv">${E(textOf(r))}</pre>` : ''}</div>
+          <div class="msnm"><input class="msname" data-n="${E(iq)}" value="${E(NM[iq] != null ? NM[iq] : r[C.NAME])}" title="${T2('الاسم اللي يظهر في الرسالة — تقدر تعدّله', 'Name used in the message — editable')}"> ${sb}<small>${E(iq)} · ${ph ? '💬 ' + E(ph) : '<span style="color:#dc2626">' + T2('ما له رقم', 'No number') + '</span>'}${m ? ' · ✉️ ' + E(m.kind) + ' ' + E(String(m.at).slice(5, 10)) : ''}</small>
+            ${on ? `<pre class="mspv" data-pv="${E(iq)}">${E(textOf(r))}</pre>` : ''}</div>
           <div class="msact"><select data-l="${E(iq)}" title="${T2('لغة الرسالة', 'Message language')}"><option value="ur"${lg === 'ur' ? ' selected' : ''}>اردو</option><option value="ar"${lg === 'ar' ? ' selected' : ''}>عربي</option><option value="en"${lg === 'en' ? ' selected' : ''}>English</option></select>
             ${on && ph ? `<button class="btn" data-go="${E(iq)}" style="background:${DONE[iq] ? '#16a34a' : '#25d366'}">${DONE[iq] ? '✓ ' + T2('انرسل', 'Sent') : '📲 ' + T2('إرسال', 'Send')}</button>` : ''}</div></div>`;
       }).join('');
     };
     q('.msgrid').addEventListener('input', draw); q('.msgrid').addEventListener('change', draw);
     q('#msAll').onchange = e => { SEL.clear(); if (e.target.checked) rows.forEach(r => SEL.add(String(r[C.IQ]))); draw(); };
+    // تعديل الاسم: نحدّث المعاينة بس (بدون إعادة رسم عشان ما يضيع المؤشر)
+    q('#msList').addEventListener('input', e => { const n = e.target.closest('[data-n]'); if (!n) return; NM[n.dataset.n] = n.value;
+      const r = rows.find(x => String(x[C.IQ]) === n.dataset.n), pv = q(`[data-pv="${n.dataset.n}"]`); if (r && pv) pv.textContent = textOf(r); });
     q('#msList').addEventListener('change', e => {
       const s = e.target.closest('[data-s]'); if (s) { if (s.checked) SEL.add(s.dataset.s); else SEL.delete(s.dataset.s); draw(); return; }
       const l = e.target.closest('[data-l]'); if (l) { LG[l.dataset.l] = l.value; draw(); }
@@ -167,6 +170,8 @@
       .mslist{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto}
       .msrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line,#e2e8f0);border-radius:12px}
       .msrow.off{opacity:.55}.msrow.done{border-color:#16a34a}
+      .msname{font:inherit;font-weight:800;font-size:15px;padding:4px 8px;border-radius:8px;border:1px dashed var(--line,#cbd5e1);background:transparent;color:inherit;min-width:0;width:min(320px,100%)}
+      .msname:focus{border-style:solid;border-color:#25d366;outline:0}
       .msnm small{display:block;color:var(--muted,#64748b);margin-top:2px}
       .mstag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#ede9fe;color:#5b21b6}
       .mspv{white-space:pre-wrap;font:13px/1.6 inherit;font-family:inherit;margin:8px 0 0;padding:8px 10px;border-radius:9px;background:var(--soft,#f1f5f9);unicode-bidi:plaintext;text-align:start}
