@@ -152,7 +152,7 @@
   .alert{border-radius:12px;font-weight:600;background:var(--nw-card,#fff)!important;color:var(--nw-ink,#0f172a)!important;border:1px solid var(--nw-line,#e2e8f0)!important;border-inline-start:4px solid #d97706!important;box-shadow:var(--nw-shadow)}
   .alert.blue{border-inline-start-color:#2563eb!important} .alert.red{border-inline-start-color:#dc2626!important}
   select,input{background:var(--nw-card,#fff)}
-  html.nws-on #bRpt,html.nws-on #bLv{display:none!important}   /* على الكمبيوتر: من القائمة الجانبية تحت «إدارة السائقين» */
+  @media screen and (min-width:1100px){ html.nws-on #bRpt,html.nws-on #bLv{display:none!important} }   /* على الكمبيوتر: من القائمة الجانبية تحت «إدارة السائقين» */
 </style>
 </head>
 <body>
