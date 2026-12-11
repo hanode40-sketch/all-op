@@ -55,8 +55,8 @@
   window.msgLoadLog = loadLog;
 
   /* النافذة */
-  function open() {
-    const rows = (window.NW_ROWS || []).slice();
+  function open(only) {
+    const rows = only ? D.filter(r => String(r[C.IQ]) === String(only)) : (window.NW_ROWS || []).slice();
     if (!rows.length) return alert(T2('ما فيه سائقين في القائمة — غيّر الفلاتر أول', 'No drivers in the list — change the filters first'));
     const d0 = $('fDate').value || today();
     const ov = document.createElement('div'); ov.className = 'msov';
@@ -139,7 +139,9 @@
     const bar = $('bExport'); if (!bar || $('bMsg')) return;
     const b = document.createElement('button'); b.className = 'btn light'; b.id = 'bMsg'; b.textContent = '✉️ ' + T2('رسالة للسائقين', 'Message drivers');
     b.title = T2('رسالة واتساب جاهزة للسائقين المعروضين (حسب الفلاتر): إشعار استعداد، وقت الدوام، أو رسالة حرة', 'Ready WhatsApp message to the listed drivers');
-    bar.parentNode.insertBefore(b, bar); b.onclick = open;
+    bar.parentNode.insertBefore(b, bar); b.onclick = () => open();
+    // زر ✉️ قدام كل سائق في القائمة: نفس النافذة لهالسائق بس
+    $('list').addEventListener('click', e => { const m = e.target.closest('[data-msg]'); if (m) { e.preventDefault(); e.stopPropagation(); open(m.dataset.msg); } }, true);
     const st = document.createElement('style');
     st.textContent = `.msov{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto}
       .msbox{background:var(--nw-card,#fff);color:var(--ink,#0f172a);border-radius:16px;max-width:860px;width:100%;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
