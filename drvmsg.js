@@ -19,7 +19,9 @@
     if (/egypt|sudan|yemen|jordan|syria|saudi|leban|tunis|morocc|palest|iraq|algeri|libya|مصر|سودان|يمن|أردن|سوري|سعود|لبنان|تونس|مغرب|فلسطين|عراق|جزائر|ليبيا/i.test(n)) return 'ar';
     return 'en';
   }
-  const GAR = { ar: d => (typeof DEP !== 'undefined' && DEP[d]) || d, en: d => d, ur: d => d };
+  const GUR = [[/shumaysi|shumaisi/i, 'شمیسی'], [/madinah|medina/i, 'مدینہ'], [/tabuk/i, 'تبوک'], [/riyadh/i, 'ریاض'], [/jazan|jizan/i, 'جازان'], [/khamis|mushait/i, 'خمیس مشیط'], [/bashayer/i, 'البشائر'], [/buraydah|qassim/i, 'بریدہ'], [/hail/i, 'حائل']];
+  const GAR = { ar: d => (typeof DEP !== 'undefined' && DEP[d]) || d, en: d => d, ur: d => { const m = GUR.find(x => x[0].test(d || '')); return m ? m[1] : d; } };
+  const WD = { ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
   const dmy = d => d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
 
   /* القوالب — {name} {days} {from} {to} {garage} {t1} {t2} {hours} */
@@ -31,9 +33,9 @@
     },
     sbH: { ar: '\nوقت تواجدك في الكراج: من {t1} إلى {t2}.', ur: '\nگیراج میں آپ کی ڈیوٹی کا وقت: {t1} سے {t2} تک۔', en: '\nYour duty time at the garage: {t1} to {t2}.' },
     hrs: {
-      ar: 'السلام عليكم {name}\nوقت دوامك في كراج {garage}: من الساعة *{t1}* إلى الساعة *{t2}*.\nنرجو الالتزام بالحضور في الوقت المحدد — نورث ويست باص',
-      ur: 'السلام علیکم {name}\n{garage} گیراج میں آپ کی ڈیوٹی کا وقت: *{t1}* سے *{t2}* تک۔\nبراہ کرم وقت پر حاضری یقینی بنائیں — نارتھ ویسٹ بس',
-      en: 'Hello {name},\nYour duty time at {garage} garage is from *{t1}* to *{t2}*.\nPlease make sure to be on time — Northwest Bus'
+      ar: 'السلام عليكم {name}\nوقت دوامك في كراج {garage} يوم {wd} {day}: من الساعة *{t1}* إلى الساعة *{t2}*.\nنرجو الالتزام بالحضور في الوقت المحدد — نورث ويست باص',
+      ur: 'السلام علیکم {name}\n{wd} {day} کو {garage} گیراج میں آپ کی ڈیوٹی کا وقت: *{t1}* سے *{t2}* تک۔\nبراہ کرم وقت پر حاضری یقینی بنائیں — نارتھ ویسٹ بس',
+      en: 'Hello {name},\nYour duty time at {garage} garage on {wd} {day} is from *{t1}* to *{t2}*.\nPlease make sure to be on time — Northwest Bus'
     }
   };
   const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
@@ -69,6 +71,7 @@
         <label data-k="sb">${T2('من تاريخ', 'From')}<input type="date" id="msF" value="${s0}"></label>
         <label data-k="sb">${T2('إلى تاريخ', 'To')}<input type="date" id="msT" value="${addD(s0, 5)}"></label>
         <label data-k="sb">${T2('المدة', 'Duration')}<span id="msDur" class="msdur"></span></label>
+        <label data-k="hrs">${T2('التاريخ', 'Date')}<input type="date" id="msD" value="${d0}"></label>
         <label data-k="sb hrs">${T2('الدوام من', 'Duty from')}<input type="time" id="msT1" value="08:00"></label>
         <label data-k="sb hrs">${T2('الدوام إلى', 'Duty to')}<input type="time" id="msT2" value="16:00"></label>
         <label data-k="sb" class="mschk"><input type="checkbox" id="msHon" checked> ${T2('أضف وقت الدوام للرسالة', 'Include duty time')}</label>
@@ -89,7 +92,8 @@
       const t1 = q('#msT1').value, t2 = q('#msT2').value;
       let from = q('#msF').value || d0, to = q('#msT').value || from; if (to < from) to = from;
       const days = Math.round((new Date(to + 'T12:00:00') - new Date(from + 'T12:00:00')) / 864e5) + 1;
-      const v = { name: r[C.NAME], days, from: dmy(from), to: dmy(to), garage: GAR[lg](g), t1, t2, hours: '' };
+      const dd = q('#msD').value || d0, v = { name: r[C.NAME], days, from: dmy(from), to: dmy(to), garage: GAR[lg](g), t1, t2, hours: '', day: dmy(dd), wd: WD[lg][new Date(dd + 'T12:00:00').getDay()] };
+      if (k === 'hrs') { from = dd; to = dd; }
       if (k === 'sb' && q('#msHon').checked && t1 && t2) v.hours = fill(TPL.sbH[lg], v);
       return { v, from, to, g, lg, k };
     };
@@ -123,13 +127,13 @@
       const iq = b.dataset.go, r = rows.find(x => String(x[C.IQ]) === iq); if (!r) return;
       const k = q('#msK').value;
       if (k === 'free' && !q('#msTx').value.trim()) return alert(T2('اكتب نص الرسالة', 'Write the message text'));
-      if (k === 'hrs' && (!q('#msT1').value || !q('#msT2').value)) return alert(T2('حدد وقت الدوام', 'Set the duty time'));
+      if (k === 'hrs' && (!q('#msT1').value || !q('#msT2').value || !q('#msD').value)) return alert(T2('حدد التاريخ ووقت الدوام', 'Set the date and duty time'));
       if (k === 'sb' && (!q('#msF').value || !q('#msT').value || q('#msT').value < q('#msF').value)) return alert(T2('حدد الفترة من – إلى صح', 'Pick a valid date range'));
       const text = textOf(r), x = vars(r), ph = phone(r);
       window.open(typeof waLink === 'function' ? waLink(ph, text) : 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text), '_blank');
       DONE[iq] = 1; draw();
       try {
-        const j = await NWAuth.call('drvMsgLog', { iqama: iq, name: r[C.NAME], kind: KIND[k], from: k === 'sb' ? x.from : '', to: k === 'sb' ? x.to : '', hours: (k !== 'free' && (k === 'hrs' || q('#msHon').checked)) ? q('#msT1').value + '–' + q('#msT2').value : '', garage: x.g, lang: x.lg, text });
+        const j = await NWAuth.call('drvMsgLog', { iqama: iq, name: r[C.NAME], kind: KIND[k], from: k !== 'free' ? x.from : '', to: k !== 'free' ? x.to : '', hours: (k !== 'free' && (k === 'hrs' || q('#msHon').checked)) ? q('#msT1').value + '–' + q('#msT2').value : '', garage: x.g, lang: x.lg, text });
         if (j && j.ok) { MSGLAST[iq] = { at: j.at, iqama: iq, kind: KIND[k], by: '' }; if (typeof renderList === 'function') renderList(); }
         else if (j && j.error && j.error !== 'AUTH') console.warn('drvMsgLog', j.error);
       } catch (err) {}
