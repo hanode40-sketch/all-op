@@ -92,7 +92,6 @@
         <label data-k="sb" class="mschk"><input type="checkbox" id="msHon" checked> ${T2('أضف وقت الدوام للرسالة', 'Include duty time')}</label>
         <label data-k="free" style="grid-column:1/-1">${T2('نص الرسالة — تقدر تستخدم {name} و {garage}', 'Text — you can use {name} and {garage}')}<textarea id="msTx" rows="4"></textarea></label>
       </div>
-      <div class="msadd"><input id="msAdd" list="msDl" autocomplete="off" placeholder="➕ ${T2('إضافة سائق — ابحث بالاسم أو رقم الإقامة', 'Add a driver — search name or iqama')}"></div>
       <div class="mstb"><label class="mschk"><input type="checkbox" id="msAll" checked> ${T2('تحديد الكل', 'Select all')}</label><span id="msCnt"></span></div>
       <div class="mslist" id="msList"></div><datalist id="msDl">${D.filter(r => r[C.ST] === 'operation' || r[C.ST] === 'Not Returned').map(r => `<option value="${E(r[C.NAME])} — ${E(r[C.IQ])}">`).join('')}</datalist>
       <div class="msft">${T2('اضغط «إرسال» جنب كل سائق — ينفتح واتساب والرسالة جاهزة، وتنسجل في السجل.', 'Tap «Send» next to each driver — WhatsApp opens with the message ready, and it is logged.')}</div>
@@ -126,7 +125,7 @@
       ov.querySelectorAll('[data-k]').forEach(el => { el.style.display = el.dataset.k.split(' ').includes(k) ? '' : 'none'; });
       q('#msCnt').textContent = T2(`المحدد: ${SEL.size} من ${rows.length}`, `Selected: ${SEL.size} of ${rows.length}`) + (Object.keys(DONE).length ? ' · ✓ ' + Object.keys(DONE).length : '');
       ov.querySelector('.mshd small').textContent = '(' + rows.length + ')';
-      if (!rows.length) { q('#msList').innerHTML = `<div class="msempty">${T2('ابحث فوق وأضف السائق اللي تبي ترسل له', 'Search above to add a driver')}</div>`; return; }
+      if (!rows.length) { q('#msList').innerHTML = `<div class="msrow"><span></span><div class="msnm"><input class="msname" list="msDl" data-n="" autocomplete="off" placeholder="🔎 ${T2('حدد السائق — ابحث بالاسم أو رقم الإقامة', 'Pick the driver — search name or iqama')}" style="width:min(420px,100%)"></div><span></span></div>`; setTimeout(() => { const i = q('.msname'); if (i) i.focus(); }, 50); return; }
       q('#msList').innerHTML = rows.map(r => {
         const iq = String(r[C.IQ]), on = SEL.has(iq), ph = phone(r), lg = LG[iq], m = MSGLAST[iq];
         const sb = typeof isStandby === 'function' && isStandby(r) ? `<span class="mstag">🟣 ${T2('استعداد', 'Standby')}${typeof SINCE !== 'undefined' && SINCE[iq] ? ' ' + T2('من', 'since') + ' ' + E(SINCE[iq].slice(8) + '/' + SINCE[iq].slice(5, 7)) : ''}</span>` : '';
@@ -139,16 +138,15 @@
       }).join('');
     };
     q('.msgrid').addEventListener('input', draw); q('.msgrid').addEventListener('change', draw);
-    q('#msAdd').addEventListener('input', e => { const m = String(e.target.value).match(/—\s*(\d{6,})\s*$/), nr = m && D.find(x => String(x[C.IQ]) === m[1]); if (!nr) return;
-      const k2 = String(nr[C.IQ]); if (!rows.some(x => String(x[C.IQ]) === k2)) { rows.unshift(nr); SEL.add(k2); LG[k2] = langOf(nr[C.NAT]); } e.target.value = ''; draw(); });
     q('#msAll').onchange = e => { SEL.clear(); if (e.target.checked) rows.forEach(r => SEL.add(String(r[C.IQ]))); draw(); };
     // تعديل الاسم: نحدّث المعاينة بس (بدون إعادة رسم عشان ما يضيع المؤشر)
     q('#msList').addEventListener('input', e => { const n = e.target.closest('[data-n]'); if (!n) return;
       // اختيار من قائمة البحث «الاسم — الإقامة»: نبدّل السائق في هالسطر
       const m = String(n.value).match(/—\s*(\d{6,})\s*$/), nr = m && D.find(x => String(x[C.IQ]) === m[1]);
+      if (nr && !n.dataset.n) { const k2 = String(nr[C.IQ]); rows.push(nr); SEL.add(k2); LG[k2] = langOf(nr[C.NAT]); draw(); return; }   // صفحة فاضية: أول اختيار
       if (nr) { const i = rows.findIndex(x => String(x[C.IQ]) === n.dataset.n); if (i > -1 && !rows.some(x => String(x[C.IQ]) === m[1])) {
         SEL.delete(n.dataset.n); delete NM[n.dataset.n]; rows[i] = nr; const k2 = String(nr[C.IQ]); SEL.add(k2); LG[k2] = langOf(nr[C.NAT]); } draw(); return; }
-      NM[n.dataset.n] = n.value;
+      if (!n.dataset.n) return; NM[n.dataset.n] = n.value;
       const r = rows.find(x => String(x[C.IQ]) === n.dataset.n), pv = q(`[data-pv="${n.dataset.n}"]`); if (r && pv) pv.textContent = textOf(r); });
     q('#msList').addEventListener('change', e => {
       const s = e.target.closest('[data-s]'); if (s) { if (s.checked) SEL.add(s.dataset.s); else SEL.delete(s.dataset.s); draw(); return; }
