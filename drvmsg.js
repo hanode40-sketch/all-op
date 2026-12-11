@@ -43,6 +43,15 @@
       en: 'Hello {name},\nYour duty time at {garage} garage on {wd} {day} is from *{t1}* to *{t2}*.\nPlease make sure to be on time — Northwest Bus'
     }
   };
+  /* فتح واتساب بنفس طريقة «إرسال المسار»: الكمبيوتر = تطبيق واتساب مباشرة (أو واتساب ويب لو اختاره في مسار الرحلة)، الجوال = wa.me */
+  const MOB = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  function waGo2(ph, text) {
+    let how = 'wa'; if (!MOB) { let v = ''; try { v = localStorage.getItem('nwWaHow') || ''; } catch (e) {} how = v === 'web' ? 'web' : 'app'; }
+    const t = encodeURIComponent(text || '');
+    if (how === 'app') location.href = 'whatsapp://send?phone=' + ph + '&text=' + t;
+    else if (how === 'web') window.open('https://web.whatsapp.com/send?phone=' + ph + '&text=' + t, 'nwWaWeb');
+    else window.open('https://wa.me/' + ph + '?text=' + t, '_blank');
+  }
   const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 
   /* آخر رسالة لكل سائق — تظهر تحت الاسم */
@@ -153,7 +162,7 @@
       if (k === 'hrs' && (!q('#msT1').value || !q('#msT2').value || !q('#msD').value)) return alert(T2('حدد التاريخ ووقت الدوام', 'Set the date and duty time'));
       if (k === 'sb' && (!q('#msF').value || !q('#msT').value || q('#msT').value < q('#msF').value)) return alert(T2('حدد الفترة من – إلى صح', 'Pick a valid date range'));
       const text = textOf(r), x = vars(r), ph = phone(r);
-      window.open(typeof waLink === 'function' ? waLink(ph, text) : 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text), '_blank');
+      waGo2(ph, text);
       DONE[iq] = 1; draw();
       try {
         const j = await NWAuth.call('drvMsgLog', { iqama: iq, name: r[C.NAME], kind: KIND[k], from: k === 'sb' || k === 'hrs' ? x.from : '', to: k === 'sb' || k === 'hrs' ? x.to : '', hours: ((k === 'sb' && q('#msHon').checked) || k === 'hrs') ? q('#msT1').value + '–' + q('#msT2').value : '', garage: x.g, lang: x.lg, text });
