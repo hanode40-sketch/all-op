@@ -83,7 +83,7 @@
         <label data-k="free" style="grid-column:1/-1">${T2('نص الرسالة — تقدر تستخدم {name} و {garage}', 'Text — you can use {name} and {garage}')}<textarea id="msTx" rows="4"></textarea></label>
       </div>
       <div class="mstb"><label class="mschk"><input type="checkbox" id="msAll" checked> ${T2('تحديد الكل', 'Select all')}</label><span id="msCnt"></span></div>
-      <div class="mslist" id="msList"></div>
+      <div class="mslist" id="msList"></div><datalist id="msDl">${D.filter(r => r[C.ST] === 'operation' || r[C.ST] === 'Not Returned').map(r => `<option value="${E(r[C.NAME])} — ${E(r[C.IQ])}">`).join('')}</datalist>
       <div class="msft">${T2('اضغط «إرسال» جنب كل سائق — ينفتح واتساب والرسالة جاهزة، وتنسجل في السجل.', 'Tap «Send» next to each driver — WhatsApp opens with the message ready, and it is logged.')}</div>
     </div>`;
     document.body.appendChild(ov);
@@ -115,7 +115,7 @@
         const sb = typeof isStandby === 'function' && isStandby(r) ? `<span class="mstag">🟣 ${T2('استعداد', 'Standby')}${typeof SINCE !== 'undefined' && SINCE[iq] ? ' ' + T2('من', 'since') + ' ' + E(SINCE[iq].slice(8) + '/' + SINCE[iq].slice(5, 7)) : ''}</span>` : '';
         return `<div class="msrow${on ? '' : ' off'}${DONE[iq] ? ' done' : ''}">
           <label class="mschk"><input type="checkbox" data-s="${E(iq)}"${on ? ' checked' : ''}></label>
-          <div class="msnm"><input class="msname" data-n="${E(iq)}" value="${E(NM[iq] != null ? NM[iq] : r[C.NAME])}" title="${T2('الاسم اللي يظهر في الرسالة — تقدر تعدّله', 'Name used in the message — editable')}"> ${sb}<small>${E(iq)} · ${ph ? '💬 ' + E(ph) : '<span style="color:#dc2626">' + T2('ما له رقم', 'No number') + '</span>'}${m ? ' · ✉️ ' + E(m.kind) + ' ' + E(String(m.at).slice(5, 10)) : ''}</small>
+          <div class="msnm"><input class="msname" list="msDl" data-n="${E(iq)}" value="${E(NM[iq] != null ? NM[iq] : r[C.NAME])}" placeholder="🔎 ${T2('ابحث بالاسم أو رقم الإقامة', 'Search name or iqama')}" title="${T2('ابحث واختر سائق ثاني، أو عدّل الاسم اللي يظهر في الرسالة', 'Search to pick another driver, or edit the name in the message')}" autocomplete="off"> ${sb}<small>${E(iq)} · ${ph ? '💬 ' + E(ph) : '<span style="color:#dc2626">' + T2('ما له رقم', 'No number') + '</span>'}${m ? ' · ✉️ ' + E(m.kind) + ' ' + E(String(m.at).slice(5, 10)) : ''}</small>
             ${on ? `<pre class="mspv" data-pv="${E(iq)}">${E(textOf(r))}</pre>` : ''}</div>
           <div class="msact"><select data-l="${E(iq)}" title="${T2('لغة الرسالة', 'Message language')}"><option value="ur"${lg === 'ur' ? ' selected' : ''}>اردو</option><option value="ar"${lg === 'ar' ? ' selected' : ''}>عربي</option><option value="en"${lg === 'en' ? ' selected' : ''}>English</option></select>
             ${on && ph ? `<button class="btn" data-go="${E(iq)}" style="background:${DONE[iq] ? '#16a34a' : '#25d366'}">${DONE[iq] ? '✓ ' + T2('انرسل', 'Sent') : '📲 ' + T2('إرسال', 'Send')}</button>` : ''}</div></div>`;
@@ -124,7 +124,12 @@
     q('.msgrid').addEventListener('input', draw); q('.msgrid').addEventListener('change', draw);
     q('#msAll').onchange = e => { SEL.clear(); if (e.target.checked) rows.forEach(r => SEL.add(String(r[C.IQ]))); draw(); };
     // تعديل الاسم: نحدّث المعاينة بس (بدون إعادة رسم عشان ما يضيع المؤشر)
-    q('#msList').addEventListener('input', e => { const n = e.target.closest('[data-n]'); if (!n) return; NM[n.dataset.n] = n.value;
+    q('#msList').addEventListener('input', e => { const n = e.target.closest('[data-n]'); if (!n) return;
+      // اختيار من قائمة البحث «الاسم — الإقامة»: نبدّل السائق في هالسطر
+      const m = String(n.value).match(/—\s*(\d{6,})\s*$/), nr = m && D.find(x => String(x[C.IQ]) === m[1]);
+      if (nr) { const i = rows.findIndex(x => String(x[C.IQ]) === n.dataset.n); if (i > -1 && !rows.some(x => String(x[C.IQ]) === m[1])) {
+        SEL.delete(n.dataset.n); delete NM[n.dataset.n]; rows[i] = nr; const k2 = String(nr[C.IQ]); SEL.add(k2); LG[k2] = langOf(nr[C.NAT]); } draw(); return; }
+      NM[n.dataset.n] = n.value;
       const r = rows.find(x => String(x[C.IQ]) === n.dataset.n), pv = q(`[data-pv="${n.dataset.n}"]`); if (r && pv) pv.textContent = textOf(r); });
     q('#msList').addEventListener('change', e => {
       const s = e.target.closest('[data-s]'); if (s) { if (s.checked) SEL.add(s.dataset.s); else SEL.delete(s.dataset.s); draw(); return; }
