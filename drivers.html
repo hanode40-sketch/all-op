@@ -529,6 +529,7 @@ function renderList(reset) {
   let rows = colF(BASE);
   const opt = (k, f, cur) => { const v = [...new Set(colF(BASE, k).map(f).filter(Boolean))]; if (cur && !v.includes(cur)) v.push(cur); return v; };   // خيارات العمود حسب باقي الفلاتر
   rows.sort(LISTF === 'sb6' ? (a, b) => sb6(b).n - sb6(a).n : (a, b) => String(a[C.NAME]).localeCompare(String(b[C.NAME])));
+  window.NW_ROWS = rows;   // ✉️ رسائل السائقين: نفس القائمة المعروضة حسب الفلاتر
   if (!D.length) { $('list').innerHTML = `<div class="msg">${esc(t_('noData'))}</div>`; return; }
   const H = (t, c) => `<span class="${c || ''}">${t}</span>`;
   const HF = (t, sel, c) => `<span class="${c || ''}"><div>${t}</div>${sel}</span>`;
@@ -578,7 +579,7 @@ function renderList(reset) {
     const ret = !(lv || r[C.ST] === 'Not Returned') || !r[C.TO] ? '<span class="dash">—</span>' : isLate(r) || r[C.ST] === 'Not Returned' ? `<span class="chip s-late">⏰ ${esc(r[C.TO])}</span>${sub(t_('lateS'), '#dc2626')}` :
       isDue(r) ? `<span class="chip s-annual">↩ ${esc(r[C.TO])}</span>${r[C.TO] === today() ? sub(t_('retToday'), '#1d4ed8') : ''}` : `<span class="mono">${esc(r[C.TO])}</span>`;
     const btns = `${canEdit && sbManual(r) ? `<button class="btn light" data-rm="${esc(iq)}" data-v="" title="${L2('إلغاء الاستعداد اليدوي لهذا اليوم', 'Remove manual standby for this day')}">↩︎ ${L2('إلغاء الاستعداد', 'Undo standby')}</button>` : ''}${canEdit && r[C.ST] === 'operation' && !ROSTER[iq] && !isOut(r) && isRest(r) ? `<button class="btn light" data-sbm="${esc(iq)}" title="${L2('تحديد السائق استعداد (يوم أو فترة) حتى لو الغياب يومين أو أقل', 'Mark as standby (day or range)')}" style="color:#7c3aed">🟣 ${t_('standby')}</button>` : ''}${canEdit && r[C.ST] === 'operation' && !ROSTER[iq] && !isOut(r) && !sbManual(r) && (isStandby(r) || restManual(r)) ? `<button class="btn light" data-rm="${esc(iq)}" data-v="${restManual(r) ? '' : 'rest'}" title="${restManual(r) ? t_('toSbT') : t_('toRestT')}">${restManual(r) ? '↩︎ ' + t_('standby') : '😴 ' + t_('rest')}</button>` : ''}${canEdit && ROSTER_N && (isStandby(r) || isRest(r)) ? `<button class="btn" data-swf="${esc(iq)}" title="${t_('swFromT')}" style="background:#7c3aed">🔄 ${t_('swFromB')}</button>` : ''}${canEdit && isOnTrip(r) && !SWIN[iq] ? `<button class="btn light" data-sw="${esc(iq)}" title="${t_('swapT')}">🔄</button>` : ''}${canEdit && SWIN[iq] ? `<button class="btn light" data-unsw="${esc(iq)}" title="${t_('unswap')}" style="color:#b91c1c">↩︎</button>` : ''}<button class="btn light" data-e="${esc(iq)}">${canEdit ? t_('edit') : '👁'}</button>`;
-    return `<div class="row"><div class="nm"><b>${esc(r[C.NAME])}</b><small>${esc(iq)}${r[C.EMP] ? ' · ' + esc(r[C.EMP]) : ''}${r[C.MOB] ? ' · 📞 ' + esc(r[C.MOB]) : ''}${r[C.WA] ? ' · 💬 ' + esc(r[C.WA]) : ''}</small></div>
+    return `<div class="row"><div class="nm"><b>${esc(r[C.NAME])}</b><small>${esc(iq)}${r[C.EMP] ? ' · ' + esc(r[C.EMP]) : ''}${r[C.MOB] ? ' · 📞 ' + esc(r[C.MOB]) : ''}${r[C.WA] ? ' · 💬 ' + esc(r[C.WA]) : ''}</small>${typeof msgTag === 'function' ? msgTag(r) : ''}</div>
       <span class="hm" data-l="${esc(t_('fDepot'))}"><div class="cv">${esc(depName(curDep(r)))}${curDep(r) !== dep(r) ? sub(`📍 ${isRest(r) ? t_('rest') : t_('standby')} · ${t_('baseDep')}: ${esc(depName(dep(r)))}`, '#7c3aed') : ''}</div></span><span class="hm" data-l="${esc(t_('fNat'))}"><div class="cv">${esc(r[C.NAT])}</div></span><span>${stCol}</span><span>${day}</span><span class="hm" data-l="${esc(t_('colNext'))}"><div class="cv">${nextCol(r)}</div></span><span class="hm" data-l="${esc(t_('colLast'))}"><div class="cv">${last}</div></span><span class="hm" data-l="${esc(L2('الاستعداد السابق', 'Previous standby'))}"><div class="cv">${sbCol(r)}</div></span><span class="hm" data-l="${esc(t_('colCard'))}"><div class="cv">${card}${cardF}</div></span><span class="hm" data-l="${esc(t_('colRet'))}"><div class="cv">${ret}</div></span>
       <span class="acts">${btns}</span></div>`;
   }).join('') + pager;
@@ -637,6 +638,7 @@ async function load_() {
     canRpt = a.canReports !== false; $('bRpt').style.display = canRpt ? '' : 'none';
     initMine();
     if ($('bLv')) $('bLv').style.display = (canEdit || a.canReports !== false) ? '' : 'none';
+    if (window.msgLoadLog) window.msgLoadLog();
     openFromHash();   // التقرير / الإجازات: يفتح أول ما توصل قائمة السائقين (ما ينتظر الروستر والرحلات)
     await Promise.all([loadRoster(), loadTrips(), loadCards()]);
     if ($('bLv')) $('bLv').style.display = (canEdit || a.canReports !== false) ? '' : 'none';   // الإجازات والاستعداد: المشرف (صلاحية تعديل) واللي عنده التقارير
@@ -1776,5 +1778,6 @@ if (window.NWAuth) load();
 })();
 </script>
 <script src="leaves.js?v=20261210a"></script>
+<script src="drvmsg.js?v=20261211a"></script>
 </body>
 </html>

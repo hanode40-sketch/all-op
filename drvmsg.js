@@ -1,0 +1,168 @@
+/* ✉️ رسائل السائقين — إدارة السائقين
+   المشرف والمرحل يرسلون للسائقين (المعروضين حسب الفلاتر) رسالة واتساب جاهزة بلغة السائق:
+   - إشعار استعداد (المدة من الروستر + الكراج + وقت الدوام اختياري)
+   - وقت الدوام في الكراج (يحدده المرسل)
+   - رسالة حرة
+   كل رسالة تنسجل في السيرفر (drvMsgLog) وتظهر تحت اسم السائق «✉️ آخر رسالة». */
+(function () {
+  'use strict';
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const T2 = (a, e) => (typeof LANG !== 'undefined' && LANG === 'en') ? e : a;
+  const KIND = { sb: 'إشعار استعداد', hrs: 'وقت الدوام في الكراج', free: 'رسالة' };
+  const KIND_EN = { sb: 'Standby notice', hrs: 'Garage duty time', free: 'Message' };
+  window.MSGLAST = window.MSGLAST || {};
+
+  /* لغة السائق حسب الجنسية */
+  function langOf(nat) {
+    const n = String(nat || '');
+    if (/pakistan|india|bangla|nepal|afghan|باكستان|الهند|بنغلاد|نيبال|أفغان/i.test(n)) return 'ur';
+    if (/egypt|sudan|yemen|jordan|syria|saudi|leban|tunis|morocc|palest|iraq|algeri|libya|مصر|سودان|يمن|أردن|سوري|سعود|لبنان|تونس|مغرب|فلسطين|عراق|جزائر|ليبيا/i.test(n)) return 'ar';
+    return 'en';
+  }
+  const GAR = { ar: d => (typeof DEP !== 'undefined' && DEP[d]) || d, en: d => d, ur: d => d };
+  const dmy = d => d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
+
+  /* القوالب — {name} {days} {from} {to} {garage} {t1} {t2} {hours} */
+  const TPL = {
+    sb: {
+      ar: 'السلام عليكم {name}\nنود إبلاغك أن جدولك حالياً على *الاستعداد* لمدة {days} أيام، من {from} إلى {to}.\nخلال هذه الفترة تكون متواجداً في كراج {garage} لتنفيذ المهام المطلوبة منك في الكراج.{hours}\nشاكرين تعاونك — نورث ويست باص',
+      ur: 'السلام علیکم {name}\nآپ کو مطلع کیا جاتا ہے کہ آپ کا شیڈول اس وقت *اسٹینڈ بائی* پر ہے، {days} دن کے لیے، {from} سے {to} تک۔\nاس دوران آپ {garage} گیراج میں موجود رہیں گے تاکہ گیراج میں آپ کو دیے گئے کام انجام دے سکیں۔{hours}\nتعاون کا شکریہ — نارتھ ویسٹ بس',
+      en: 'Hello {name},\nPlease be informed that you are currently on *STANDBY* for {days} days, from {from} to {to}.\nDuring this period you will be at {garage} garage to carry out the tasks assigned to you there.{hours}\nThank you — Northwest Bus'
+    },
+    sbH: { ar: '\nوقت تواجدك في الكراج: من {t1} إلى {t2}.', ur: '\nگیراج میں آپ کی ڈیوٹی کا وقت: {t1} سے {t2} تک۔', en: '\nYour duty time at the garage: {t1} to {t2}.' },
+    hrs: {
+      ar: 'السلام عليكم {name}\nوقت دوامك في كراج {garage}: من الساعة *{t1}* إلى الساعة *{t2}*، من {from} إلى {to}.\nنرجو الالتزام بالحضور في الوقت المحدد — نورث ويست باص',
+      ur: 'السلام علیکم {name}\n{garage} گیراج میں آپ کی ڈیوٹی کا وقت: *{t1}* سے *{t2}* تک، {from} سے {to} تک۔\nبراہ کرم وقت پر حاضری یقینی بنائیں — نارتھ ویسٹ بس',
+      en: 'Hello {name},\nYour duty time at {garage} garage is from *{t1}* to *{t2}*, from {from} to {to}.\nPlease make sure to be on time — Northwest Bus'
+    }
+  };
+  const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+
+  /* آخر رسالة لكل سائق — تظهر تحت الاسم */
+  window.msgTag = function (r) {
+    const m = MSGLAST[String(r[C.IQ])]; if (!m) return '';
+    const k = Object.keys(KIND).find(x => KIND[x] === m.kind);
+    return `<small style="display:block;color:#7c3aed" title="${E(m.by || '')}">✉️ ${E(k ? T2(KIND[k], KIND_EN[k]) : m.kind)} · ${E(String(m.at).slice(8, 10) + '/' + String(m.at).slice(5, 7) + ' ' + String(m.at).slice(11, 16))}</small>`;
+  };
+  async function loadLog() {
+    try {
+      const j = await NWAuth.call('drvMsgList', { from: addD($('fDate').value || today(), -60) });
+      if (!j || !j.ok) return;
+      const L = {}; (j.items || []).forEach(x => { const q = String(x.iqama); if (!L[q] || x.at > L[q].at) L[q] = x; });
+      window.MSGLAST = L; if (typeof renderList === 'function') renderList();
+    } catch (e) {}
+  }
+  window.msgLoadLog = loadLog;
+
+  /* النافذة */
+  function open() {
+    const rows = (window.NW_ROWS || []).slice();
+    if (!rows.length) return alert(T2('ما فيه سائقين في القائمة — غيّر الفلاتر أول', 'No drivers in the list — change the filters first'));
+    const d0 = $('fDate').value || today();
+    const ov = document.createElement('div'); ov.className = 'msov';
+    ov.innerHTML = `<div class="msbox">
+      <div class="mshd"><h3>✉️ ${T2('رسالة للسائقين', 'Message drivers')} <small>(${rows.length})</small></h3><button class="btn light" data-x>✖</button></div>
+      <div class="msgrid">
+        <label>${T2('نوع الرسالة', 'Message type')}<select id="msK"><option value="sb">🟣 ${T2('إشعار استعداد', 'Standby notice')}</option><option value="hrs">🕒 ${T2('وقت الدوام في الكراج', 'Garage duty time')}</option><option value="free">✍️ ${T2('رسالة حرة', 'Free message')}</option></select></label>
+        <label data-k="sb">${T2('مدة الاستعداد (أيام)', 'Standby days')}<input type="number" id="msDays" min="1" max="30" value="6"></label>
+        <label data-k="sb">${T2('يبدأ من', 'Starts')}<select id="msStart"><option value="since">${T2('بداية استعداده (من الروستر)', 'His standby start (roster)')}</option><option value="date">${T2('التاريخ المختار', 'Selected date')} (${dmy(d0)})</option></select></label>
+        <label data-k="hrs">${T2('من تاريخ', 'From')}<input type="date" id="msF" value="${d0}"></label>
+        <label data-k="hrs">${T2('إلى تاريخ', 'To')}<input type="date" id="msT" value="${addD(d0, 5)}"></label>
+        <label data-k="sb hrs">${T2('الدوام من', 'Duty from')}<input type="time" id="msT1" value="08:00"></label>
+        <label data-k="sb hrs">${T2('الدوام إلى', 'Duty to')}<input type="time" id="msT2" value="16:00"></label>
+        <label data-k="sb" class="mschk"><input type="checkbox" id="msHon" checked> ${T2('أضف وقت الدوام للرسالة', 'Include duty time')}</label>
+        <label data-k="free" style="grid-column:1/-1">${T2('نص الرسالة — تقدر تستخدم {name} و {garage}', 'Text — you can use {name} and {garage}')}<textarea id="msTx" rows="4"></textarea></label>
+      </div>
+      <div class="mstb"><label class="mschk"><input type="checkbox" id="msAll" checked> ${T2('تحديد الكل', 'Select all')}</label><span id="msCnt"></span></div>
+      <div class="mslist" id="msList"></div>
+      <div class="msft">${T2('اضغط «إرسال» جنب كل سائق — ينفتح واتساب والرسالة جاهزة، وتنسجل في السجل.', 'Tap «Send» next to each driver — WhatsApp opens with the message ready, and it is logged.')}</div>
+    </div>`;
+    document.body.appendChild(ov);
+    const q = s => ov.querySelector(s), SEL = new Set(rows.map(r => String(r[C.IQ]))), LG = {}, DONE = {};
+    rows.forEach(r => { LG[r[C.IQ]] = langOf(r[C.NAT]); });
+    const close = () => ov.remove();
+    q('[data-x]').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); });
+
+    const vars = r => {
+      const iq = String(r[C.IQ]), k = q('#msK').value, lg = LG[iq], g = (typeof curDep === 'function' ? curDep(r) : r[C.DEP]) || r[C.DEP] || '';
+      const t1 = q('#msT1').value, t2 = q('#msT2').value;
+      let from = d0, to = d0, days = +q('#msDays').value || 6;
+      if (k === 'sb') { const s0 = q('#msStart').value === 'since' && typeof SINCE !== 'undefined' && SINCE[iq] && SINCE[iq] <= d0 ? SINCE[iq] : d0; from = s0; to = addD(s0, days - 1); }
+      if (k === 'hrs') { from = q('#msF').value || d0; to = q('#msT').value || from; }
+      const v = { name: r[C.NAME], days, from: dmy(from), to: dmy(to), garage: GAR[lg](g), t1, t2, hours: '' };
+      if (k === 'sb' && q('#msHon').checked && t1 && t2) v.hours = fill(TPL.sbH[lg], v);
+      return { v, from, to, g, lg, k };
+    };
+    const textOf = r => { const x = vars(r); if (x.k === 'free') return fill(q('#msTx').value || '', x.v); return fill(TPL[x.k][x.lg], x.v); };
+    const phone = r => { let d = String(r[C.WA] || r[C.MOB] || '').replace(/\D/g, '').replace(/^00/, ''); if (/^05\d{8}$/.test(d)) d = d.slice(1); if (/^5\d{8}$/.test(d)) d = '966' + d; return d.length >= 9 ? d : ''; };
+
+    const draw = () => {
+      const k = q('#msK').value;
+      ov.querySelectorAll('[data-k]').forEach(el => { el.style.display = el.dataset.k.split(' ').includes(k) ? '' : 'none'; });
+      q('#msCnt').textContent = T2(`المحدد: ${SEL.size} من ${rows.length}`, `Selected: ${SEL.size} of ${rows.length}`) + (Object.keys(DONE).length ? ' · ✓ ' + Object.keys(DONE).length : '');
+      q('#msList').innerHTML = rows.map(r => {
+        const iq = String(r[C.IQ]), on = SEL.has(iq), ph = phone(r), lg = LG[iq], m = MSGLAST[iq];
+        const sb = typeof isStandby === 'function' && isStandby(r) ? `<span class="mstag">🟣 ${T2('استعداد', 'Standby')}${typeof SINCE !== 'undefined' && SINCE[iq] ? ' ' + T2('من', 'since') + ' ' + E(SINCE[iq].slice(8) + '/' + SINCE[iq].slice(5, 7)) : ''}</span>` : '';
+        return `<div class="msrow${on ? '' : ' off'}${DONE[iq] ? ' done' : ''}">
+          <label class="mschk"><input type="checkbox" data-s="${E(iq)}"${on ? ' checked' : ''}></label>
+          <div class="msnm"><b>${E(r[C.NAME])}</b> ${sb}<small>${E(iq)} · ${ph ? '💬 ' + E(ph) : '<span style="color:#dc2626">' + T2('ما له رقم', 'No number') + '</span>'}${m ? ' · ✉️ ' + E(m.kind) + ' ' + E(String(m.at).slice(5, 10)) : ''}</small>
+            ${on ? `<pre class="mspv">${E(textOf(r))}</pre>` : ''}</div>
+          <div class="msact"><select data-l="${E(iq)}" title="${T2('لغة الرسالة', 'Message language')}"><option value="ur"${lg === 'ur' ? ' selected' : ''}>اردو</option><option value="ar"${lg === 'ar' ? ' selected' : ''}>عربي</option><option value="en"${lg === 'en' ? ' selected' : ''}>English</option></select>
+            ${on && ph ? `<button class="btn" data-go="${E(iq)}" style="background:${DONE[iq] ? '#16a34a' : '#25d366'}">${DONE[iq] ? '✓ ' + T2('انرسل', 'Sent') : '📲 ' + T2('إرسال', 'Send')}</button>` : ''}</div></div>`;
+      }).join('');
+    };
+    q('.msgrid').addEventListener('input', draw); q('.msgrid').addEventListener('change', draw);
+    q('#msAll').onchange = e => { SEL.clear(); if (e.target.checked) rows.forEach(r => SEL.add(String(r[C.IQ]))); draw(); };
+    q('#msList').addEventListener('change', e => {
+      const s = e.target.closest('[data-s]'); if (s) { if (s.checked) SEL.add(s.dataset.s); else SEL.delete(s.dataset.s); draw(); return; }
+      const l = e.target.closest('[data-l]'); if (l) { LG[l.dataset.l] = l.value; draw(); }
+    });
+    q('#msList').addEventListener('click', async e => {
+      const b = e.target.closest('[data-go]'); if (!b) return;
+      const iq = b.dataset.go, r = rows.find(x => String(x[C.IQ]) === iq); if (!r) return;
+      const k = q('#msK').value;
+      if (k === 'free' && !q('#msTx').value.trim()) return alert(T2('اكتب نص الرسالة', 'Write the message text'));
+      if (k === 'hrs' && (!q('#msT1').value || !q('#msT2').value)) return alert(T2('حدد وقت الدوام', 'Set the duty time'));
+      const text = textOf(r), x = vars(r), ph = phone(r);
+      window.open(typeof waLink === 'function' ? waLink(ph, text) : 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text), '_blank');
+      DONE[iq] = 1; draw();
+      try {
+        const j = await NWAuth.call('drvMsgLog', { iqama: iq, name: r[C.NAME], kind: KIND[k], from: x.from, to: x.to, hours: (k !== 'free' && (k === 'hrs' || q('#msHon').checked)) ? q('#msT1').value + '–' + q('#msT2').value : '', garage: x.g, lang: x.lg, text });
+        if (j && j.ok) { MSGLAST[iq] = { at: j.at, iqama: iq, kind: KIND[k], by: '' }; if (typeof renderList === 'function') renderList(); }
+        else if (j && j.error && j.error !== 'AUTH') console.warn('drvMsgLog', j.error);
+      } catch (err) {}
+    });
+    draw();
+  }
+
+  function init() {
+    const bar = $('bExport'); if (!bar || $('bMsg')) return;
+    const b = document.createElement('button'); b.className = 'btn light'; b.id = 'bMsg'; b.textContent = '✉️ ' + T2('رسالة للسائقين', 'Message drivers');
+    b.title = T2('رسالة واتساب جاهزة للسائقين المعروضين (حسب الفلاتر): إشعار استعداد، وقت الدوام، أو رسالة حرة', 'Ready WhatsApp message to the listed drivers');
+    bar.parentNode.insertBefore(b, bar); b.onclick = open;
+    const st = document.createElement('style');
+    st.textContent = `.msov{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto}
+      .msbox{background:var(--nw-card,#fff);color:var(--ink,#0f172a);border-radius:16px;max-width:860px;width:100%;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+      html[data-theme="dark"] .msbox{background:#141c2e;color:#e6ecf7}
+      .mshd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mshd h3{margin:0}.mshd small{color:var(--muted)}
+      .msgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:10px}
+      .msgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+      .msgrid input,.msgrid select,.msgrid textarea{font:inherit;font-weight:500;padding:7px 9px;border-radius:9px;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:inherit}
+      html[data-theme="dark"] .msgrid input,html[data-theme="dark"] .msgrid select,html[data-theme="dark"] .msgrid textarea,html[data-theme="dark"] .msact select{background:#1b2436;border-color:#3a4760;color:#e6ecf7;color-scheme:dark}
+      .mschk{flex-direction:row!important;align-items:center;gap:6px!important;cursor:pointer}
+      .mstb{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line,#e2e8f0);font-size:13px;font-weight:700}
+      .mslist{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto}
+      .msrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line,#e2e8f0);border-radius:12px}
+      .msrow.off{opacity:.55}.msrow.done{border-color:#16a34a}
+      .msnm small{display:block;color:var(--muted,#64748b);margin-top:2px}
+      .mstag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#ede9fe;color:#5b21b6}
+      .mspv{white-space:pre-wrap;font:13px/1.6 inherit;font-family:inherit;margin:8px 0 0;padding:8px 10px;border-radius:9px;background:var(--soft,#f1f5f9);unicode-bidi:plaintext;text-align:start}
+      html[data-theme="dark"] .mspv{background:#1b2436}
+      .msact{display:flex;flex-direction:column;gap:6px;align-items:stretch}.msact select{font:inherit;font-size:12px;padding:4px 6px;border-radius:8px;border:1px solid var(--line,#cbd5e1)}
+      .msact .btn{color:#fff;border:0;white-space:nowrap}
+      .msft{margin-top:10px;font-size:12px;color:var(--muted,#64748b)}
+      @media (max-width:640px){.msrow{grid-template-columns:auto minmax(0,1fr)}.msact{grid-column:1/-1;flex-direction:row}}`;
+    document.head.appendChild(st);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
