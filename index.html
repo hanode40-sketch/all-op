@@ -138,8 +138,12 @@
   @media (min-width: 1100px) { .top { margin-top: -22px; } }
   #nw-top-menu { margin-inline-start: auto; } html.nws-um .top { flex-wrap: nowrap; }
   @media (max-width: 640px) { .top { margin: -12px -12px 12px; padding: 8px 12px; } .top.stuck .top-shift { display: none; } }
-.card-subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.csub{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--nw-soft,#eef2f8);color:var(--nw-ink,#0f1e3d);border:1px solid var(--nw-line,#e2e8f0);cursor:pointer;white-space:nowrap}
+.card-subs{display:none;flex-direction:column;gap:6px;margin-top:10px}
+a.card.csx .card-subs{display:flex}
+a.card.csx .arrow{transform:rotate(-90deg)}
+@media (max-width:1099px){ a.card[data-tool=drivers] .arrow{transition:transform .2s} a.card[data-tool=drivers] .card-title::after{content:" ▾";color:#f28c28} a.card.csx[data-tool=drivers] .card-title::after{content:" ▴"} }
+@media (min-width:1100px){ a.card[data-tool=drivers] .card-subs{display:none!important} }
+.csub{font-size:14px;font-weight:700;padding:10px 12px;border-radius:10px;background:var(--nw-soft,#eef2f8);color:var(--nw-ink,#0f1e3d);border:1px solid var(--nw-line,#e2e8f0);cursor:pointer;white-space:nowrap}
 .csub:hover{border-color:#f28c28;color:#c2410c}
 </style>
 </head>
@@ -496,6 +500,9 @@
 <script src="tasks-alert.js"></script>
 <script src="my-perf.js?v=2"></script>
 <script>/* بطاقة «السائقين»: الأزرار الصغيرة تفتح كل قسم مباشرة (مهمة للجوال لأن القائمة الجانبية تظهر على الكمبيوتر بس) */
-document.addEventListener('click',function(e){ var c=e.target.closest&&e.target.closest('.csub[data-go]'); if(!c) return; e.preventDefault(); e.stopPropagation(); location.href=c.getAttribute('data-go'); },true);</script>
+document.addEventListener('click',function(e){ if(!e.target.closest) return;
+  var c=e.target.closest('.csub[data-go]'); if(c){ e.preventDefault(); e.stopPropagation(); location.href=c.getAttribute('data-go'); return; }
+  // الجوال/التابلت: الضغط على البطاقة يفتح القائمة المنسدلة بدل ما ينقل مباشرة
+  var k=e.target.closest('a.card[data-tool=drivers]'); if(k&&window.innerWidth<1100){ e.preventDefault(); e.stopPropagation(); k.classList.toggle('csx'); } },true);</script>
 </body>
 </html>
