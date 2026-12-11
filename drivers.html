@@ -154,6 +154,10 @@
   select,input{background:var(--nw-card,#fff)}
   @media screen and (min-width:1100px){ html.nws-on #bRpt,html.nws-on #bLv{display:none!important} }   /* على الكمبيوتر: من القائمة الجانبية تحت «إدارة السائقين» */
 </style>
+<script>/* فتح «التقرير الشهري» / «الإجازات والاستعداد» مباشرة: نخفي قائمة السائقين لين ينفتح القسم */
+if (location.hash === '#rpt' || location.hash === '#lv') { document.documentElement.classList.add('nw-jump'); setTimeout(function () { document.documentElement.classList.remove('nw-jump'); }, 8000); }</script>
+<style>html.nw-jump #list,html.nw-jump #alerts{visibility:hidden}
+html.nw-jump body::after{content:"⏳ جاري الفتح...";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:700 16px Tahoma,Arial,sans-serif;color:#64748b;pointer-events:none;z-index:5}</style>
 </head>
 <body>
 <div class="wrap">
@@ -607,7 +611,7 @@ function showCached() {
     const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (!c || !c.d || !c.d.length) return false;
     D = c.d; canEdit = !!c.e; canCardsE = !!c.c; canImport = !!c.i; CARDS = c.k || {};
     canRpt = !!c.r; if (c.r) { $('bRpt').style.display = ''; if ($('bLv')) $('bLv').style.display = ''; }   // الأزرار حسب الصلاحية المحفوظة — وتتأكد بعد التحميل
-    initMine(); fillFilters(); render();
+    initMine(); fillFilters(); render(); setTimeout(() => openFromHash(), 0);   // التقرير / الإجازات: يفتح من البيانات المحفوظة فوراً
     $('alerts').insertAdjacentHTML('afterbegin', `<div class="alert" id="updMsg" style="cursor:default;background:var(--soft);border-color:var(--line);color:var(--muted)">${t_('upd')}</div>`);
     return true;
   } catch (e) { return false; }
@@ -632,6 +636,8 @@ async function load_() {
     D = a.drivers || []; canEdit = !!a.canEdit; canCardsE = !!(a.canCards || a.canEdit); canImport = !!a.canImport;
     canRpt = a.canReports !== false; $('bRpt').style.display = canRpt ? '' : 'none';
     initMine();
+    if ($('bLv')) $('bLv').style.display = (canEdit || a.canReports !== false) ? '' : 'none';
+    openFromHash();   // التقرير / الإجازات: يفتح أول ما توصل قائمة السائقين (ما ينتظر الروستر والرحلات)
     await Promise.all([loadRoster(), loadTrips(), loadCards()]);
     if ($('bLv')) $('bLv').style.display = (canEdit || a.canReports !== false) ? '' : 'none';   // الإجازات والاستعداد: المشرف (صلاحية تعديل) واللي عنده التقارير
     $('bAdd').style.display = canEdit ? '' : 'none'; $('bImport').style.display = canImport ? '' : 'none'; $('bWa').style.display = canEdit ? '' : 'none'; $('bCards').style.display = canCardsE ? '' : 'none';
@@ -1449,7 +1455,7 @@ if (window.NWAuth) load();
     const ids = [...new Set(t.match(/\d{6,}/g) || [])]; let ok = 0; const miss = []; ids.forEach(iq => { const r = D.find(x => String(x[C.IQ]) === iq); if (r) { RSEL.set(iq, String(r[C.NAME])); ok++; } else miss.push(iq); });
     rpSelDraw(); alert(`✅ انضاف ${ok} سائق` + (miss.length ? `\n⚠️ ما لقيت ${miss.length}: ${miss.slice(0, 10).join('، ')}${miss.length > 10 ? '…' : ''}` : '')); };
   // روابط القائمة الجانبية: drivers.html#rpt (تقرير عمل السائقين) · #lv (الإجازات والاستعداد)
-  function openFromHash() { const h = location.hash; if (h !== '#rpt' && h !== '#lv') return;
+  function openFromHash() { const h = location.hash; document.documentElement.classList.remove('nw-jump'); if (h !== '#rpt' && h !== '#lv') return;
     const b = $(h === '#rpt' ? 'bRpt' : 'bLv'); history.replaceState(null, '', location.pathname + location.search);
     if (b && b.style.display !== 'none') b.click(); else if (b) alert('ما عندك صلاحية لهالقسم'); }
   window.openFromHash = openFromHash; window.addEventListener('hashchange', () => { if (D && D.length) openFromHash(); });
