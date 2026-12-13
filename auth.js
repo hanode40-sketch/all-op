@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://op.nwbus.sa/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-13.3';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-13.4';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -807,8 +807,11 @@
             : (en ? 'Leave: ' : 'إجازة ') + '<b>' + esc(trE(LVT_EN, r.type, en)) + '</b> · <span dir="ltr" style="unicode-bidi:isolate">' + esc(r.from) + (r.to !== r.from ? (en ? ' → ' : ' ← ') + esc(r.to) : '') + '</span> (' + r.days + (en ? ' days' : ' يوم') + ')') + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') +
           (r.file ? ' <button type="button" data-lvf="' + esc(r.id) + '" style="' + bs + 'padding:3px 9px;border:1px solid #bfdbfe;background:#fff;color:#1e40af">📎 ' + (en ? 'Attachment' : 'المرفق') + '</button>' : '') + '</div>' + btns + '</div>';
       }).join('');
-      var dk = document.documentElement.getAttribute('data-theme') === 'dark';
-      box.innerHTML = '<div style="margin:0 0 14px;padding:12px 14px;border-radius:14px;font-size:14px;' + (dk ? 'background:rgba(59,130,246,.12);color:#dbeafe;border:1px solid rgba(96,165,250,.35)' : 'background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe') + '">' +
+      if (!document.getElementById('nwreq-css')) { var cs = el('style'); cs.id = 'nwreq-css';
+        cs.textContent = '.nwreq{margin:0 0 14px;padding:12px 14px;border-radius:14px;font-size:14px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}.nwreq a{color:#1e40af}' +
+          'html[data-theme=dark] .nwreq{background:rgba(59,130,246,.14);color:#dbeafe;border-color:rgba(96,165,250,.4)}html[data-theme=dark] .nwreq a{color:#93c5fd}';
+        document.head.appendChild(cs); }
+      box.innerHTML = '<div class="nwreq">' +
         '<div style="font-weight:800;margin-bottom:6px">📝 ' + (en ? j.n + ' request(s) waiting for your approval' : 'عندك ' + j.n + ' طلب (استئذان / إجازة) بانتظار موافقتك') + '</div>' +
         (j.list || []).map(function (r) {
           return '<div data-rid="' + esc(r.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px dashed #bfdbfe">' +
@@ -816,7 +819,7 @@
             (en ? 'Leave at ' : 'يطلع الساعة ') + '<b>' + esc(r.leave) + '</b> — ' + esc(trE(ATT_R_EN, r.reason, en)) + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') + '</div>' +
             '<div style="display:flex;gap:6px"><button type="button" data-rq="1" style="' + bs + 'border:0;background:#15803d;color:#fff">✅ ' + (en ? 'Approve' : 'موافقة') + '</button>' +
             '<button type="button" data-rq="0" style="' + bs + 'border:1px solid #fca5a5;background:#fff;color:#b91c1c">❌ ' + (en ? 'Reject' : 'رفض') + '</button></div></div>';
-        }).join('') + lvHtml + (role === 'مدير' ? '<a href="' + HOME_URL + 'attendance.html#req" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:' + (dk ? '#93c5fd' : '#1e40af') + '">' + (en ? 'Open attendance page ›' : 'فتح صفحة إثبات الدوام ‹') + '</a>' : '') + '</div>';
+        }).join('') + lvHtml + (role === 'مدير' ? '<a href="' + HOME_URL + 'attendance.html#req" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700">' + (en ? 'Open attendance page ›' : 'فتح صفحة إثبات الدوام ‹') + '</a>' : '') + '</div>';
       box.querySelectorAll('[data-lvf]').forEach(function (b) { b.onclick = function () { lvOpenFile(b.getAttribute('data-lvf')); }; });
       box.querySelectorAll('[data-rq]').forEach(function (b) {
         b.onclick = function () {
