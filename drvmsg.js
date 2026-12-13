@@ -58,7 +58,12 @@
   window.msgTag = function (r) {
     const m = MSGLAST[String(r[C.IQ])]; if (!m) return '';
     const k = Object.keys(KIND).find(x => KIND[x] === m.kind);
-    return `<small style="display:block;color:#7c3aed" title="${E(m.by || '')}">✉️ ${E(k ? T2(KIND[k], KIND_EN[k]) : m.kind)} · ${E(String(m.at).slice(8, 10) + '/' + String(m.at).slice(5, 7) + ' ' + String(m.at).slice(11, 16))}</small>`;
+    const dm = x => { x = String(x || ''); return /^\d{4}-\d{2}-\d{2}/.test(x) ? x.slice(8, 10) + '/' + x.slice(5, 7) : ''; };
+    const f = dm(m.from), t = dm(m.to), per = f ? (t && t !== f ? f + '–' + t : f) : '';
+    const what = [per, m.hours ? '<span dir="ltr" style="unicode-bidi:isolate">' + E(m.hours) + '</span>' : ''].filter(Boolean).join(' · ');
+    const sent = dm(m.at) + ' ' + String(m.at).slice(11, 16);
+    return `<small style="display:block;color:#7c3aed" title="${E(m.by || '')}">✉️ ${E(k ? T2(KIND[k], KIND_EN[k]) : m.kind)}${what ? ': <b>' + what + '</b>' : ''}</small>` +
+      `<small style="display:block;color:var(--nw-muted,#94a3b8);font-size:11px">${T2('أُرسلت', 'Sent')} ${E(sent)}${m.by ? ' · ' + E(m.by) : ''}</small>`;
   };
   async function loadLog() {
     try {
