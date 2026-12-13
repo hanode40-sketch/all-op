@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://op.nwbus.sa/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-13.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-13.3';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -731,6 +731,9 @@
   }
   var ATT_R_LATE = ['ظرف طارئ', 'زحمة / طريق', 'مرض أو مراجعة', 'بتكليف من الإدارة', 'أخرى'];
   var ATT_R_EARLY = ['استئذان بموافقة المشرف / المدير', 'ظرف طارئ', 'مرض أو مراجعة', 'بتكليف من الإدارة', 'أخرى'];
+  var GAR_EN = { 'الشميسي': 'Shumaisi', 'الرياض': 'Riyadh', 'المدينة': 'Madinah', 'تبوك': 'Tabuk', 'حائل': 'Hail', 'خميس مشيط': 'Khamis Mushait', 'جازان': 'Jazan', 'البشائر': 'Al Bashayer', 'بريدة': 'Buraydah' };
+  var LVT_EN = { 'سنوية': 'Annual', 'مرضية': 'Sick', 'اضطرارية': 'Emergency', 'بدون راتب': 'Unpaid', 'تعويضية': 'Compensatory' };
+  function trE(m, v, en) { v = String(v || ''); return en ? (m[v] || m[v.replace(/\u0651/g, '')] || v) : v; }
   var ATT_R_EN = { 'ظرف طارئ': 'Emergency', 'زحمة / طريق': 'Traffic / road', 'مرض أو مراجعة': 'Sick / appointment', 'بتكليف من الإدارة': 'Assigned by management', 'أخرى': 'Other', 'استئذان بموافقة المشرف / المدير': 'Permission from supervisor / manager' };
   // نفس منطق السيرفر: الوردية اللي الدخول فيها بين (البداية − ساعة) والنهاية، والأقرب للبداية
   var ATT_SH_DEF = [{ id: 's1', name: 'A', start: '00:00', end: '08:00' }, { id: 's2', name: 'B', start: '08:00', end: '16:00' }, { id: 's3', name: 'C', start: '16:00', end: '00:00' }];
@@ -798,21 +801,22 @@
         '<button type="button" data-rq="0" style="' + bs + 'border:1px solid #fca5a5;background:#fff;color:#b91c1c">❌ ' + (en ? 'Reject' : 'رفض') + '</button></div>';
       var lvHtml = (j.lv || []).map(function (r) {
         return '<div data-rid="' + esc(r.id) + '" data-kind="lv" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px dashed #bfdbfe">' +
-          '<div style="line-height:1.7">🌴 <b dir="auto">' + esc(r.n) + '</b> <span style="opacity:.75;font-size:12.5px">' + esc(r.r) + (r.g ? ' · ' + esc(r.g) : '') + '</span><br>' +
+          '<div style="line-height:1.7">🌴 <b dir="auto">' + esc(r.n) + '</b> <span style="opacity:.75;font-size:12.5px">' + esc(trE(ROLE_EN, r.r, en)) + (r.g ? ' · ' + esc(trE(GAR_EN, r.g, en)) : '') + '</span><br>' +
           (r.earn ? (en ? 'Worked on a rest day: <b>' : 'داوم في يوم راحته: <b>') + esc(r.from) + '</b> — ' + (en ? '+1 compensatory day' : 'يستحق يوم تعويضي') +
               (r.worked === true ? ' <span style="color:#15803d;font-weight:800">✓ ' + (en ? 'attendance proof found' : 'أثبت دوامه ذاك اليوم') + '</span>' : r.worked === false ? ' <span style="color:#b91c1c;font-weight:800">⚠️ ' + (en ? 'no attendance proof that day' : 'ما فيه إثبات دوام ذاك اليوم') + '</span>' : '')
-            : (en ? 'Leave: ' : 'إجازة ') + '<b>' + esc(r.type) + '</b> · ' + esc(r.from) + (r.to !== r.from ? ' → ' + esc(r.to) : '') + ' (' + r.days + (en ? ' days' : ' يوم') + ')') + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') +
+            : (en ? 'Leave: ' : 'إجازة ') + '<b>' + esc(trE(LVT_EN, r.type, en)) + '</b> · <span dir="ltr" style="unicode-bidi:isolate">' + esc(r.from) + (r.to !== r.from ? (en ? ' → ' : ' ← ') + esc(r.to) : '') + '</span> (' + r.days + (en ? ' days' : ' يوم') + ')') + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') +
           (r.file ? ' <button type="button" data-lvf="' + esc(r.id) + '" style="' + bs + 'padding:3px 9px;border:1px solid #bfdbfe;background:#fff;color:#1e40af">📎 ' + (en ? 'Attachment' : 'المرفق') + '</button>' : '') + '</div>' + btns + '</div>';
       }).join('');
-      box.innerHTML = '<div style="margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;font-size:14px">' +
+      var dk = document.documentElement.getAttribute('data-theme') === 'dark';
+      box.innerHTML = '<div style="margin:0 0 14px;padding:12px 14px;border-radius:14px;font-size:14px;' + (dk ? 'background:rgba(59,130,246,.12);color:#dbeafe;border:1px solid rgba(96,165,250,.35)' : 'background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe') + '">' +
         '<div style="font-weight:800;margin-bottom:6px">📝 ' + (en ? j.n + ' request(s) waiting for your approval' : 'عندك ' + j.n + ' طلب (استئذان / إجازة) بانتظار موافقتك') + '</div>' +
         (j.list || []).map(function (r) {
           return '<div data-rid="' + esc(r.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px dashed #bfdbfe">' +
-            '<div style="line-height:1.7"><b dir="auto">' + esc(r.n) + '</b> <span style="opacity:.75;font-size:12.5px">' + esc(r.r) + (r.g ? ' · ' + esc(r.g) : '') + '</span><br>' +
-            (en ? 'Leave at ' : 'يطلع الساعة ') + '<b>' + esc(r.leave) + '</b> — ' + esc(r.reason) + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') + '</div>' +
+            '<div style="line-height:1.7"><b dir="auto">' + esc(r.n) + '</b> <span style="opacity:.75;font-size:12.5px">' + esc(trE(ROLE_EN, r.r, en)) + (r.g ? ' · ' + esc(trE(GAR_EN, r.g, en)) : '') + '</span><br>' +
+            (en ? 'Leave at ' : 'يطلع الساعة ') + '<b>' + esc(r.leave) + '</b> — ' + esc(trE(ATT_R_EN, r.reason, en)) + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') + '</div>' +
             '<div style="display:flex;gap:6px"><button type="button" data-rq="1" style="' + bs + 'border:0;background:#15803d;color:#fff">✅ ' + (en ? 'Approve' : 'موافقة') + '</button>' +
             '<button type="button" data-rq="0" style="' + bs + 'border:1px solid #fca5a5;background:#fff;color:#b91c1c">❌ ' + (en ? 'Reject' : 'رفض') + '</button></div></div>';
-        }).join('') + lvHtml + (role === 'مدير' ? '<a href="' + HOME_URL + 'attendance.html#req" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#1e40af">' + (en ? 'Open attendance page ›' : 'فتح صفحة إثبات الدوام ‹') + '</a>' : '') + '</div>';
+        }).join('') + lvHtml + (role === 'مدير' ? '<a href="' + HOME_URL + 'attendance.html#req" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:' + (dk ? '#93c5fd' : '#1e40af') + '">' + (en ? 'Open attendance page ›' : 'فتح صفحة إثبات الدوام ‹') + '</a>' : '') + '</div>';
       box.querySelectorAll('[data-lvf]').forEach(function (b) { b.onclick = function () { lvOpenFile(b.getAttribute('data-lvf')); }; });
       box.querySelectorAll('[data-rq]').forEach(function (b) {
         b.onclick = function () {
