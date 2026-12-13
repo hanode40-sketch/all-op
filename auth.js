@@ -2,7 +2,7 @@
  *  حارس الدخول — Northwest Bus · أدوات التشغيل
  *  يوضع في مستودع all-op، ويُضاف في <head> كل برنامج:
  *
- *  <script src="https://hanode40-sketch.github.io/all-op/auth.js" data-tool="shift"></script>
+ *  <script src="https://op.nwbus.sa/all-op/auth.js" data-tool="shift"></script>
  *
  *  data-tool = رمز البرنامج (accident, violation, shift, evaluation, trip, uniform, dashboard, stats, kpi, housing)
  *  في صفحة الهب الرئيسية اتركه بدون data-tool.
@@ -10,11 +10,11 @@
 (function () {
   'use strict';
 
-  var LOGIN_URL = 'https://hanode40-sketch.github.io/all-op/login.html';
-  var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
+  var LOGIN_URL = 'https://op.nwbus.sa/all-op/login.html';
+  var HOME_URL  = 'https://op.nwbus.sa/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-13.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-13.2';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -354,26 +354,26 @@
   var SIDE_KEY = 'nwSideMini';
   var SIDE_ITEMS = [
     { ik: 'home', g: 0, t: '',            ic: '🏠', ar: 'الرئيسية',            en: 'Home',              url: HOME_URL },
-    { ik: 'shift', g: 1, t: 'shift',       ic: '🔄', ar: 'تسليم الوردية',       en: 'Shift Handover',    url: 'https://hanode40-sketch.github.io/shift_handover/' },
-    { ik: 'tasks', g: 1, t: 'tasks',       ic: '✅', ar: 'المهام',              en: 'Tasks',             url: 'https://hanode40-sketch.github.io/tasks/' },
-    { ik: 'trip', g: 1, t: 'trip',        ic: '🚌', ar: 'مسار الرحلة',         en: 'Trip Route',        url: 'https://hanode40-sketch.github.io/trip/' },
-    { ik: 'support', g: 1, t: 'trip', hash: '#support', ic: '🛠️', ar: 'حافلات الإسناد', en: 'Support Buses', url: 'https://hanode40-sketch.github.io/trip/#support' },
+    { ik: 'shift', g: 1, t: 'shift',       ic: '🔄', ar: 'تسليم الوردية',       en: 'Shift Handover',    url: 'https://op.nwbus.sa/shift_handover/' },
+    { ik: 'tasks', g: 1, t: 'tasks',       ic: '✅', ar: 'المهام',              en: 'Tasks',             url: 'https://op.nwbus.sa/tasks/' },
+    { ik: 'trip', g: 1, t: 'trip',        ic: '🚌', ar: 'مسار الرحلة',         en: 'Trip Route',        url: 'https://op.nwbus.sa/trip/' },
+    { ik: 'support', g: 1, t: 'trip', hash: '#support', ic: '🛠️', ar: 'حافلات الإسناد', en: 'Support Buses', url: 'https://op.nwbus.sa/trip/#support' },
     { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
       sub: [{ ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
             { ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' },
             { ic: '✉️', ar: 'رسائل السائقين', en: 'Driver Messages', url: HOME_URL + 'drivers.html#msg' },
             { ic: '📄', ar: 'التقرير الشهري', en: 'Monthly Report', url: HOME_URL + 'drivers.html#rpt' }] },
     { ik: 'housing', g: 1, t: 'housing',     ic: '🏠', ar: 'سكن السائقين',       en: 'Drivers Housing',   url: HOME_URL + 'housing.html' },
-    { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة',         en: 'Violation Report',  url: 'https://hanode40-sketch.github.io/violation/' },
-    { ik: 'fines', g: 2, t: '', ext: 1, ic: '🚦', ar: 'نظام المخالفات المرورية', en: 'Traffic Violations', url: 'https://hanode40-sketch.github.io/fines/' },
-    { ik: 'accident', g: 2, t: 'accident',    ic: '🚨', ar: 'تقرير حادث',          en: 'Accident Report',   url: 'https://hanode40-sketch.github.io/accident_report/' },
-    { ik: 'evaluation', g: 2, t: 'evaluation',  ic: '⭐', ar: 'تقييم السائقين',      en: 'Driver Evaluation', url: 'https://hanode40-sketch.github.io/OP/' },
+    { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة',         en: 'Violation Report',  url: 'https://op.nwbus.sa/violation/' },
+    { ik: 'fines', g: 2, t: '', ext: 1, ic: '🚦', ar: 'نظام المخالفات المرورية', en: 'Traffic Violations', url: 'https://op.nwbus.sa/fines/' },
+    { ik: 'accident', g: 2, t: 'accident',    ic: '🚨', ar: 'تقرير حادث',          en: 'Accident Report',   url: 'https://op.nwbus.sa/accident_report/' },
+    { ik: 'evaluation', g: 2, t: 'evaluation',  ic: '⭐', ar: 'تقييم السائقين',      en: 'Driver Evaluation', url: 'https://op.nwbus.sa/OP/' },
     // السجلات: نفس صلاحية البرنامج، وتفتح تبويب السجل مباشرة (#log)
-    { ik: 'logV', g: 4, t: 'violation',   log: 1, ic: '🗂️', ar: 'سجل المحاضر',    en: 'Violation Log',     url: 'https://hanode40-sketch.github.io/violation/#log' },
-    { ik: 'logA', g: 4, t: 'accident',    log: 1, ic: '📂', ar: 'سجل تقارير الحوادث', en: 'Accident Log',   url: 'https://hanode40-sketch.github.io/accident_report/#log' },
-    { ik: 'logE', g: 4, t: 'evaluation',  log: 1, ic: '📋', ar: 'سجل التقييمات',  en: 'Evaluation Log',    url: 'https://hanode40-sketch.github.io/OP/#log' },
-    { ik: 'logS', g: 4, t: 'trip',        log: 1, ic: '🛠️', ar: 'سجل حافلات الإسناد', en: 'Support Bus Log', url: 'https://hanode40-sketch.github.io/trip/#log' },
-    { ik: 'logH', g: 4, t: 'shift',       log: 1, ic: '🔄', ar: 'سجل التسليمات',      en: 'Handover Log',       url: 'https://hanode40-sketch.github.io/shift_handover/#log' },
+    { ik: 'logV', g: 4, t: 'violation',   log: 1, ic: '🗂️', ar: 'سجل المحاضر',    en: 'Violation Log',     url: 'https://op.nwbus.sa/violation/#log' },
+    { ik: 'logA', g: 4, t: 'accident',    log: 1, ic: '📂', ar: 'سجل تقارير الحوادث', en: 'Accident Log',   url: 'https://op.nwbus.sa/accident_report/#log' },
+    { ik: 'logE', g: 4, t: 'evaluation',  log: 1, ic: '📋', ar: 'سجل التقييمات',  en: 'Evaluation Log',    url: 'https://op.nwbus.sa/OP/#log' },
+    { ik: 'logS', g: 4, t: 'trip',        log: 1, ic: '🛠️', ar: 'سجل حافلات الإسناد', en: 'Support Bus Log', url: 'https://op.nwbus.sa/trip/#log' },
+    { ik: 'logH', g: 4, t: 'shift',       log: 1, ic: '🔄', ar: 'سجل التسليمات',      en: 'Handover Log',       url: 'https://op.nwbus.sa/shift_handover/#log' },
     { ik: 'staff', g: 3, t: 'staff', ic: '🧑‍💼', ar: 'إدارة موظفي التشغيل', en: 'Operations Staff', url: HOME_URL + 'staff.html' },
     { ik: 'att', g: 3, t: 'staff', ic: '📸', ar: 'إثبات الدوام', en: 'Attendance Proof', url: HOME_URL + 'attendance.html' },
     { ik: 'performance', g: 3, t: 'performance', ic: '📊', ar: 'أداء الموظفين',       en: 'Staff Performance', url: HOME_URL + 'performance.html' },

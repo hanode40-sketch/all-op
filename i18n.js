@@ -3,7 +3,7 @@
  *  للبرامج اللي ما لها ترجمة داخلية: يترجم نصوص الصفحة للإنجليزي حسب اختيار اللغة (hubLang)
  *  ويرجعها للعربي — ويتابع أي محتوى يتغير في الصفحة.
  *
- *  <script src="https://hanode40-sketch.github.io/all-op/i18n.js"></script>
+ *  <script src="https://op.nwbus.sa/all-op/i18n.js"></script>
  *  <script>NWI18N.add({ 'نص عربي': 'English text', ... }, [[/^(\d+) غرفة$/, '$1 rooms']]);</script>
  *
  *  عنصر ما يتترجم: class="notranslate" أو data-noi18n

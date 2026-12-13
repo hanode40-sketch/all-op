@@ -7,7 +7,7 @@
 (function () {
   var AUTH_URL = 'https://script.google.com/macros/s/AKfycbweMNQs14aIiDJ-yH9yu3KXubnfsrtFnuC58eIryvWUwLe6kB_-cA_p6a6TRazK--Ft/exec';
   var LOGIN_TOOL = 'الدخول';
-  var HOME = 'https://hanode40-sketch.github.io/all-op/';
+  var HOME = 'https://op.nwbus.sa/all-op/';
 
   var TOOLS = {
     'تسليم الوردية':  { c:'#f59e0b', en:'Shift Handover' },

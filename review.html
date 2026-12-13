@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>try{var t=localStorage.getItem('nwTheme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script src="https://hanode40-sketch.github.io/all-op/auth.js" data-tool="review"></script>
+<script src="https://op.nwbus.sa/all-op/auth.js" data-tool="review"></script>
 <script src="i18n.js"></script>
 <script src="i18n/common.js"></script>
 <script src="i18n/review.js"></script>
@@ -383,7 +383,7 @@ async function tripData() {
   try { const c = JSON.parse(localStorage.getItem('nwTripData2') || 'null'); if (c && Date.now() - c.at < 12 * H) return c.m; } catch (e) {}
   const m = {};
   try {
-    const tx = await (await fetch('https://hanode40-sketch.github.io/trip/', { cache:'no-cache' })).text();
+    const tx = await (await fetch('https://op.nwbus.sa/trip/', { cache:'no-cache' })).text();
     const x = tx.match(/const TRIP_DATA=(\[[\s\S]*?\]);\s*\n/);
     if (x) JSON.parse(x[1]).forEach(t => { const o = { code:cN(t[0]), from:t[1], to:(t[6] && t[6].end) || t[2], dep:t[3] }; m[cN(t[0])] = o; const f = cParts(t[0])[0]; if (f && !m[f]) m[f] = o; });
     try { localStorage.setItem('nwTripData2', JSON.stringify({ at:Date.now(), m })); } catch (e) {}

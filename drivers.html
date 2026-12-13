@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>try{var t=localStorage.getItem('nwTheme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script src="https://hanode40-sketch.github.io/all-op/auth.js" data-tool="drivers"></script>
+<script src="https://op.nwbus.sa/all-op/auth.js" data-tool="drivers"></script>
 <script src="i18n.js" data-nobtn></script>
 <script src="i18n/common.js"></script>
 <script src="i18n/drivers.js?v=20261129b"></script>
@@ -356,7 +356,7 @@ async function loadTrips() {
   if (Object.keys(TRIP_END).length) return;
   try { const c = JSON.parse(localStorage.getItem('nwTripEnd') || 'null'); if (c && Date.now() - c.at < 12 * 3600e3) { TRIP_END = c.m; return; } } catch (e) {}
   try {
-    const tx = await (await fetch('https://hanode40-sketch.github.io/trip/', { cache: 'no-cache' })).text();
+    const tx = await (await fetch('https://op.nwbus.sa/trip/', { cache: 'no-cache' })).text();
     const m = tx.match(/const TRIP_DATA=(\[[\s\S]*?\]);\s*\n/);
     if (m) JSON.parse(m[1]).forEach(t => {
       const end = t[6] && t[6].end ? t[6].end : t[2];
@@ -1091,7 +1091,7 @@ $('impFile').onchange = async () => {
     if (iId < 0 || iName < 0 || iSt < 0) return alert(t_('impBad'));
     // الجوالات من برنامج مسار الرحلة (إن وُجدت)
     let mob = {};
-    try { const tx = await (await fetch('https://hanode40-sketch.github.io/trip/')).text(); const m = tx.match(/const DRIVER_DATA=(\[[\s\S]*?\]);/); if (m) JSON.parse(m[1]).forEach(d => { mob[String(d[0])] = String(d[3] || ''); }); } catch (e) {}
+    try { const tx = await (await fetch('https://op.nwbus.sa/trip/')).text(); const m = tx.match(/const DRIVER_DATA=(\[[\s\S]*?\]);/); if (m) JSON.parse(m[1]).forEach(d => { mob[String(d[0])] = String(d[3] || ''); }); } catch (e) {}
     const out = rows.slice(1).filter(r => r[iId] && r[iName]).map(r => { const id = String(r[iId]).replace(/\D/g, ''); return [id, String(r[iEmp] ?? '').replace(/\D/g, ''), String(r[iName]).trim(), String(r[iNat] || '').trim(), normSt(r[iSt]), normDep(r[iDep]), '', mob[id] || '', iCard > -1 ? xlDate(r[iCard]) : '']; });
     if (!confirm(t_('impAsk')(out.length))) return;
     const j = await NWAuth.call('driversImport', { rows: out });

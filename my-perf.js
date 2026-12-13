@@ -11,13 +11,13 @@
       ME = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var mName = function (m) { var p = String(m).split('-'); return (EN ? ME : MA)[+p[1] - 1] || m; };
   var K = [
-    ['ho', '🔄', 'تسليم الوردية في الوقت', 'Handovers on time', 'https://hanode40-sketch.github.io/shift_handover/',
+    ['ho', '🔄', 'تسليم الوردية في الوقت', 'Handovers on time', 'https://op.nwbus.sa/shift_handover/',
       function (x) { return L((x[1] - x[0]) + ' تسليم تأخّر عن نهاية الوردية — سلّم قبل نهايتها بـ 15 دقيقة', (x[1] - x[0]) + ' handover(s) after the shift ended — hand over 15 minutes before the end'); }],
-    ['tk', '✅', 'المهام في وقتها', 'Tasks on time', 'https://hanode40-sketch.github.io/tasks/',
+    ['tk', '✅', 'المهام في وقتها', 'Tasks on time', 'https://op.nwbus.sa/tasks/',
       function (x) { return L((x[1] - x[0]) + ' مهمة تأخرت عن موعدها — ابدأ بالعاجلة وأنجزها قبل الموعد', (x[1] - x[0]) + ' task(s) past due — start with urgent ones and finish before the deadline'); }],
-    ['ck', '📋', 'القائمة اليومية', 'Daily checklist', 'https://hanode40-sketch.github.io/tasks/',
+    ['ck', '📋', 'القائمة اليومية', 'Daily checklist', 'https://op.nwbus.sa/tasks/',
       function (x) { return L((x[1] - x[0]) + ' بند من القائمة اليومية ما تعلّم — علّمها أول بأول من برنامج المهام', (x[1] - x[0]) + ' checklist item(s) not marked — tick them as you go in Tasks'); }],
-    ['rt', '🚌', 'إرسال المسارات قبل الموعد', 'Routes sent on time', 'https://hanode40-sketch.github.io/trip/',
+    ['rt', '🚌', 'إرسال المسارات قبل الموعد', 'Routes sent on time', 'https://op.nwbus.sa/trip/',
       function (x) { return L((x[1] - x[0]) + ' مسار انرسل بعد موعد الإرسال — تابع «لم يُرسل» في لوحة الإرسال', (x[1] - x[0]) + ' route(s) sent after the deadline — watch “Not sent” on the board'); }]
   ];
   var col = function (p) { return p >= 90 ? '#16a34a' : p >= 75 ? '#d97706' : '#dc2626'; };

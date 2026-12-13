@@ -8,10 +8,10 @@
  ******************************************************************/
 (function () {
   var TASKS_URL = 'https://script.google.com/macros/s/AKfycbzd8yDSxYL_Qt4JLaaTpqRG4IOAkhuGTx9mY98NevDqseiTyOmSWfZpIr9YOTxy51iVvQ/exec';
-  var TASKS_PAGE = 'https://hanode40-sketch.github.io/tasks/';
+  var TASKS_PAGE = 'https://op.nwbus.sa/tasks/';
   var REFRESH_MS = 5 * 60 * 1000;
   var VIOL_URL = 'https://script.google.com/macros/s/AKfycbynHzaInTH3aul1LCv2_w6FkEZ0_r-24P9Tw5P8WuhNqgHI-8H5yuU8tOl1Uko3OVl4Ag/exec';
-  var VIOL_PAGE = 'https://hanode40-sketch.github.io/violation/';
+  var VIOL_PAGE = 'https://op.nwbus.sa/violation/';
   var VC = null;   // عدد المحاضر حسب الحالة
 
   var T = {
