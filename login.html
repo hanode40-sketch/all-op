@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3d5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أدوات التشغيل">
 <title>تسجيل الدخول · أدوات التشغيل</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -219,6 +225,19 @@
     $('op').value = $('np').value = $('np2').value = '';
     setTimeout(() => { $('toLogin').click(); $('u').value = username; $('p').value = ''; $('p').focus(); }, 1500);
   });
+</script>
+<script>
+(function(){
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  var st=matchMedia('(display-mode: standalone)').matches||navigator.standalone; if(st) return;
+  var b=document.createElement('button'); b.type='button'; b.id='nwInst';
+  b.textContent='📲 تثبيت التطبيق على الجوال';
+  b.style.cssText='display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;border:0;border-radius:999px;padding:11px 20px;background:#f47b20;color:#fff;font:700 15px Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer';
+  document.body.appendChild(b); var d=null;
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); d=e; b.style.display='block'; });
+  b.onclick=function(){ if(!d) return; d.prompt(); d.userChoice.finally(function(){ d=null; b.style.display='none'; }); };
+  window.addEventListener('appinstalled',function(){ b.style.display='none'; });
+})();
 </script>
 </body>
 </html>
