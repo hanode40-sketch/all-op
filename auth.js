@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://hanode40-sketch.github.io/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-12.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-13.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -940,7 +940,7 @@
   // سبب التأخير (دخول بعد بداية الوردية بأكثر من ساعة) أو الخروج المبكر (قبل النهاية بأكثر من 15 دقيقة)
   function attNeedReason(out, en) {
     var now = Date.now(), c = api.att || {};
-    if (!out) { var pk = attPick(now, c.shifts, attShow.sid), late = pk ? Math.round((now - pk.start) / 60000) : 0; if (late <= 60) return '';
+    if (!out) { if (!attShow.sid) return ''; var pk = attPick(now, c.shifts, attShow.sid), late = pk ? Math.round((now - pk.start) / 60000) : 0; if (late <= 60) return '';
       return '<div class="nwatt-rs">⏱ ' + (en ? 'You are ' + attDur(late, en) + ' late for your shift — why?' : 'متأخر عن بداية ورديتك ' + attDur(late, en) + ' — وش السبب؟') + attReasonHtml(ATT_R_LATE, en) + '</div>'; }
     var end = c.shiftEnd || now;
     if (attShow.osid) { var it = attInT(), op = it ? attPick(it, c.shifts, attShow.osid) : null; if (op) end = op.end; }
@@ -958,13 +958,14 @@
       (cur ? '' : '<option value="">' + esc(c.shiftName || '—') + '</option>') +
       L.map(function (s) { return '<option value="' + esc(s.id) + '"' + (cur && s.id === cur.id ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.start) + ' – ' + esc(s.end) + ')</option>'; }).join('') + '</select>';
   }
-  // اختيار الوردية في شاشة الدخول (تنختار تلقائياً — ويقدر يغيّرها لو غلط)
+  // اختيار الوردية في شاشة الدخول: تبدأ فاضية والموظف لازم يختار ورديته بنفسه (لو فيه وردية وحدة بس تنختار تلقائياً)
   function attShiftSel(en) {
-    var c = api.att || {}, L = c.shifts && c.shifts.length ? c.shifts : ATT_SH_DEF, pk = attPick(Date.now(), L);
-    attShow.sid = pk ? pk.id : '';
+    var c = api.att || {}, L = c.shifts && c.shifts.length ? c.shifts : ATT_SH_DEF;
+    attShow.sid = L.length === 1 ? L[0].id : '';
     if (L.length < 2) return '';
-    return '<label class="nwatt-lb">' + (en ? 'Your shift' : 'ورديتك') + '</label><select class="nwatt-in" data-sh style="margin-bottom:12px">' +
-      L.map(function (s) { return '<option value="' + esc(s.id) + '"' + (pk && s.id === pk.id ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.start) + ' – ' + esc(s.end) + ')</option>'; }).join('') + '</select>';
+    return '<label class="nwatt-lb">' + (en ? 'Your shift' : 'ورديتك') + ' <span style="color:#dc2626">*</span></label><select class="nwatt-in" data-sh style="margin-bottom:12px">' +
+      '<option value="" selected>' + (en ? '— Choose your shift —' : '— اختر ورديتك —') + '</option>' +
+      L.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (' + esc(s.start) + ' – ' + esc(s.end) + ')</option>'; }).join('') + '</select>';
   }
   function attHide() { if (ATT_BOX) { ATT_BOX.remove(); ATT_BOX = null; document.documentElement.style.overflow = ''; } }
   function attShow(type) {
@@ -993,10 +994,12 @@
     var q = function (s) { return b.querySelector(s); }, inp = q('input[type=file]'), img = q('.nwatt-img'), shot = null;
     var oSel = q('[data-osh]'); if (oSel) oSel.onchange = function () { var cur = (((api.att || {}).shifts || []).filter(function (s) { return s.name === (api.att || {}).shiftName; })[0] || {}).id;
       attShow.osid = oSel.value && oSel.value !== cur ? oSel.value : ''; q('[data-rsbox]').innerHTML = attNeedReason(out, en); };
-    var shSel = q('[data-sh]'); if (shSel) shSel.onchange = function () { attShow.sid = shSel.value; q('[data-rsbox]').innerHTML = attNeedReason(out, en); };
+    var shSel = q('[data-sh]'); if (shSel) shSel.onchange = function () { attShow.sid = shSel.value; shSel.style.borderColor = ''; err(''); q('[data-rsbox]').innerHTML = attNeedReason(out, en); };
     function err(m) { var e = q('.nwatt-err'); e.innerHTML = m || ''; e.style.display = m ? 'block' : 'none'; }
     b.addEventListener('click', function (e) {
       var t = e.target.closest('[data-a]'); if (!t) return; var a = t.getAttribute('data-a');
+      // لازم يختار ورديته قبل التصوير / الإرسال
+      if ((a === 'cam' || a === 'chk' || a === 'send') && !out && q('[data-sh]') && !attShow.sid) { err(en ? 'Choose your shift first' : 'اختر ورديتك أول'); var ss = q('[data-sh]'); ss.focus(); ss.style.borderColor = '#dc2626'; return; }
       if (a === 'cam') { err(''); inp.value = ''; inp.click(); }
       else if (a === 'x') attHide();
       else if (a === 'so') { if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); }
