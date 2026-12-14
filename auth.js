@@ -14,7 +14,7 @@
   var HOME_URL  = 'https://op.nwbus.sa/all-op/';
   var KEY = 'nw_auth_v1';
   var IDLE_KEY = 'nw_last_active';
-  var AUTH_VERSION = '2026-12-13.4';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
+  var AUTH_VERSION = '2026-12-14.1';   // غيّره عند كل تعديل على هذا الملف (يجبر الأجهزة على التحديث)
   var IDLE_MS = 2 * 60 * 60 * 1000;   // يقفل بعد ساعتين بدون أي نشاط (غيّر الرقم 2 لتغيير المدة)
 
   /* ===== ألوان موحدة لكل البرامج (نهاري / ليلي) — أي برنامج يستخدم var(--nw-...) ياخذ نفس الشكل ===== */
@@ -244,11 +244,19 @@
       var ck = 'nwDrv1', c = null;
       try { c = JSON.parse(sessionStorage.getItem(ck) || 'null'); } catch (e) {}
       if (c && Date.now() - c.at < 30 * 60 * 1000 && c.u === user.u) return (api._drvP = Promise.resolve(c.d));
-      api._drvP = api.call('driversBasic', {}).then(function (j) {
-        if (!j || !j.ok) { api._drvP = null; if (j && j.error === 'AUTH') showExpired(); return []; }
-        try { sessionStorage.setItem(ck, JSON.stringify({ at: Date.now(), u: user.u, d: j.drivers })); } catch (e) {}
-        return j.drivers;
-      }).catch(function () { api._drvP = null; return []; });
+      // تعذّر التحميل (شبكة الجوال ضعيفة أو الخادم مشغول) → نعيد المحاولة 4 مرات بدل ما تظل الأسماء أرقام إقامة
+      var tryOnce = function (n) {
+        return api.call('driversBasic', {}).then(function (j) {
+          if (j && j.error === 'AUTH') { showExpired(); return null; }
+          if (!j || !j.ok || !j.drivers || !j.drivers.length) throw new Error('drv');
+          try { sessionStorage.setItem(ck, JSON.stringify({ at: Date.now(), u: user.u, d: j.drivers })); } catch (e) {}
+          return j.drivers;
+        }).catch(function (e) {
+          if (n >= 4) return null;
+          return new Promise(function (r) { setTimeout(r, 2000 * (n + 1)); }).then(function () { return tryOnce(n + 1); });
+        });
+      };
+      api._drvP = tryOnce(0).then(function (L) { if (!L) { api._drvP = null; return []; } return L; });
       return api._drvP;
     },
     isAuthError: function (res) { return !!res && res.error === 'AUTH'; },
