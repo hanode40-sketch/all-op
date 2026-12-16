@@ -488,8 +488,9 @@ a.card.csx .arrow{transform:rotate(-90deg)}
   }
   upd(); groups(); att(); icons(); setInterval(upd,20000);
   // الشريط العلوي: يصغر لما تنزل، وملخص الوردية يطلع فيه لما تختفي بطاقة الوردية
-  (function(){ var top=document.querySelector('.top'), hero=document.querySelector('.hero'), on=false;
-    function chk(){ var v=hero?hero.getBoundingClientRect().bottom<(top.offsetHeight+4):window.scrollY>60; if(v!==on){ on=v; top.classList.toggle('stuck',v); } }
+  // ملاحظة: الشريط يصغر لما يثبت فيتحرك المحتوى لفوق — نستخدم ارتفاعه الأصلي + هامش (hysteresis) عشان ما يرمش بين الحالتين عند نقطة الحد
+  (function(){ var top=document.querySelector('.top'), hero=document.querySelector('.hero'), on=false, H0=top.offsetHeight;
+    function chk(){ if(!on) H0=top.offsetHeight; var v=hero?hero.getBoundingClientRect().bottom<(H0+(on?70:4)):window.scrollY>(on?30:60); if(v!==on){ on=v; top.classList.toggle('stuck',v); } }
     window.addEventListener('scroll',chk,{passive:true}); window.addEventListener('resize',chk); chk(); })();
   var n=0, t=setInterval(function(){ upd(); groups(); att(); icons(); if(++n>20) clearInterval(t); },250);  // بعد ما يجهز auth.js
   new MutationObserver(function(){ upd(); att(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
