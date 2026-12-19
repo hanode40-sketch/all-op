@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>try{var t=localStorage.getItem('nwTheme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script src="https://op.nwbus.sa/all-op/auth.js" data-tool="reports"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2c4a7a">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>التقارير · أدوات التشغيل</title>
+<style>
+  :root{--navy:#1f3f7a;--ink:#0f172a;--muted:#64748b;--line:#e5e7eb;--soft:#f8fafc;--card:#fff;
+    --c1:#e8780a;--c2:#3fb0a7;--c3:#2c3e50;--c4:#7c3aed;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
+  html[data-theme=dark]{--ink:#e5e7eb;--muted:#94a3b8;--line:#334155;--soft:#0f172a;--card:#1e293b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;color:var(--ink);background:#eef1f5;min-height:100vh;padding:16px 14px 60px}
+  html[data-theme=dark] body{background:#0b1220}
+  .wrap{max-width:none;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .top h1{margin:0;font-size:20px;color:var(--navy)} html[data-theme=dark] .top h1{color:#93c5fd}
+  .top .dt{font-size:13px;color:var(--muted)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+  .filters input,.filters select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+  .q{font:inherit;font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+  .q.on{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a}
+  .btn{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--navy);color:#fff}
+  .btn.light{background:#e2e8f0;color:#1e293b}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+  .kpi{border-radius:6px;padding:16px 18px;color:#fff;position:relative;overflow:hidden;min-height:96px}
+  .kpi b{display:block;font-size:32px;line-height:1.1;margin-bottom:6px}
+  .kpi span{font-size:14px;opacity:.95}
+  .kpi small{display:block;font-size:12px;opacity:.85;margin-top:4px}
+  .kpi i{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);font-size:54px;opacity:.18;font-style:normal}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;min-width:0}
+  .panel h2{margin:0 0 10px;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  html[data-theme=dark] .panel h2{color:#93c5fd}
+  .panel h2 small{font-size:12px;color:var(--muted);font-weight:500}
+  .panel h2 .btn{margin-inline-start:auto;font-size:12px;padding:6px 10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+  th{background:var(--soft);color:var(--muted);font-weight:700;position:sticky;top:0;cursor:pointer}
+  td.n,th.n{text-align:center}
+  tr:hover td{background:rgba(59,130,246,.05)}
+  .bar{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;min-width:80px} .bar i{display:block;height:100%;border-radius:4px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+  .g{background:#dcfce7;color:#166534}.r{background:#fee2e2;color:#991b1b}.y{background:#fef3c7;color:#92400e}.s{background:#e2e8f0;color:#334155}
+  .msg{text-align:center;padding:30px;color:var(--muted)} .msg.err{color:var(--bad);font-weight:700}
+  .note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+  @media print{.tabs,.filters,.btn,.nws{display:none!important} body{background:#fff;padding:0} .panel,.top{border:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div><h1>📑 التقارير</h1><div class="dt" id="rDt"></div></div><div id="nw-top-menu"></div></header>
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-r="route">🚌 مسار الرحلة والإرسال</button>
+    <button class="tab" data-r="capt">📍 تسجيلات الكباتن</button>
+    <button class="tab" data-r="fines">🚦 المخالفات المرورية</button>
+    <button class="tab" data-r="att">📸 إثبات الدوام</button>
+  </nav>
+  <div class="filters">
+    <label>من<input type="date" id="fFrom"></label>
+    <label>إلى<input type="date" id="fTo"></label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap" id="quick">
+      <button class="q" data-q="today">اليوم</button><button class="q" data-q="yest">أمس</button><button class="q" data-q="week">آخر 7 أيام</button>
+      <button class="q" data-q="month">هذا الشهر</button><button class="q" data-q="last">الشهر الماضي</button>
+    </div>
+    <button class="btn" id="go">عرض</button>
+    <button class="btn light" id="print">🖨️ طباعة / PDF</button>
+  </div>
+  <div id="out"><div class="msg">جاري التحميل...</div></div>
+</div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const FINES_API='https://script.google.com/macros/s/AKfycbyhMGws-oWKytVX3_tG_C9SsEwvf6cyLzCJmuiRpm4OyCS3xYcoFmjFfxuRcOrNDTmxfw/exec';
+  const pad=n=>String(n).padStart(2,'0'), ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const pct=(a,b)=>b?Math.round(a*1000/b)/10:0, nf=n=>Number(n||0).toLocaleString('en-US');
+  let R=(location.hash||'#route').slice(1); if(!['route','capt','fines','att'].includes(R)) R='route';
+  const now=new Date(); $('rDt').textContent=now.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'})+' · '+now.toLocaleDateString('ar-SA',{year:'numeric',month:'2-digit',day:'2-digit'});
+  function setQ(q){ const d=new Date(); let a=new Date(d), b=new Date(d);
+    if(q==='yest'){ a.setDate(d.getDate()-1); b=new Date(a); } else if(q==='week'){ a.setDate(d.getDate()-6); }
+    else if(q==='month'){ a=new Date(d.getFullYear(),d.getMonth(),1); } else if(q==='last'){ a=new Date(d.getFullYear(),d.getMonth()-1,1); b=new Date(d.getFullYear(),d.getMonth(),0); }
+    $('fFrom').value=ymd(a); $('fTo').value=ymd(b); document.querySelectorAll('.q').forEach(x=>x.classList.toggle('on',x.dataset.q===q)); }
+  setQ('week');
+  $('quick').onclick=e=>{ const b=e.target.closest('[data-q]'); if(b){ setQ(b.dataset.q); load(); } };
+  $('go').onclick=()=>{ document.querySelectorAll('.q').forEach(x=>x.classList.remove('on')); load(); };
+  $('print').onclick=()=>window.print();
+  $('tabs').onclick=e=>{ const b=e.target.closest('[data-r]'); if(b){ R=b.dataset.r; history.replaceState(null,'','#'+R); load(); } };
+  window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h&&h!==R&&['route','capt','fines','att'].includes(h)){ R=h; load(); } });
+
+  const kpi=(v,l,c,ic,sub)=>`<div class="kpi" style="background:${c}"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}<i>${ic}</i></div>`;
+  const bar=(p,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%;background:${c}"></i></div>`;
+  const pill=(p,good=90,ok=70)=>`<span class="pill ${p>=good?'g':p>=ok?'y':'r'}">${p}%</span>`;
+  let SEQ=0;
+  // جدول قابل للترتيب والتصدير: cols=[[عنوان, دالة, رقمي؟]]
+  function table(id,title,sub,cols,rows){
+    const T=window.__T=window.__T||{}; T[id]={title,cols,rows};
+    return `<div class="panel"><h2>${title}${sub?` <small>${sub}</small>`:''}<button class="btn light" data-xl="${id}">⬇️ Excel</button></h2>
+      <div class="tw"><table data-t="${id}"><thead><tr>${cols.map((c,i)=>`<th class="${c[2]?'n':''}" data-s="${i}">${c[0]}</th>`).join('')}</tr></thead>
+      <tbody>${rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]?'n':''}">${c[3]?c[3](r):esc(c[1](r))}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="n" style="color:var(--muted)">ما فيه بيانات في هالفترة</td></tr>`}</tbody></table></div></div>`;
+  }
+  document.addEventListener('click',e=>{
+    const th=e.target.closest('th[data-s]'); if(th){ const tb=th.closest('table'), id=tb.dataset.t, T=window.__T[id], i=+th.dataset.s, c=T.cols[i], dir=th.dataset.d==='1'?-1:1;
+      T.rows.sort((a,b)=>{ const x=c[1](a), y=c[1](b); return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ar'))*dir; });
+      tb.querySelectorAll('th').forEach(x=>delete x.dataset.d); th.dataset.d=dir===1?'1':'0';
+      tb.querySelector('tbody').innerHTML=T.rows.map(r=>`<tr>${T.cols.map(c=>`<td class="${c[2]?'n':''}">${c[3]?c[3](r):esc(c[1](r))}</td>`).join('')}</tr>`).join(''); return; }
+    const xl=e.target.closest('[data-xl]'); if(xl) exportXl(xl.dataset.xl);
+  });
+  async function exportXl(id){ const T=window.__T[id]; if(!T) return;
+    if(!window.XLSX){ await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }).catch(()=>{}); }
+    const aoa=[T.cols.map(c=>c[0])].concat(T.rows.map(r=>T.cols.map(c=>c[1](r))));
+    if(window.XLSX){ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!views']=[{RTL:true}]; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'تقرير'); XLSX.writeFile(wb,T.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim()+'_'+$('fFrom').value+'_'+$('fTo').value+'.xlsx'); }
+    else { const csv='\ufeff'+aoa.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=T.title+'.csv'; a.click(); }
+  }
+  const days=(o)=>Object.keys(o||{}).sort();
+  let DRV=null; async function names(){ if(DRV) return DRV; DRV={}; try{ const L=await NWAuth.drivers(); (L||[]).forEach(r=>{ if(Array.isArray(r)) DRV[String(r[0])]={name:r[2]||'',nat:r[3]||''}; }); }catch(_){} return DRV; }
+
+  async function load(){
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.r===R));
+    const from=$('fFrom').value, to=$('fTo').value, my=++SEQ; $('out').innerHTML='<div class="msg">⏳ جاري تجهيز التقرير...</div>';
+    try{
+      let h='';
+      if(R==='fines') h=await rFines(from,to);
+      else { const j=await NWAuth.call('rptGet',{kind:R,from,to}); if(!j||!j.ok) throw new Error(j&&j.error==='FORBIDDEN'?'التقارير للمدراء والإدارة فقط':j&&j.error==='RANGE'?'الفترة طويلة — أقصى شي 3 شهور':(j&&j.error)||'خطأ');
+        h=R==='route'?rRoute(j):R==='capt'?await rCapt(j):rAtt(j); h+=`<div class="note">آخر تحديث للبيانات: ${esc(j.at)} (تتحدث كل 10 دقائق)</div>`; }
+      if(my===SEQ) $('out').innerHTML=h;
+    }catch(e){ if(my===SEQ) $('out').innerHTML=`<div class="msg err">⚠️ ${esc(e.message||e)}</div>`; }
+  }
+
+  /* ---- 1) مسار الرحلة والإرسال ---- */
+  function rRoute(j){ const D=j.days||{}, ds=days(D); let T={trips:0,caps:0,route:0,early:0,card:0};
+    ds.forEach(d=>Object.keys(T).forEach(k=>T[k]+=D[d][k]||0));
+    const pR=pct(T.route,T.caps), pE=pct(T.early,T.route), pC=pct(T.card,T.caps);
+    let h=`<div class="kpis">${kpi(pR+'%','نسبة الكباتن اللي انرسل لهم المسار','var(--c1)','📤',nf(T.route)+' من '+nf(T.caps)+' كابتن')}
+      ${kpi(pE+'%','انرسل قبل يوم الرحلة','var(--c2)','⏱️',nf(T.early)+' مسار')}
+      ${kpi(pC+'%','انبلغوا برقم الحافلة','var(--c3)','🚌',nf(T.card)+' كابتن')}
+      ${kpi(nf(T.trips),'رحلات في الروستر','var(--c4)','🗓️',ds.length+' يوم')}</div>`;
+    const rows=ds.map(d=>Object.assign({d},D[d]));
+    h+=table('rd','الإرسال حسب اليوم','',[['التاريخ',r=>r.d],['رحلات الروستر',r=>r.trips,1],['الكباتن',r=>r.caps,1],['انرسل المسار',r=>r.route,1],
+      ['نسبة المسار',r=>pct(r.route,r.caps),1,r=>pill(pct(r.route,r.caps))],['قبل يوم',r=>r.early,1],['انبلغ بالحافلة',r=>r.card,1],['نسبة الإبلاغ',r=>pct(r.card,r.caps),1,r=>pill(pct(r.card,r.caps))]],rows);
+    const B=Object.keys(j.by||{}).map(n=>Object.assign({n},j.by[n])).sort((a,b)=>b.route-a.route);
+    h+=table('rb','أداء المرحّلين في الإرسال','',[['المرحّل',r=>r.n],['رسائل المسار',r=>r.route,1],['منها قبل يوم',r=>r.early,1],['نسبة المبكر',r=>pct(r.early,r.route),1,r=>pill(pct(r.early,r.route),80,50)],['إبلاغ الحافلة',r=>r.card,1]],B);
+    return h; }
+
+  /* ---- 2) تسجيلات الكباتن (رابط جدول الرحلة) ---- */
+  async function rCapt(j){ const D=j.days||{}, ds=days(D), N=await names(); let T={trips:0,near:0,far:0,nogps:0,map:0,undo:0};
+    ds.forEach(d=>Object.keys(T).forEach(k=>T[k]+=D[d][k]||0)); const reg=T.near+T.far+T.nogps;
+    let h=`<div class="kpis">${kpi(nf(T.trips),'رحلات استخدم فيها الكابتن الرابط','var(--c3)','📱')}
+      ${kpi(pct(T.near,reg)+'%','تسجيلات عند المحطة ✅','var(--c2)','📍',nf(T.near)+' من '+nf(reg)+' تسجيل')}
+      ${kpi(nf(T.far),'تسجيلات بعيدة عن المحطة ⚠️','var(--c1)','🚩',nf(T.nogps)+' بدون موقع')}
+      ${kpi(nf(T.map),'فتح موقع بدون تسجيل','var(--c4)','🗺️',nf(T.undo)+' تراجع')}</div>`;
+    h+=table('cd','حسب اليوم','',[['التاريخ',r=>r.d],['رحلات',r=>r.trips,1],['✅ عند المحطة',r=>r.near,1],['⚠️ بعيد',r=>r.far,1],['❔ بدون موقع',r=>r.nogps,1],['فتح بدون تسجيل',r=>r.map,1],['↺ تراجع',r=>r.undo,1],
+      ['نسبة الصحيح',r=>pct(r.near,r.near+r.far+r.nogps),1,r=>pill(pct(r.near,r.near+r.far+r.nogps),70,40)]],ds.map(d=>Object.assign({d},D[d])));
+    const C=Object.keys(j.caps||{}).map(iq=>Object.assign({iq,name:(N[iq]||{}).name||'',nat:(N[iq]||{}).nat||''},j.caps[iq]));
+    C.forEach(c=>{ c.reg=c.near+c.far+c.nogps; c.ok=pct(c.near,c.reg); c.bad=c.far+c.nogps+c.map; });
+    C.sort((a,b)=>b.bad-a.bad);
+    h+=table('cc','الكباتن','مرتبة من الأكثر مخالفة للتسجيل',[['الكابتن',r=>r.name||'—'],['الإقامة',r=>r.iq],['الجنسية',r=>r.nat],['رحلات',r=>r.trips,1],['✅',r=>r.near,1],['⚠️ بعيد',r=>r.far,1],['❔ بدون موقع',r=>r.nogps,1],['فتح بدون تسجيل',r=>r.map,1],['↺',r=>r.undo,1],
+      ['الالتزام',r=>r.ok,1,r=>pill(r.ok,70,40)],['آخر استخدام',r=>r.last]],C);
+    return h; }
+
+  /* ---- 3) المخالفات المرورية (من نظام المخالفات) ---- */
+  async function rFines(from,to){
+    const body=NWAuth.attach({action:'bootstrap'}); const r=await fetch(FINES_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=await r.json();
+    if(!j.ok) throw new Error(j.message||j.error||'تعذر الاتصال بنظام المخالفات');
+    const V=(j.violations||[]).filter(v=>{ const d=String(v.dateG||'').slice(0,10); return d>=from&&d<=to; });
+    const act=V.filter(v=>v.status!=='ملغاة'), amt=act.reduce((s,v)=>s+(Number(v.amount)||0),0), seeAmt=act.some(v=>v.amount!==''&&v.amount!=null);
+    const by=k=>{ const o={}; act.forEach(v=>{ const x=v[k]||'—'; o[x]=(o[x]||0)+1; }); return o; }, doc=by('doc');
+    const ack=Object.keys(doc).filter(k=>/إقرار|أقر|تبصيم|ورقي/.test(k)).reduce((s,k)=>s+doc[k],0), obj=Object.keys(doc).filter(k=>/اعتراض|معترض/.test(k)).reduce((s,k)=>s+doc[k],0);
+    let h=`<div class="kpis">${kpi(nf(act.length),'عدد المخالفات','var(--c1)','🚦',V.length-act.length?(V.length-act.length)+' ملغاة':'')}
+      ${seeAmt?kpi(nf(amt)+' ر.س','إجمالي المبالغ','var(--c3)','💰'):''}
+      ${kpi(pct(ack,act.length)+'%','نسبة الإقرار / التوثيق','var(--c2)','✍️',nf(ack)+' مخالفة')}
+      ${kpi(nf(obj),'معترض عليها','var(--c4)','⚖️')}</div>`;
+    h+=`<div class="grid2">`+table('fd','حسب حالة التوثيق','',[['الحالة',r=>r.k],['العدد',r=>r.n,1],['النسبة',r=>pct(r.n,act.length),1,r=>pct(r.n,act.length)+'% '+bar(pct(r.n,act.length),'#3b82f6')]],Object.keys(doc).map(k=>({k,n:doc[k]})).sort((a,b)=>b.n-a.n))
+      +table('ft','أكثر أنواع المخالفات','',[['المخالفة',r=>r.k],['العدد',r=>r.n,1]],(o=>Object.keys(o).map(k=>({k,n:o[k]})).sort((a,b)=>b.n-a.n).slice(0,15))(by('descAr')))+`</div>`;
+    const P={}; act.forEach(v=>{ const k=v.iqama||v.name||'—'; const o=P[k]=P[k]||{iq:v.iqama||'',name:v.name||'',n:0,amt:0,ack:0,obj:0}; o.n++; o.amt+=Number(v.amount)||0; if(/إقرار|أقر|تبصيم|ورقي/.test(v.doc||'')) o.ack++; if(/اعتراض|معترض/.test(v.doc||'')) o.obj++; });
+    h+=table('fp','الكباتن الأكثر مخالفات','',[['الكابتن',r=>r.name],['الإقامة',r=>r.iq],['العدد',r=>r.n,1]].concat(seeAmt?[['المبلغ',r=>r.amt,1,r=>nf(r.amt)]]:[]).concat([['أقر',r=>r.ack,1],['اعترض',r=>r.obj,1]]),Object.values(P).sort((a,b)=>b.n-a.n));
+    return h+'<div class="note">المصدر: نظام المخالفات المرورية مباشرة — حسب تاريخ المخالفة.</div>'; }
+
+  /* ---- 4) إثبات الدوام ---- */
+  function rAtt(j){ const E=Object.keys(j.emps||{}).map(u=>Object.assign({u},j.emps[u])); let T={days:0,late:0,lateMin:0,early:0};
+    E.forEach(e=>{ T.days+=e.days; T.late+=e.late; T.lateMin+=e.lateMin; T.early+=e.early; e.lp=pct(e.days-e.late,e.days); e.sh=Object.keys(e.shifts||{}).sort((a,b)=>e.shifts[b]-e.shifts[a])[0]||''; });
+    let h=`<div class="kpis">${kpi(nf(E.length),'موظفين سجّلوا حضور','var(--c3)','👥')}
+      ${kpi(pct(T.days-T.late,T.days)+'%','نسبة الحضور في الوقت','var(--c2)','✅',nf(T.days)+' يوم دوام')}
+      ${kpi(nf(T.late),'مرات التأخير','var(--c1)','⏰',nf(T.lateMin)+' دقيقة')}
+      ${kpi(nf(T.early),'مرات الخروج المبكر','var(--c4)','🚪')}</div>`;
+    const G={}; E.forEach(e=>{ const g=e.garage||'غير محدد', o=G[g]=G[g]||{g,emps:0,days:0,late:0,early:0}; o.emps++; o.days+=e.days; o.late+=e.late; o.early+=e.early; });
+    h+=table('ag','حسب الكراج','',[['الكراج',r=>r.g],['الموظفين',r=>r.emps,1],['أيام الدوام',r=>r.days,1],['التأخير',r=>r.late,1],['الخروج المبكر',r=>r.early,1],['الالتزام',r=>pct(r.days-r.late,r.days),1,r=>pill(pct(r.days-r.late,r.days))]],Object.values(G).sort((a,b)=>b.emps-a.emps));
+    h+=table('ae','الموظفين','',[['الموظف',r=>r.name||r.u],['الصلاحية',r=>r.role],['الكراج',r=>r.garage],['الوردية الغالبة',r=>r.sh],['أيام الدوام',r=>r.days,1],['التأخير (مرات)',r=>r.late,1],['دقائق التأخير',r=>r.lateMin,1],['خروج مبكر',r=>r.early,1],['دقائق الخروج المبكر',r=>r.earlyMin,1],
+      ['الالتزام',r=>r.lp,1,r=>pill(r.lp)]],E.sort((a,b)=>b.late-a.late||b.lateMin-a.lateMin));
+    return h+'<div class="note">التأخير = الدخول بعد بداية الوردية حسب البصمة (التأخيرات المرفوضة في الاعتماد ما تنحسب). الخروج المبكر = البصمة قبل نهاية الوردية.</div>'; }
+
+  (function wait(){ if(window.NWAuth&&NWAuth.call&&NWAuth.user) load(); else setTimeout(wait,200); })();
+})();
+</script>
+</body>
+</html>

@@ -387,6 +387,12 @@
     { ik: 'performance', g: 3, t: 'performance', ic: '📊', ar: 'أداء الموظفين',       en: 'Staff Performance', url: HOME_URL + 'performance.html' },
     { ik: 'stats', g: 3, t: 'stats',       ic: '📈', ar: 'إحصائيات العمل',      en: 'Work Statistics',   url: HOME_URL + 'stats.html' },
     { ik: 'kpi', g: 3, t: 'kpi',         ic: '🎯', ar: 'المؤشرات التشغيلية',  en: 'Operational KPIs',  url: HOME_URL + 'kpi.html' },
+    // التقارير: للمدراء والإدارة فقط
+    { ik: 'reports', g: 3, t: 'reports', adm: 1, ic: '📑', ar: 'التقارير', en: 'Reports', url: HOME_URL + 'reports.html', grp: 1,
+      sub: [{ ic: '🚌', ar: 'مسار الرحلة والإرسال', en: 'Trip Route & Sending', url: HOME_URL + 'reports.html#route', main: 1 },
+            { ic: '📍', ar: 'تسجيلات الكباتن', en: 'Captain Check-ins', url: HOME_URL + 'reports.html#capt' },
+            { ic: '🚦', ar: 'المخالفات المرورية', en: 'Traffic Violations', url: HOME_URL + 'reports.html#fines' },
+            { ic: '📸', ar: 'إثبات الدوام', en: 'Attendance', url: HOME_URL + 'reports.html#att' }] },
     { ik: 'review', g: 3, t: 'review',      ic: '🔎', ar: 'مراجعة البيانات',     en: 'Data Review',       url: HOME_URL + 'review.html' },
     // الإعدادات: للمدير فقط
     { ik: 'settings', g: 5, t: '', adm: 1, ic: '⚙️', ar: 'الإعدادات',           en: 'Settings',          url: HOME_URL + 'settings.html' }
