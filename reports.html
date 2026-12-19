@@ -185,9 +185,10 @@
       ${kpi(pct(ack+fix,act.length)+'%','موثّقة (أقرّ + ثابتة)','var(--c2)','✍️',nf(ack)+' أقرّ إلكترونياً · '+nf(fix)+' ثابتة بعد المهلة')}
       ${kpi(nf(obj),'معترض عليها','var(--c4)','⚖️',nf(none)+' ما تبلّغت للحين')}</div>`;
     h+=`<div class="grid2">`+table('fd','حسب حالة التوثيق','',[['الحالة',r=>r.k],['العدد',r=>r.n,1],['النسبة',r=>pct(r.n,act.length),1,r=>pct(r.n,act.length)+'% '+bar(pct(r.n,act.length),'#3b82f6')]],Object.keys(doc).map(k=>({k,n:doc[k]})).sort((a,b)=>b.n-a.n))
-      +table('ft','أكثر أنواع المخالفات','',[['المخالفة',r=>r.k],['العدد',r=>r.n,1]],(o=>Object.keys(o).map(k=>({k,n:o[k]})).sort((a,b)=>b.n-a.n).slice(0,15))(by('descAr')))+`</div>`;
+      +table('ft','أكثر أنواع المخالفات','',[['المخالفة',r=>r.k],['العدد',r=>r.n,1]],(o=>Object.keys(o).map(k=>({k,n:o[k]})).sort((a,b)=>b.n-a.n).slice(0,15))(((o={})=>{ const en=window.NWI18N&&NWI18N.lang&&NWI18N.lang()==='en'; act.forEach(v=>{ const x=(en?(v.descEn||v.descAr):(v.descAr||v.descEn))||'—'; o[x]=(o[x]||0)+1; }); return o; })()))+`</div>`;
     const P={}; act.forEach(v=>{ const k=v.iqama||v.name||'—'; const o=P[k]=P[k]||{iq:v.iqama||'',name:v.name||'',n:0,amt:0,ack:0,obj:0}; o.n++; o.amt+=Number(v.amount)||0; if(isAck(v.doc)||isFix(v.doc)) o.ack++; if(isObj(v.doc)) o.obj++; });
     h+=table('fp','الكباتن الأكثر مخالفات','',[['الكابتن',r=>r.name],['الإقامة',r=>r.iq],['العدد',r=>r.n,1]].concat(seeAmt?[['المبلغ',r=>r.amt,1,r=>nf(r.amt)]]:[]).concat([['موثّقة',r=>r.ack,1],['اعترض',r=>r.obj,1]]),Object.values(P).sort((a,b)=>b.n-a.n));
+    if(EN()) return h+`<div class="note" data-noi18n>Source: traffic violations system directly — by <b>statement month</b> (${esc(m1)}${m2!==m1?' to '+esc(m2):''}), since the violation date itself is often months older.</div>`;
     return h+`<div class="note">المصدر: نظام المخالفات المرورية مباشرة — حسب <b>شهر الكشف</b> (${esc(m1)}${m2!==m1?' إلى '+esc(m2):''})، لأن تاريخ المخالفة نفسه غالباً أقدم بشهور.</div>`; }
 
   /* ---- 4) إثبات الدوام ---- */

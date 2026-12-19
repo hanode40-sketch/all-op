@@ -16,7 +16,8 @@ NWI18N.add({
   'المخالفة': 'Violation', 'الكباتن الأكثر مخالفات': 'Captains with most violations', 'المبلغ': 'Amount', 'موثّقة': 'Documented', 'اعترض': 'Objected',
   'موظفين سجّلوا حضور': 'Staff with attendance', 'نسبة الحضور في الوقت': 'On-time attendance', 'مرات التأخير': 'Late arrivals', 'مرات الخروج المبكر': 'Early leaves', 'حسب الكراج': 'By depot',
   'الكراج': 'Depot', 'الموظفين': 'Staff', 'أيام الدوام': 'Work days', 'التأخير': 'Late', 'الخروج المبكر': 'Early leave', 'الموظف': 'Employee', 'الصلاحية': 'Role', 'الوردية الغالبة': 'Main shift',
-  'التأخير (مرات)': 'Late (times)', 'دقائق التأخير': 'Late minutes', 'خروج مبكر': 'Early leave', 'دقائق الخروج المبكر': 'Early-leave minutes', 'غير محدد': 'Unspecified', 'ملغاة': 'cancelled'
+  'التأخير (مرات)': 'Late (times)', 'دقائق التأخير': 'Late minutes', 'خروج مبكر': 'Early leave', 'دقائق الخروج المبكر': 'Early-leave minutes', 'غير محدد': 'Unspecified', 'لم يُبلّغ': 'Not notified', 'تم التبليغ — ضمن مهلة الاعتراض': 'Notified — within objection period', 'أقرّ السائق إلكترونياً': 'Driver acknowledged online',
+  'ثابتة — لم يعترض خلال المهلة': 'Fixed — no objection within deadline', 'تم التبصيم (ورقي)': 'Fingerprinted (paper)', 'ملغاة': 'cancelled'
 }, [
   [/^(.+) من (.+) كابتن$/, '$1 of $2 captains'], [/^(.+) مسار$/, '$1 routes'], [/^(.+) كابتن$/, '$1 captains'], [/^(\d+) يوم$/, '$1 days'], [/^(.+) من (.+) تسجيل$/, '$1 of $2 check-ins'],
   [/^(.+) بدون موقع$/, '$1 without location'], [/^(.+) تراجع$/, '$1 undone'], [/^(.+) مخالفة$/, '$1 violations'], [/^(.+) أقرّ إلكترونياً · (.+) ثابتة بعد المهلة$/, '$1 acknowledged online · $2 fixed after deadline'],
