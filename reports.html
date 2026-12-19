@@ -169,19 +169,21 @@
   async function rFines(from,to){
     const body=NWAuth.attach({action:'bootstrap'}); const r=await fetch(FINES_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=await r.json();
     if(!j.ok) throw new Error(j.message||j.error||'تعذر الاتصال بنظام المخالفات');
-    const V=(j.violations||[]).filter(v=>{ const d=String(v.dateG||'').slice(0,10); return d>=from&&d<=to; });
+    // حسب شهر الكشف (الشهر اللي انستوردت فيه المخالفات) — تاريخ المخالفة نفسه غالباً أقدم بشهور
+    const m1=from.slice(0,7), m2=to.slice(0,7), V=(j.violations||[]).filter(v=>{ const m=String(v.month||String(v.dateG||'').slice(0,7)); return m>=m1&&m<=m2; });
+    const D=j.docStatuses||{}, isAck=d=>d===D.ACK||d===D.PAPER, isFix=d=>d===D.FIXED, isObj=d=>d===D.OBJ;
     const act=V.filter(v=>v.status!=='ملغاة'), amt=act.reduce((s,v)=>s+(Number(v.amount)||0),0), seeAmt=act.some(v=>v.amount!==''&&v.amount!=null);
     const by=k=>{ const o={}; act.forEach(v=>{ const x=v[k]||'—'; o[x]=(o[x]||0)+1; }); return o; }, doc=by('doc');
-    const ack=Object.keys(doc).filter(k=>/إقرار|أقر|تبصيم|ورقي/.test(k)).reduce((s,k)=>s+doc[k],0), obj=Object.keys(doc).filter(k=>/اعتراض|معترض/.test(k)).reduce((s,k)=>s+doc[k],0);
+    const ack=act.filter(v=>isAck(v.doc)).length, fix=act.filter(v=>isFix(v.doc)).length, obj=act.filter(v=>isObj(v.doc)).length, none=act.filter(v=>v.doc===D.NONE).length;
     let h=`<div class="kpis">${kpi(nf(act.length),'عدد المخالفات','var(--c1)','🚦',V.length-act.length?(V.length-act.length)+' ملغاة':'')}
       ${seeAmt?kpi(nf(amt)+' ر.س','إجمالي المبالغ','var(--c3)','💰'):''}
-      ${kpi(pct(ack,act.length)+'%','نسبة الإقرار / التوثيق','var(--c2)','✍️',nf(ack)+' مخالفة')}
-      ${kpi(nf(obj),'معترض عليها','var(--c4)','⚖️')}</div>`;
+      ${kpi(pct(ack+fix,act.length)+'%','موثّقة (أقرّ + ثابتة)','var(--c2)','✍️',nf(ack)+' أقرّ إلكترونياً · '+nf(fix)+' ثابتة بعد المهلة')}
+      ${kpi(nf(obj),'معترض عليها','var(--c4)','⚖️',nf(none)+' ما تبلّغت للحين')}</div>`;
     h+=`<div class="grid2">`+table('fd','حسب حالة التوثيق','',[['الحالة',r=>r.k],['العدد',r=>r.n,1],['النسبة',r=>pct(r.n,act.length),1,r=>pct(r.n,act.length)+'% '+bar(pct(r.n,act.length),'#3b82f6')]],Object.keys(doc).map(k=>({k,n:doc[k]})).sort((a,b)=>b.n-a.n))
       +table('ft','أكثر أنواع المخالفات','',[['المخالفة',r=>r.k],['العدد',r=>r.n,1]],(o=>Object.keys(o).map(k=>({k,n:o[k]})).sort((a,b)=>b.n-a.n).slice(0,15))(by('descAr')))+`</div>`;
-    const P={}; act.forEach(v=>{ const k=v.iqama||v.name||'—'; const o=P[k]=P[k]||{iq:v.iqama||'',name:v.name||'',n:0,amt:0,ack:0,obj:0}; o.n++; o.amt+=Number(v.amount)||0; if(/إقرار|أقر|تبصيم|ورقي/.test(v.doc||'')) o.ack++; if(/اعتراض|معترض/.test(v.doc||'')) o.obj++; });
-    h+=table('fp','الكباتن الأكثر مخالفات','',[['الكابتن',r=>r.name],['الإقامة',r=>r.iq],['العدد',r=>r.n,1]].concat(seeAmt?[['المبلغ',r=>r.amt,1,r=>nf(r.amt)]]:[]).concat([['أقر',r=>r.ack,1],['اعترض',r=>r.obj,1]]),Object.values(P).sort((a,b)=>b.n-a.n));
-    return h+'<div class="note">المصدر: نظام المخالفات المرورية مباشرة — حسب تاريخ المخالفة.</div>'; }
+    const P={}; act.forEach(v=>{ const k=v.iqama||v.name||'—'; const o=P[k]=P[k]||{iq:v.iqama||'',name:v.name||'',n:0,amt:0,ack:0,obj:0}; o.n++; o.amt+=Number(v.amount)||0; if(isAck(v.doc)||isFix(v.doc)) o.ack++; if(isObj(v.doc)) o.obj++; });
+    h+=table('fp','الكباتن الأكثر مخالفات','',[['الكابتن',r=>r.name],['الإقامة',r=>r.iq],['العدد',r=>r.n,1]].concat(seeAmt?[['المبلغ',r=>r.amt,1,r=>nf(r.amt)]]:[]).concat([['موثّقة',r=>r.ack,1],['اعترض',r=>r.obj,1]]),Object.values(P).sort((a,b)=>b.n-a.n));
+    return h+'<div class="note">المصدر: نظام المخالفات المرورية مباشرة — حسب <b>شهر الكشف</b> (${esc(m1)}${m2!==m1?' إلى '+esc(m2):''})، لأن تاريخ المخالفة نفسه غالباً أقدم بشهور.</div>'; }
 
   /* ---- 4) إثبات الدوام ---- */
   function rAtt(j){ const E=Object.keys(j.emps||{}).map(u=>Object.assign({u},j.emps[u])); let T={days:0,late:0,lateMin:0,early:0};
