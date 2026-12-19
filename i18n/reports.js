@@ -1,6 +1,6 @@
 /* ترجمة برنامج التقارير */
 NWI18N.add({
-  'التقارير · أدوات التشغيل': 'Reports · Operations Tools', '📑 التقارير': '📑 Reports', '🚌 مسار الرحلة والإرسال': '🚌 Trip Route & Sending', '📍 تسجيلات الكباتن': '📍 Captain Check-ins',
+  'التقارير · أدوات التشغيل': 'Reports · Operations Tools', '📑 التقارير': '📑 Reports', 'التقارير': 'Reports', 'مسار الرحلة والإرسال': 'Trip Route & Sending', 'تسجيلات الكباتن': 'Captain Check-ins', 'المخالفات المرورية': 'Traffic Violations', 'إثبات الدوام': 'Attendance', '🚌 مسار الرحلة والإرسال': '🚌 Trip Route & Sending', '📍 تسجيلات الكباتن': '📍 Captain Check-ins',
   '🚦 المخالفات المرورية': '🚦 Traffic Violations', '📸 إثبات الدوام': '📸 Attendance', 'من': 'From', 'إلى': 'To', 'اليوم': 'Today', 'أمس': 'Yesterday', 'آخر 7 أيام': 'Last 7 days',
   'هذا الشهر': 'This month', 'الشهر الماضي': 'Last month', 'عرض': 'Show', '🖨️ طباعة / PDF': '🖨️ Print / PDF', '⬇️ Excel': '⬇️ Excel', 'جاري التحميل...': 'Loading...',
   '⏳ جاري تجهيز التقرير...': '⏳ Preparing the report...', 'ما فيه بيانات في هالفترة': 'No data in this period', 'التاريخ': 'Date',
