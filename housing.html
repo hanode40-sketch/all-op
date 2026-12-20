@@ -154,17 +154,23 @@ function tripEnd(code) {
   const parts = code.split('+').map(x => x.trim()).filter(Boolean); return TRIP_END[parts[parts.length - 1]] || '';
 }
 async function loadTrips() {
-  try { const c = JSON.parse(localStorage.getItem('nwTripEnd') || 'null'); if (c && Date.now() - c.at < 12 * 3600e3) { TRIP_END = c.m; return; } } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem('nwTripEnd2') || 'null'); if (c && Date.now() - c.at < 12 * 3600e3) { TRIP_END = c.m; return; } } catch (e) {}
   try {
     const tx = await (await fetch('https://op.nwbus.sa/trip/', { cache: 'no-cache' })).text();
     const m = tx.match(/const TRIP_DATA=(\[[\s\S]*?\]);\s*\n/);
+    const DUT = {};   // الواجب ← رحلاته (الروستر يسجّل الواجب)
     if (m) JSON.parse(m[1]).forEach(t => {
+      if (t[5]) (DUT[String(t[5]).toUpperCase().trim()] = DUT[String(t[5]).toUpperCase().trim()] || []).push(t);
       const end = t[6] && t[6].end ? t[6].end : t[2];
       TRIP_END[String(t[0]).toUpperCase().replace(/\s+/g, ' ').trim()] = end;
       const first = String(t[0]).split('+')[0].trim().toUpperCase(); if (!TRIP_END[first]) TRIP_END[first] = t[2];
       if (t[6] && t[6].code) TRIP_END[String(t[6].code).toUpperCase()] = t[6].end;
     });
-    if (Object.keys(TRIP_END).length) try { localStorage.setItem('nwTripEnd', JSON.stringify({ at: Date.now(), m: TRIP_END })); } catch (e) {}
+    const hm = x => { const q = /^(\d{1,2}):(\d{2})/.exec(x || ''); return q ? +q[1] * 60 + +q[2] : 0; };
+    Object.keys(DUT).forEach(k => { if (TRIP_END[k]) return; const L = DUT[k], b = hm(L[0][3]);
+      const last = L.slice().sort((x, y) => { const a1 = hm(x[3]), a2 = hm(y[3]); return (a1 < b - 360 ? a1 + 1440 : a1) - (a2 < b - 360 ? a2 + 1440 : a2); }).pop();
+      TRIP_END[k] = last[6] && last[6].end ? last[6].end : last[2]; });
+    if (Object.keys(TRIP_END).length) try { localStorage.setItem('nwTripEnd2', JSON.stringify({ at: Date.now(), m: TRIP_END })); } catch (e) {}
   } catch (e) {}
 }
 const addD = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
