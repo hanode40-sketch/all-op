@@ -76,12 +76,12 @@
         <div class="mut">🕒 <span dir="ltr">${esc(x.at)}</span> · ${esc(x.id)}</div>
         ${x.from?`<div style="margin-top:6px">📅 <b dir="ltr">${esc(x.from)}</b> ← <b dir="ltr">${esc(x.to)}</b> (${esc(x.days)} يوم)</div>`:''}
         ${x.duties&&x.duties.length?`<div class="warn">⚠️ عنده ${x.duties.length} واجب في الروستر خلال هالفترة: <span dir="ltr">${esc(x.duties.slice(0,6).join(' · '))}${x.duties.length>6?' …':''}</span></div>`:''}
-        ${x.text?`<div class="txt">${esc(x.text)}</div>`:''}
+        ${x.text?`<div class="txt" data-noi18n>${esc(x.text)}</div>`:''}
         ${x.fileUrl?`<button class="q" data-ph="${esc(x.id)}" style="margin-top:4px">📎 عرض المرفق</button><div data-phv="${esc(x.id)}"></div>`:''}
         ${p?`<textarea data-rp placeholder="الرد للسائق (يطلع له في صفحة رحلاتي)"></textarea>
           <div class="acts"><button class="btn ok" data-d="ok">✓ قبول</button><button class="btn no" data-d="no">✗ رفض</button></div>
           ${x.type==='إجازة'?'<div class="mut" style="margin-top:6px">عند القبول: حالة السائق تتحول للإجازة تلقائياً يوم بدايتها، وتظهر في «الإجازات والاستعداد».</div>':''}`
-        :`<div class="dec">${x.status==='مقبول'?'✅':'❌'} <b>${esc(x.by||'')}</b> <span class="mut" dir="ltr">${esc(x.decAt||'')}</span>${x.reply?`<div>💬 ${esc(x.reply)}</div>`:''}${x.applied?`<div class="mut">🌴 انطبقت على حالة السائق <span dir="ltr">${esc(x.applied)}</span></div>`:''}</div>`}
+        :`<div class="dec">${x.status==='مقبول'?'✅':'❌'} <b>${esc(x.by||'')}</b> <span class="mut" dir="ltr">${esc(x.decAt||'')}</span>${x.reply?`<div data-noi18n>💬 ${esc(x.reply)}</div>`:''}${x.applied?`<div class="mut">🌴 انطبقت على حالة السائق <span dir="ltr">${esc(x.applied)}</span></div>`:''}</div>`}
       </div>`; }).join('')+'</div>';
   }
   $('out').addEventListener('click',async e=>{
