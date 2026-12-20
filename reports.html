@@ -117,6 +117,10 @@
       tb.querySelectorAll('th').forEach(x=>delete x.dataset.d); th.dataset.d=dir===1?'1':'0';
       tb.querySelector('tbody').innerHTML=T.rows.map(r=>`<tr>${T.cols.map(c=>`<td class="${c[2]?'n':''}">${c[3]?c[3](r):esc(c[1](r))}</td>`).join('')}</tr>`).join(''); return; }
     const xl=e.target.closest('[data-xl]'); if(xl) exportXl(xl.dataset.xl);
+    const sx=e.target.closest('[data-shxl]'); if(sx&&!sx.disabled){ const t0=sx.textContent; sx.disabled=true; sx.textContent='⏳ جاري تجهيز الملف...';
+      (window.shiftXls?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='shift-xls.js?v=1'; s.onload=ok; s.onerror=no; document.head.appendChild(s); }))
+        .then(()=>shiftXls($('fFrom').value,$('fTo').value)).then(r=>{ sx.textContent='✅ نزل الملف ('+r.emps+' موظف · '+r.recs+' وردية)'; setTimeout(()=>{ sx.textContent=t0; sx.disabled=false; },4000); })
+        .catch(err=>{ sx.textContent=t0; sx.disabled=false; alert('⚠️ ما قدرنا نطلع الملف: '+(err&&err.message||err)); }); }
   });
   async function exportXl(id){ const T=window.__T[id]; if(!T) return;
     if(!window.XLSX){ await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }).catch(()=>{}); }
@@ -194,7 +198,9 @@
   /* ---- 4) إثبات الدوام ---- */
   function rAtt(j){ const E=Object.keys(j.emps||{}).map(u=>Object.assign({u},j.emps[u])); let T={days:0,late:0,lateMin:0,early:0};
     E.forEach(e=>{ T.days+=e.days; T.late+=e.late; T.lateMin+=e.lateMin; T.early+=e.early; e.lp=pct(e.days-e.late,e.days); e.sh=Object.keys(e.shifts||{}).sort((a,b)=>e.shifts[b]-e.shifts[a])[0]||''; });
-    let h=`<div class="kpis">${kpi(nf(E.length),'موظفين سجّلوا حضور','var(--c3)','👥')}
+    let h=`<div class="panel" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="btn" data-shxl style="font-size:15px">📥 إصدار جدول الورديات حسب البصمة (Excel)</button>
+      <span class="note" style="margin:0">للموارد البشرية: الوردية الغالبة لكل موظف، والوردية حسب اليوم، وتعريف الورديات، وسجل البصمات — للفترة المختارة فوق</span></div>`;
+    h+=`<div class="kpis">${kpi(nf(E.length),'موظفين سجّلوا حضور','var(--c3)','👥')}
       ${kpi(pct(T.days-T.late,T.days)+'%','نسبة الحضور في الوقت','var(--c2)','✅',nf(T.days)+' يوم دوام')}
       ${kpi(nf(T.late),'مرات التأخير','var(--c1)','⏰',nf(T.lateMin)+' دقيقة')}
       ${kpi(nf(T.early),'مرات الخروج المبكر','var(--c4)','🚪')}</div>`;

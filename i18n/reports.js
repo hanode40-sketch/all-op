@@ -24,3 +24,5 @@ NWI18N.add({
   [/^(.+) ما تبلّغت للحين$/, '$1 not yet notified'], [/^(.+) يوم دوام$/, '$1 work days'], [/^(.+) دقيقة$/, '$1 minutes'], [/^(.+) ر\.س$/, 'SAR $1'],
   [/^آخر تحديث للبيانات: (.+) \(تتحدث كل 10 دقائق\)$/, 'Data updated: $1 (refreshes every 10 minutes)']
 ]);
+NWI18N.add({ '📥 إصدار جدول الورديات حسب البصمة (Excel)': '📥 Export staff shifts by fingerprint (Excel)', '⏳ جاري تجهيز الملف...': '⏳ Preparing the file...',
+  'للموارد البشرية: الوردية الغالبة لكل موظف، والوردية حسب اليوم، وتعريف الورديات، وسجل البصمات — للفترة المختارة فوق': 'For HR: each employee’s main shift, shift by day, shift definitions and the fingerprint log — for the period selected above' });
