@@ -370,6 +370,7 @@
       sub: [{ ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
             { ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' },
             { ic: '✉️', ar: 'رسائل السائقين', en: 'Driver Messages', url: HOME_URL + 'drivers.html#msg' },
+            { ic: '📥', ar: 'طلبات السائقين', en: 'Driver Requests', url: HOME_URL + 'drvreq.html' },
             { ic: '📄', ar: 'التقرير الشهري', en: 'Monthly Report', url: HOME_URL + 'drivers.html#rpt' }] },
     { ik: 'housing', g: 1, t: 'housing',     ic: '🏠', ar: 'سكن السائقين',       en: 'Drivers Housing',   url: HOME_URL + 'housing.html' },
     { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة',         en: 'Violation Report',  url: 'https://op.nwbus.sa/violation/' },

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>try{var t=localStorage.getItem('nwTheme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script src="https://op.nwbus.sa/all-op/auth.js" data-tool="drivers" data-head="off"></script>
+<script src="https://op.nwbus.sa/all-op/i18n.js" data-nobtn></script>
+<script src="https://op.nwbus.sa/all-op/i18n/common.js"></script>
+<script src="i18n/drvreq.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2c4a7a">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>طلبات السائقين · أدوات التشغيل</title>
+<style>
+  :root{--navy:#1f3f7a;--ink:#0f172a;--muted:#64748b;--line:#e5e7eb;--soft:#f8fafc;--card:#fff;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
+  html[data-theme=dark]{--ink:#e5e7eb;--muted:#94a3b8;--line:#334155;--soft:#0f172a;--card:#1e293b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;color:var(--ink);background:#eef1f5;min-height:100vh;padding:16px 14px 60px}
+  html[data-theme=dark] body{background:#0b1220}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .top h1{margin:0;font-size:20px;color:var(--navy)} html[data-theme=dark] .top h1{color:#93c5fd}
+  .mut{color:var(--muted);font-size:13px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .q{font:inherit;font-size:14px;font-weight:700;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .q.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .q b{display:inline-block;min-width:22px;border-radius:999px;background:#f97316;color:#fff;font-size:12px;padding:0 6px;margin-inline-start:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-inline-start:5px solid #94a3b8}
+  .card.leave{border-inline-start-color:#0f766e}.card.complaint{border-inline-start-color:#b91c1c}.card.suggest{border-inline-start-color:#1e3a8a}
+  .card h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .tag{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:2px 8px;background:#e2e8f0;color:#1e293b;white-space:nowrap}
+  .st-p{background:#fef3c7;color:#92400e}.st-o{background:#dcfce7;color:#166534}.st-n{background:#fee2e2;color:#991b1b}
+  .txt{white-space:pre-line;margin:8px 0;font-size:14.5px;line-height:1.6}
+  .warn{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:6px 10px;font-size:13px;margin:8px 0}
+  textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);min-height:60px;resize:vertical}
+  .acts{display:flex;gap:8px;margin-top:8px}
+  .btn{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;color:#fff;flex:1}
+  .btn.ok{background:var(--ok)}.btn.no{background:var(--bad)}.btn.lt{background:#e2e8f0;color:#1e293b;flex:0 0 auto}
+  .dec{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px}
+  .empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:30px;text-align:center;color:var(--muted)}
+  .ph{max-width:100%;border-radius:8px;margin-top:8px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="top"><div><h1>📥 طلبات السائقين</h1><div class="mut">الإجازات والشكاوي والاقتراحات اللي يرفعها السائقين من صفحة «رحلاتي»</div></div>
+  <button class="q" id="rf">↻ تحديث</button></div>
+<div class="bar" id="fs">
+  <button class="q on" data-s="p">⏳ قيد المراجعة <b id="np">0</b></button>
+  <button class="q" data-s="all">📋 الكل</button>
+  <span style="flex:1"></span>
+  <button class="q on" data-t="">الكل</button><button class="q" data-t="إجازة">🌴 إجازة</button><button class="q" data-t="شكوى">📣 شكوى</button><button class="q" data-t="اقتراح">💡 اقتراح</button>
+</div>
+<div id="out"><div class="empty">⏳ جاري التحميل...</div></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TYC={'إجازة':'leave','شكوى':'complaint','اقتراح':'suggest'}, TYI={'إجازة':'🌴','شكوى':'📣','اقتراح':'💡'};
+  const STC={'قيد المراجعة':'st-p','مقبول':'st-o','مرفوض':'st-n'};
+  const DEP={Shumaysi:'الشميسي',Madinah:'المدينة',Tabuk:'تبوك',Riyadh:'الرياض',Jazan:'جازان','Khamis Mushait':'خميس مشيط','Al Bashayer':'البشائر',Buraydah:'بريدة',Hail:'حائل'};
+  let ITEMS=[], FS='p', FT='', BUSY=false;
+  async function load(){
+    $('out').innerHTML='<div class="empty">⏳ جاري التحميل...</div>';
+    try{ const j=await NWAuth.call('drqList',{days:120});
+      if(!j||!j.ok){ $('out').innerHTML=`<div class="empty">${j&&j.error==='FORBIDDEN'?'🔒 مراجعة طلبات السائقين للمدراء ومشرف التخطيط ومشرفي الكراجات':'⚠️ ما قدرنا نحمّل الطلبات ('+esc((j&&(j.msg||j.error))||'NET')+')'}</div>`; return; }
+      ITEMS=j.items||[]; paint();
+    }catch(e){ $('out').innerHTML='<div class="empty">⚠️ تأكد من الاتصال وحاول مرة ثانية</div>'; }
+  }
+  function paint(){
+    $('np').textContent=ITEMS.filter(x=>x.status==='قيد المراجعة').length;
+    const L=ITEMS.filter(x=>(FS==='all'||x.status==='قيد المراجعة')&&(!FT||x.type===FT));
+    if(!L.length){ $('out').innerHTML=`<div class="empty">${FS==='p'?'✅ ما فيه طلبات قيد المراجعة':'ما فيه طلبات'}</div>`; return; }
+    $('out').innerHTML='<div class="grid">'+L.map(x=>{ const p=x.status==='قيد المراجعة';
+      return `<div class="card ${TYC[x.type]||''}" data-id="${esc(x.id)}">
+        <h3><span>${TYI[x.type]||''} ${esc(x.type)}${x.sub?' — '+esc(x.sub):''}</span><span class="tag ${STC[x.status]||''}">${esc(x.status)}</span></h3>
+        <div style="margin-top:6px"><b>${esc(x.name)}</b> <span class="mut">· ${esc(DEP[x.depot]||x.depot||'—')} · <span dir="ltr">${esc(x.iqama)}</span></span></div>
+        <div class="mut">🕒 <span dir="ltr">${esc(x.at)}</span> · ${esc(x.id)}</div>
+        ${x.from?`<div style="margin-top:6px">📅 <b dir="ltr">${esc(x.from)}</b> ← <b dir="ltr">${esc(x.to)}</b> (${esc(x.days)} يوم)</div>`:''}
+        ${x.duties&&x.duties.length?`<div class="warn">⚠️ عنده ${x.duties.length} واجب في الروستر خلال هالفترة: <span dir="ltr">${esc(x.duties.slice(0,6).join(' · '))}${x.duties.length>6?' …':''}</span></div>`:''}
+        ${x.text?`<div class="txt">${esc(x.text)}</div>`:''}
+        ${x.fileUrl?`<button class="q" data-ph="${esc(x.id)}" style="margin-top:4px">📎 عرض المرفق</button><div data-phv="${esc(x.id)}"></div>`:''}
+        ${p?`<textarea data-rp placeholder="الرد للسائق (يطلع له في صفحة رحلاتي)"></textarea>
+          <div class="acts"><button class="btn ok" data-d="ok">✓ قبول</button><button class="btn no" data-d="no">✗ رفض</button></div>
+          ${x.type==='إجازة'?'<div class="mut" style="margin-top:6px">عند القبول: حالة السائق تتحول للإجازة تلقائياً يوم بدايتها، وتظهر في «الإجازات والاستعداد».</div>':''}`
+        :`<div class="dec">${x.status==='مقبول'?'✅':'❌'} <b>${esc(x.by||'')}</b> <span class="mut" dir="ltr">${esc(x.decAt||'')}</span>${x.reply?`<div>💬 ${esc(x.reply)}</div>`:''}${x.applied?`<div class="mut">🌴 انطبقت على حالة السائق <span dir="ltr">${esc(x.applied)}</span></div>`:''}</div>`}
+      </div>`; }).join('')+'</div>';
+  }
+  $('out').addEventListener('click',async e=>{
+    const ph=e.target.closest('[data-ph]');
+    if(ph){ ph.disabled=true; ph.textContent='⏳'; try{ const j=await NWAuth.call('drqFile',{id:ph.dataset.ph});
+        const v=$('out').querySelector(`[data-phv="${CSS.escape(ph.dataset.ph)}"]`);
+        if(j&&j.ok){ v.innerHTML=`<img class="ph" alt="مرفق الطلب" src="data:${esc(j.mime||'image/jpeg')};base64,${j.data}">`; ph.remove(); } else { ph.disabled=false; ph.textContent='📎 تعذّر فتح المرفق'; } }
+      catch(_){ ph.disabled=false; ph.textContent='📎 تعذّر فتح المرفق'; } return; }
+    const b=e.target.closest('[data-d]'); if(!b||BUSY) return;
+    const card=b.closest('[data-id]'), id=card.dataset.id, reply=card.querySelector('[data-rp]').value.trim(), it=ITEMS.find(x=>x.id===id);
+    if(b.dataset.d==='no'&&!reply){ card.querySelector('[data-rp]').focus(); card.querySelector('[data-rp]').placeholder='اكتب سبب الرفض للسائق'; return; }
+    if(!confirm(`${b.dataset.d==='ok'?'قبول':'رفض'} ${it.type} ${it.name}؟`)) return;
+    BUSY=true; card.querySelectorAll('button').forEach(x=>x.disabled=true); b.textContent='⏳';
+    try{ const j=await NWAuth.call('drqDecide',{id,decision:b.dataset.d,reply});
+      if(j&&j.ok){ await load(); } else { alert('⚠️ '+((j&&(j.msg||j.error))||'NET')); card.querySelectorAll('button').forEach(x=>x.disabled=false); b.textContent=b.dataset.d==='ok'?'✓ قبول':'✗ رفض'; }
+    }catch(_){ alert('⚠️ تأكد من الاتصال'); card.querySelectorAll('button').forEach(x=>x.disabled=false); }
+    finally{ BUSY=false; }
+  });
+  $('fs').addEventListener('click',e=>{ const b=e.target.closest('.q'); if(!b) return;
+    if(b.dataset.s){ FS=b.dataset.s; $('fs').querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b)); }
+    else if(b.dataset.t!==undefined){ FT=b.dataset.t; $('fs').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b)); }
+    paint(); });
+  $('rf').onclick=load;
+  (function wait(){ if(window.NWAuth&&NWAuth.call&&NWAuth.user) load(); else setTimeout(wait,200); })();
+})();
+</script>
+</body>
+</html>
