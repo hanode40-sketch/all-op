@@ -691,7 +691,10 @@
     if (attNeed(c)) attShow('in');                                    // آخر حالة معروفة: لازم يثبت — نعرض الشاشة لين يرد السيرفر
     return api.call('attStatus', {}).then(function (j) {
       if (!j || !j.ok) { if (ATT_BOX && ATT_BOX.getAttribute('data-t') === 'in') attHide(); return; }   // خطأ أو سيرفر قديم: ما نحجب الشغل
+      var oldSh = JSON.stringify((api.att || {}).shifts || []);
       c = attSet(j);
+      // الشاشة انعرضت من النسخة المحفوظة قبل رد السيرفر: لو الورديات تغيّرت نعيد رسمها (عشان تطلع ورديات كراجه الصحيحة)
+      if (attNeed(c) && ATT_BOX && ATT_BOX.getAttribute('data-t') === 'in' && oldSh !== JSON.stringify(c.shifts || [])) attHide();
       if (attNeed(c)) attShow('in'); else if (ATT_BOX && ATT_BOX.getAttribute('data-t') === 'in') attHide();
     }).catch(function () {});                                         // النت مقطوع: ما نوقف الشغل
   }
