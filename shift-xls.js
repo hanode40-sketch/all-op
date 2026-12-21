@@ -13,7 +13,7 @@
   window.shiftXls = async function (from, to) {
     const [j] = await Promise.all([NWAuth.call('rptGet', { kind: 'shifts', from, to }), loadLib()]);
     if (!j || !j.ok) throw new Error((j && (j.msg || j.error)) || 'NET');
-    const SH = j.shifts.map((s, i) => ({ name: s[0], start: s[1], end: s[2], g: s[3] || [], sup: !!s[4], i }));
+    const SH = j.shifts.map((s, i) => ({ name: s[0], start: s[1], end: s[2], g: s[3] || [], sup: !!s[4], d: s[6] || [], i }));
     const SHD = {}; SH.forEach(s => SHD[s.name] = s);
     const FILL = {}; SH.forEach((s, i) => FILL[s.name] = PAL[i % PAL.length]);
     const staff = {}; j.staff.forEach(s => { if (!isTest(s)) staff[s[0]] = { e: s[0], name: s[1], role: s[2], g: s[3] || '', shs: s[4] || [] }; });
@@ -24,7 +24,8 @@
     const assign = (p, x) => {
       const gen = SH.filter(s => !s.g.length).length ? SH.filter(s => !s.g.length) : SH.filter(s => !s.sup && s.g.length >= 4);   // بدون كراج: الورديات العامة (A/B/C)
       const cand = (p.shs.length ? p.shs.map(n => SHD[n]) : gen).filter(Boolean);
-      const L = cand.length ? cand : SH;
+      const L0 = cand.length ? cand : SH, dw = new Date(x.sd + 'T12:00:00Z').getUTCDay();
+      const L = L0.filter(s => !s.d.length || s.d.includes(dw)).length ? L0.filter(s => !s.d.length || s.d.includes(dw)) : L0;   // ورديات هذا اليوم بس (مثل الفترتين الخميس–السبت)
       let t = x.tin ? hm(x.tin.slice(11)) : null;
       if (t == null) { if (L.some(s => s.name === x.sn)) return x.sn; if (x.tout) t = hm(x.tout.slice(11)) - 480; else return x.sn || L[0].name; }
       return L.slice().sort((a, b) => cd(t, hm(a.start)) - cd(t, hm(b.start)) || a.sup - b.sup)[0].name;
