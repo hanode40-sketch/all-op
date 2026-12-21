@@ -255,16 +255,17 @@ let SH=[];
 const gList=()=>[...new Set((DATA?DATA.staff:[]).flatMap(p=>String(p.g||'').split(/[،,]/).map(x=>x.replace(/^كراج\s*/,'').trim())).concat(SH.flatMap(s=>s.g||[])).filter(Boolean))].sort();
 function shDraw(){
   const G=gList();
-  $('shT').innerHTML=`<thead><tr><th>${L('اسم الوردية','Shift name')}</th><th>${L('من','From')}</th><th>${L('إلى','To')}</th><th>${L('الكراجات','Depots')}</th><th class="num" title="${L('المساندة تشتغل تحت الوردية الأساسية اللي معها (مسار الرحلة وتوزيع الأدوار)','Support shifts work under the main shift running with them')}">${L('مساندة','Support')}</th><th class="num">${L('مفعّلة','Active')}</th><th></th></tr></thead><tbody>`+
+  $('shT').innerHTML=`<thead><tr><th>${L('اسم الوردية','Shift name')}</th><th>${L('من','From')}</th><th>${L('إلى','To')}</th><th>${L('الكراجات','Depots')}</th><th title="${L('الوردية الخاصة بصلاحية (مثل المشرفين) ما تُحسب لغيرها، ولأصحاب الصلاحية بدون كراج تُحسب لهم وين ما كانوا','A role-specific shift (e.g. supervisors) is not used for other roles')}">${L('لمين','For')}</th><th class="num" title="${L('المساندة تشتغل تحت الوردية الأساسية اللي معها (مسار الرحلة وتوزيع الأدوار)','Support shifts work under the main shift running with them')}">${L('مساندة','Support')}</th><th class="num">${L('مفعّلة','Active')}</th><th></th></tr></thead><tbody>`+
     SH.map((s,i)=>`<tr data-i="${i}"><td><input type="text" data-k="name" value="${esc(s.name)}" maxlength="40" placeholder="${L('مثال: D','e.g. D')}"></td><td><input type="time" data-k="start" value="${esc(s.start)}"></td><td><input type="time" data-k="end" value="${esc(s.end)}"></td>
       <td style="white-space:normal;min-width:220px">${G.map(g=>`<label class="gch"><input type="checkbox" data-g="${esc(g)}" ${(s.g||[]).includes(g)?'checked':''}>${esc(g)}</label>`).join('')||'<span class="muted sm">'+L('كل الكراجات','All depots')+'</span>'}</td>
+      <td style="white-space:nowrap"><select data-k="r" style="font:inherit;padding:6px 8px;border-radius:8px"><option value="" ${!(s.r&&s.r.length)?'selected':''}>${L('الكل','All')}</option><option value="مرحل" ${(s.r||[]).join()==='مرحل'?'selected':''}>${L('المرحّلين','Dispatchers')}</option><option value="مشرف" ${(s.r||[]).join()==='مشرف'?'selected':''}>${L('المشرفين','Supervisors')}</option></select></td>
       <td class="num"><label class="sw"><input type="checkbox" data-k="sup" ${s.sup?'checked':''}><span></span></label></td>
       <td class="num"><label class="sw"><input type="checkbox" data-k="on" ${s.on?'checked':''}><span></span></label></td>
       <td><button class="ab n" data-del="${i}">🗑</button></td></tr>`).join('')+'</tbody>';
 }
 function shRead(){ $('shT').querySelectorAll('tbody tr').forEach(tr=>{ const s=SH[+tr.dataset.i]; if(!s) return;
   s.name=tr.querySelector('[data-k=name]').value.trim(); s.start=tr.querySelector('[data-k=start]').value; s.end=tr.querySelector('[data-k=end]').value;
-  s.on=tr.querySelector('[data-k=on]').checked?1:0; s.sup=tr.querySelector('[data-k=sup]').checked?1:0; s.g=[...tr.querySelectorAll('[data-g]:checked')].map(x=>x.dataset.g); }); }
+  s.on=tr.querySelector('[data-k=on]').checked?1:0; s.sup=tr.querySelector('[data-k=sup]').checked?1:0; s.g=[...tr.querySelectorAll('[data-g]:checked')].map(x=>x.dataset.g); const rv=tr.querySelector('[data-k=r]').value; s.r=rv?[rv]:[]; }); }
 async function shLoad(){ try{ const j=await NWAuth.call('attShifts',{}); if(j&&j.ok){ SH=j.shifts; shDraw(); } }catch(e){} }
 $('shT').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return; shRead(); if(!confirm(L('حذف الوردية «','Delete shift «')+(SH[+b.dataset.del].name||'')+'»?')) return; SH.splice(+b.dataset.del,1); shDraw(); });
 $('shAdd').onclick=()=>{ shRead(); SH.push({id:'',name:'',start:'',end:'',g:[],on:1}); shDraw(); const r=$('shT').querySelector('tbody tr:last-child [data-k=name]'); r&&r.focus(); };
