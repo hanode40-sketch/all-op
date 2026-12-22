@@ -1483,12 +1483,12 @@ if (window.NWAuth) load();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('rpOv').classList.contains('on') && !document.querySelector('.ov.on:not(#rpOv)')) closeRp(); });
   $('rpX').onclick = () => closeRp();
 
-  async function fetchRange(from, to) {
+  async function fetchRange(from, to, raw) {
     const days = {}, subs = [], marks = [], extras = [];
     let a = from;
     while (a <= to) {                          // على دفعات 31 يوم
       let b = addD(a, 30); if (b > to) b = to;
-      const j = await NWAuth.call('rosterRange', { from: a, to: b, purpose: 'report' });
+      const j = await NWAuth.call('rosterRange', { from: a, to: b, purpose: 'report', raw: raw ? 1 : 0 });
       if (j && j.error === 'FORBIDDEN') throw new Error(LANG === 'en' ? 'You do not have reports permission' : 'ما عندك صلاحية التقارير — راجع المدير');
       if (j && j.error === 'AUTH') { NWAuth.relogin && NWAuth.relogin(); throw new Error(t_('eAuth')); }
       if (j && j.ok) { Object.assign(days, j.days || {}); (j.subs || []).forEach(x => subs.push(x)); (j.marks || []).forEach(x => marks.push(x)); (j.extras || []).forEach(x => extras.push(x)); }
@@ -1684,7 +1684,7 @@ if (window.NWAuth) load();
     const list = RSEL.size ? D.filter(r => RSEL.has(String(r[C.IQ]))) : D.filter(r => inDep(r[C.DEP], $('fDepot').value));
     const b = $(KM ? 'rpKm' : 'rpHr'); b.disabled = true; $('rpOut').innerHTML = `<div class="msg">⏳ جاري تجهيز ${TITLE} من ${dmy(from)} إلى ${dmy(to)}...</div>`;
     try {
-      const [data, , , tplBuf] = await Promise.all([fetchRange(addD(from, -31), addD(to, 7)), loadRates(), loadZip(), fetch('hr_template.xlsx?v=3').then(r => { if (!r.ok) throw new Error('ما لقيت قالب ملف التحضير'); return r.arrayBuffer(); })]);
+      const [data, , , tplBuf, rawD] = await Promise.all([fetchRange(addD(from, -31), addD(to, 7)), loadRates(), loadZip(), fetch('hr_template.xlsx?v=3').then(r => { if (!r.ok) throw new Error('ما لقيت قالب ملف التحضير'); return r.arrayBuffer(); }), fetchRange(addD(from, -2), addD(to, 1), true).catch(() => null)]);   // rawD: الروستر بدون تبديلات — التبديل يتطبّق على الواجب كامل (حتى رحلات بعد منتصف الليل)
       if (!Object.keys(data.days).some(k => k >= from && k <= to && (data.days[k] || []).length)) { $('rpOut').innerHTML = '<div class="msg err">لا يوجد روستر مرفوع في هذي الفترة</div>'; return; }
       const dts = Object.keys(data.days).filter(k => k >= from && k <= to && (data.days[k] || []).length).sort();
       const PG = { h: [0, 0], b: [0, 0] }, show = () => { $('rpOut').innerHTML = `<div class="msg">⏳ جاري التجهيز... سجل الإجازات ${PG.h[0]}/${PG.h[1]} · أرقام الحافلات ${PG.b[0]}/${PG.b[1]}</div>`; };
@@ -1709,20 +1709,32 @@ if (window.NWAuth) load();
       const sStart = v => { const m = String(v || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
       const idx = L => { const M = {}, by = {}; (L || []).forEach(t => (by[t.duty] = by[t.duty] || []).push(t));
         Object.keys(by).forEach(du => { const T = by[du], d0 = T.find(t => !/no dispatch/i.test(t.disp || '')) || T[0], st = mins(d0.t0) || 0;
-          T.slice().sort((a, z) => ((mins(a.t0) - st + 1440) % 1440) - ((mins(z.t0) - st + 1440) % 1440)).forEach((t, i) => { M[nk(t.trip)] = Object.assign({}, t, { dd: du + '-' + (i + 1) }); }); }); return M; };
+          T.slice().sort((a, z) => ((mins(a.t0) - st + 1440) % 1440) - ((mins(z.t0) - st + 1440) % 1440)).forEach((t, i) => { M[nk(t.trip)] = Object.assign({}, t, { dd: du + '-' + (i + 1), d0m: mins(d0.t0) }); }); }); return M; };
       const CURI = idx(sch && sch.ok && sch.trips), PREVI = idx(sch && sch.ok && sch.prev && sch.prev.trips), cs = sStart(sch && sch.meta && sch.meta.valid);
       const tday = v => { const m = mins(v); return m == null ? (v || '') : m / 1440; };
       // ورقة التفاصيل = مصدر واحد للرحلات: كل رحلة (leg) في سطر، بعد تطبيق التبديلات (البديل يحل محل الأصلي في نفس الواجب)
       const det = [], SEATS = {}, DUPX = [], MERGEX = {};   // MERGEX: الرحلة المدموجة تنحسب رحلة وحدة في Total Trips (والحافز للخطين)   // SEATS[iq] = [كود الرحلة...] — منها تنحسب ورقة Trips عشان الإجماليات تتطابق
-      const subsBy = {}; (data.subs || []).forEach((x, n) => { (subsBy[x.date] = subsBy[x.date] || []).push(Object.assign({ __n: n }, x)); });
+      const RAW = !!(rawD && rawD.days && Object.keys(rawD.days).length), SRC = RAW ? rawD : data;   // بدون raw (سيرفر قديم) نرجع للطريقة القديمة
+      const subsBy = {}; (SRC.subs || []).forEach((x, n) => { (subsBy[x.date] = subsBy[x.date] || []).push(Object.assign({ __n: n }, x)); });
       const EXI = {}; (data.extras || []).forEach(x => { EXI[x.date + '|' + nk(x.trip)] = { trip: x.trip, route: x.route, duty: x.duty, dd: x.duty, disp: x.disp, dt: x.dt, fr: x.fr, t0: x.t0, to: x.to, t1: x.t1, bus: x.bus }; });   // الرحلات الإضافية
       dts.forEach(k => { const SI = cs && k < cs && Object.keys(PREVI).length ? PREVI : CURI, look = c => SI[nk(c)] || CURI[nk(c)] || EXI[k + '|' + nk(c)] || null;
         // الرحلة المدموجة (NW13-O-1+NW19-O-1) = سطر واحد في التفاصيل مثل الملف اليدوي، لكنها رحلتين في ورقة Trips (كل خط له حافز)
         const legs = [];
-        (data.days[k] || []).forEach(r => { const parts = String(r[0]).split('+').map(c => c.trim()).filter(Boolean); if (parts.length) legs.push({ code: parts.join('+'), parts, seat: [String(r[1] || '').trim(), String(r[2] || '').trim()] }); });
-        (subsBy[k] || []).sort((x, y) => (x.at && y.at && x.at !== y.at) ? (String(x.at) < String(y.at) ? -1 : 1) : x.__n - y.__n).forEach(sb => {
+        ((SRC.days[k] || data.days[k]) || []).forEach(r => { const parts = String(r[0]).split('+').map(c => c.trim()).filter(Boolean); if (parts.length) legs.push({ code: parts.join('+'), parts, seat: [String(r[1] || '').trim(), String(r[2] || '').trim()] }); });
+        const ordS = (x, y) => (x.at && y.at && x.at !== y.at) ? (String(x.at) < String(y.at) ? -1 : 1) : x.__n - y.__n;
+        if (!RAW) (subsBy[k] || []).sort(ordS).forEach(sb => {
           const st = look(sb.trip), du = st && st.duty, orig = String(sb.orig || '').trim(), rep = String(sb.rep || '').trim();
           legs.forEach(L => { if (!L.parts.some(c => nk(c) === nk(sb.trip) || (du && (look(c) || {}).duty === du))) return; L.seat = L.seat.map(q => q === orig ? rep : q); }); });
+        else {
+          /* التبديل مسجّل بتاريخ الواجب: ينطبق على رحلات الواجب من رحلة الخروج وطالع (بنفس التاريخ)
+             + رحلاته بعد منتصف الليل (بتاريخ اليوم اللي بعده) — ورحلات الفجر في نفس التاريخ تتبع واجب أمس */
+          const cont = c => { const t = look(c); return !!(t && t.d0m != null && mins(t.t0) != null && mins(t.t0) < t.d0m); };
+          const applyS = (sb, prevDay) => { const st = look(sb.trip), du = st && st.duty, orig = String(sb.orig || '').trim(), rep = String(sb.rep || '').trim(); if (!orig || !rep) return;
+            legs.forEach(L => { const hit = du ? L.parts.some(c => { const t = look(c); return t && t.duty === du && (prevDay ? cont(c) : !cont(c)); }) : (!prevDay && L.parts.some(c => nk(c) === nk(sb.trip)));
+              if (hit && L.seat.includes(orig)) L.seat = L.seat.includes(rep) ? L.seat.map(q => q === orig ? rep : q === rep ? orig : q) : L.seat.map(q => q === orig ? rep : q); }); };   // البديل أصلاً بنفس الرحلة = تبادل مقعدين (الأول↔الثاني) ما يغيّر الطاقم
+          (subsBy[addD(k, -1)] || []).slice().sort(ordS).forEach(sb => applyS(sb, true));
+          (subsBy[k] || []).slice().sort(ordS).forEach(sb => applyS(sb, false));
+        }
         const seenL = {}; legs.splice(0, legs.length, ...legs.filter(L => { const key = nk(L.code) + '|' + L.seat.join('|'), ck = nk(L.code);
           if (seenL[key]) { DUPX.push(dmy(k) + ' ' + L.code + ' (مكرر بنفس الكباتن — انحسب مرة)'); return false; }
           if (seenL['c|' + ck]) DUPX.push(dmy(k) + ' ' + L.code + ' (مكرر بكباتن مختلفين — راجع الروستر)');
