@@ -13,7 +13,7 @@
   window.shiftXls = async function (from, to) {
     const [j] = await Promise.all([NWAuth.call('rptGet', { kind: 'shifts', from, to }), loadLib()]);
     if (!j || !j.ok) throw new Error((j && (j.msg || j.error)) || 'NET');
-    const SH = j.shifts.map((s, i) => ({ name: s[0], start: s[1], end: s[2], g: s[3] || [], sup: !!s[4], d: s[6] || [], i }));
+    const SH = j.shifts.map((s, i) => ({ name: s[0], start: s[1], end: s[2], g: s[3] || [], sup: !!s[4], d: s[6] || [], open: !!s[7], i }));
     const SHD = {}; SH.forEach(s => SHD[s.name] = s);
     const FILL = {}; SH.forEach((s, i) => FILL[s.name] = PAL[i % PAL.length]);
     const staff = {}; j.staff.forEach(s => { if (!isTest(s)) staff[s[0]] = { e: s[0], name: s[1], role: s[2], g: s[3] || '', shs: s[4] || [] }; });
@@ -41,7 +41,7 @@
       const mine = rs.filter(x => x.sh === main);
       const other = Object.keys(c).filter(k => k !== main).sort((a, b) => SHD[a].i - SHD[b].i).map(k => `${k} (${SHD[k].start}–${SHD[k].end}) × ${c[k]}`).join('، ') || '—';
       const note = [p.g ? '' : 'بدون كراج مسجّل', s.sup ? 'وردية مساندة' : ''].filter(Boolean).join('، ') || '—';
-      const late = rs.filter(x => x.tin && ((hm(x.tin.slice(11)) - hm(SHD[x.sh].start) + 720 + 1440) % 1440 - 720) > 15).length;
+      const late = rs.filter(x => x.tin && !SHD[x.sh].open && ((hm(x.tin.slice(11)) - hm(SHD[x.sh].start) + 720 + 1440) % 1440 - 720) > 15).length;
       return Object.assign({}, p, { main, rs, other, note, late, ain: avg(mine.map(x => x.tin), s.start), aout: avg(mine.map(x => x.tout), s.end) });
     });
     const gi = g => { const i = GORD.indexOf(g); return i < 0 ? (g ? 50 : 99) : i; };
