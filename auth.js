@@ -374,7 +374,7 @@
             { ic: '📄', ar: 'التقرير الشهري', en: 'Monthly Report', url: HOME_URL + 'drivers.html#rpt' }] },
     { ik: 'housing', g: 1, t: 'housing',     ic: '🏠', ar: 'سكن السائقين',       en: 'Drivers Housing',   url: HOME_URL + 'housing.html' },
     { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة',         en: 'Violation Report',  url: 'https://op.nwbus.sa/violation/' },
-    { ik: 'fines', g: 2, t: '', ext: 1, ic: '🚦', ar: 'نظام المخالفات المرورية', en: 'Traffic Violations', url: 'https://op.nwbus.sa/fines/' },
+    { ik: 'fines', g: 2, t: '', ext: 1, noR: ['غرفة العمليات'], ic: '🚦', ar: 'نظام المخالفات المرورية', en: 'Traffic Violations', url: 'https://op.nwbus.sa/fines/' },
     { ik: 'accident', g: 2, t: 'accident',    ic: '🚨', ar: 'تقرير حادث',          en: 'Accident Report',   url: 'https://op.nwbus.sa/accident_report/' },
     { ik: 'evaluation', g: 2, t: 'evaluation',  ic: '⭐', ar: 'تقييم السائقين',      en: 'Driver Evaluation', url: 'https://op.nwbus.sa/OP/' },
     // السجلات: نفس صلاحية البرنامج، وتفتح تبويب السجل مباشرة (#log)
@@ -563,6 +563,7 @@
       var lastG = -1;
       SIDE_ITEMS.forEach(function (it) {
         if (it.t && !can(user, it.t)) return;
+        if (it.noR && it.noR.indexOf(user.r) > -1) return;   // مخفي عن وظائف معيّنة (مثلاً المخالفات المرورية عن غرفة العمليات)
         if (it.adm && user.r !== 'مدير' && user.r !== 'مدير تنفيذي') return;
         if (it.g !== lastG && SIDE_GROUPS[it.g]) h += '<div class="nws-g">' + SIDE_GROUPS[it.g][en ? 1 : 0] + '</div>';
         lastG = it.g;
@@ -619,6 +620,10 @@
     // إخفاء بطاقات الأدوات غير المسموحة (في الهب): <a data-tool="shift">
     document.querySelectorAll('[data-tool]').forEach(function (n) {
       if (n !== script && !can(user, n.getAttribute('data-tool'))) n.style.display = 'none';
+    });
+    // بطاقات مخفية عن وظائف معيّنة: <a data-hide-roles="غرفة العمليات">
+    document.querySelectorAll('[data-hide-roles]').forEach(function (n) {
+      if (String(n.getAttribute('data-hide-roles')).split(',').map(function (x) { return x.trim(); }).indexOf(user.r) > -1) n.style.display = 'none';
     });
 
     // القائمة الجانبية على الكمبيوتر (مكان واحد لكل البرامج) — تُلغى بـ data-side="off"
