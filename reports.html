@@ -64,6 +64,7 @@
   <nav class="tabs" id="tabs">
     <button class="tab" data-r="route">🚌 مسار الرحلة والإرسال</button>
     <button class="tab" data-r="capt">📍 تسجيلات الكباتن</button>
+    <button class="tab" data-r="ops">🛰️ مركز التحكم CDC</button>
     <button class="tab" data-r="fines">🚦 المخالفات المرورية</button>
     <button class="tab" data-r="att">📸 إثبات الدوام</button>
   </nav>
@@ -85,7 +86,7 @@
   const FINES_API='https://script.google.com/macros/s/AKfycbyhMGws-oWKytVX3_tG_C9SsEwvf6cyLzCJmuiRpm4OyCS3xYcoFmjFfxuRcOrNDTmxfw/exec';
   const pad=n=>String(n).padStart(2,'0'), ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const pct=(a,b)=>b?Math.round(a*1000/b)/10:0, nf=n=>Number(n||0).toLocaleString('en-US');
-  let R=(location.hash||'#route').slice(1); if(!['route','capt','fines','att'].includes(R)) R='route';
+  let R=(location.hash||'#route').slice(1); if(!['route','capt','ops','fines','att'].includes(R)) R='route';
   const now=new Date(), EN=()=>window.NWI18N&&NWI18N.lang&&NWI18N.lang()==='en';
   const paintDt=()=>{ $('rDt').setAttribute('data-noi18n',''); $('rDt').textContent=EN()?now.toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'}):now.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'})+' · '+now.toLocaleDateString('ar-SA',{year:'numeric',month:'2-digit',day:'2-digit'}); };
   paintDt(); window.addEventListener('storage',e=>{ if(e.key==='hubLang') setTimeout(paintDt,50); }); window.addEventListener('nwlang',paintDt);
@@ -98,7 +99,7 @@
   $('go').onclick=()=>{ document.querySelectorAll('.q').forEach(x=>x.classList.remove('on')); load(); };
   $('print').onclick=()=>window.print();
   $('tabs').onclick=e=>{ const b=e.target.closest('[data-r]'); if(b){ R=b.dataset.r; history.replaceState(null,'','#'+R); load(); } };
-  window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h&&h!==R&&['route','capt','fines','att'].includes(h)){ R=h; load(); } });
+  window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h&&h!==R&&['route','capt','ops','fines','att'].includes(h)){ R=h; load(); } });
 
   const kpi=(v,l,c,ic,sub)=>`<div class="kpi" style="background:${c}"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}<i>${ic}</i></div>`;
   const bar=(p,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%;background:${c}"></i></div>`;
@@ -137,6 +138,7 @@
     try{
       let h='';
       if(R==='fines') h=await rFines(from,to);
+      else if(R==='ops') h=await rOps(from,to);
       else { const j=await NWAuth.call('rptGet',{kind:R,from,to}); if(!j||!j.ok) throw new Error(j&&j.error==='FORBIDDEN'?'التقارير للمدراء والإدارة فقط':j&&j.error==='RANGE'?'الفترة طويلة — أقصى شي 3 شهور':(j&&j.error)||'خطأ');
         h=R==='route'?rRoute(j):R==='capt'?await rCapt(j):rAtt(j); h+=`<div class="note">آخر تحديث للبيانات: ${esc(j.at)} (تتحدث كل 10 دقائق)</div>`; }
       if(my===SEQ) $('out').innerHTML=h;
@@ -173,6 +175,53 @@
     h+=table('cc','الكباتن','مرتبة من الأكثر مخالفة للتسجيل',[['الكابتن',r=>r.name||'—'],['الإقامة',r=>r.iq],['الجنسية',r=>r.nat],['رحلات',r=>r.trips,1],['✅',r=>r.near,1],['⚠️ بعيد',r=>r.far,1],['❔ بدون موقع',r=>r.nogps,1],['فتح بدون تسجيل',r=>r.map,1],['↺',r=>r.undo,1],
       ['الالتزام',r=>r.ok,1,r=>pill(r.ok,70,40)],['آخر استخدام',r=>r.last]],C);
     return h; }
+
+  /* ---- 2ب) مركز التحكم CDC: تسجيلات غرفة العمليات ---- */
+  const tMin=t=>{ const m=/^(\d{1,2}):(\d{2})/.exec(String(t||'')); return m?(+m[1])*60+(+m[2]):null; };
+  const depSt=x=>{ const a=tMin(x.dep), b=tMin(x.sd); if(a==null||b==null) return null; let d=a-b; if(d<-720) d+=1440; if(d>720) d-=1440; return d; };
+  const stLbl=d=>d==null?'':d<0?'مبكر':d<21?'في الوقت':'متأخر';
+  const stPill=d=>d==null?'<span style="color:var(--muted)">—</span>':`<span class="pill ${d<0?'y':d<21?'g':'r'}">${stLbl(d)} ${d>0?'+':''}${d} د</span>`;
+  async function rOps(from,to){
+    const j=await NWAuth.call('opsRange',{from,to});
+    if(!j||!j.ok) throw new Error(j&&j.error==='FORBIDDEN'?'تقرير مركز التحكم لمن عنده صلاحية مركز التحكم CDC':j&&j.error==='RANGE'?'الفترة طويلة — أقصى شي 3 شهور':j&&/UNKNOWN_ACTION/.test(j.error||'')?'السيرفر يحتاج التحديث (Code.gs)':(j&&j.error)||'خطأ');
+    const S=(j.stops||[]).map(x=>Object.assign(x,{d:depSt(x)})), I=j.issues||[], TR=j.trips||[];
+    const tripKey=x=>x.date+'|'+x.trip, tripsSet=new Set(S.map(tripKey).concat(TR.map(tripKey)));
+    const rec=S.filter(x=>x.arr||x.dep), withSt=S.filter(x=>x.d!=null), early=withSt.filter(x=>x.d<0).length, ontime=withSt.filter(x=>x.d>=0&&x.d<21).length, late=withSt.filter(x=>x.d>=21).length;
+    const skips=S.filter(x=>x.skip).length, reasons=TR.filter(x=>x.reason);
+    let h=`<div class="kpis">${kpi(nf(tripsSet.size),'رحلات تمت متابعتها','var(--c3)','🛰️',nf(rec.length)+' محطة مسجّلة')}
+      ${kpi(pct(ontime,withSt.length)+'%','مغادرة في الوقت','var(--c2)','⏱️',nf(late)+' متأخرة · '+nf(early)+' مبكرة · من '+nf(withSt.length))}
+      ${kpi(nf(I.length),'أعطال ومشاكل','var(--c1)','🛠',nf(I.filter(x=>x.status&&x.status!=='مفتوح'&&x.status!=='مفتوحة').length)+' مغلقة')}
+      ${kpi(nf(reasons.length),'رحلات لها سبب تأخير','var(--c4)','📝',nf(skips)+' محطة متخطاة')}</div>
+      <div class="note">المغادرة: <b>مبكر</b> قبل الموعد · <b>في الوقت</b> أقل من 21 دقيقة · <b>متأخر</b> 21 دقيقة وأكثر — من موعد المغادرة في جدول الرحلات (المحطات اللي ما لقينا لها موعد ما تدخل في النسبة).</div>`;
+    // حسب اليوم
+    const D={}; const dd=k=>D[k]=D[k]||{d:k,trips:new Set(),st:0,early:0,ontime:0,late:0,skip:0,iss:0};
+    S.forEach(x=>{ const o=dd(x.date); o.trips.add(x.trip); if(x.arr||x.dep) o.st++; if(x.skip) o.skip++; if(x.d!=null){ if(x.d<0) o.early++; else if(x.d<21) o.ontime++; else o.late++; } });
+    TR.forEach(x=>dd(x.date).trips.add(x.trip)); I.forEach(x=>dd(x.date).iss++);
+    h+=table('od','حسب اليوم','',[['التاريخ',r=>r.d],['رحلات',r=>r.trips.size,1],['محطات مسجّلة',r=>r.st,1],['في الوقت',r=>r.ontime,1],['متأخرة',r=>r.late,1],['مبكرة',r=>r.early,1],
+      ['نسبة الالتزام',r=>pct(r.ontime,r.ontime+r.late+r.early),1,r=>pill(pct(r.ontime,r.ontime+r.late+r.early),80,60)],['متخطاة',r=>r.skip,1],['أعطال',r=>r.iss,1]],Object.values(D).sort((a,b)=>a.d<b.d?-1:1));
+    // الأعطال حسب النوع + أسباب التأخير
+    const cnt=(L,f)=>{ const o={}; L.forEach(x=>{ const k=f(x)||'—'; o[k]=(o[k]||0)+1; }); return Object.keys(o).map(k=>({k,n:o[k]})).sort((a,b)=>b.n-a.n); };
+    h+=`<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">`+
+      table('ok','الأعطال والمشاكل حسب النوع','',[['النوع',r=>r.k],['العدد',r=>r.n,1]],cnt(I,x=>x.kind))+
+      table('or','أسباب التأخير','',[['السبب',r=>r.k],['عدد الرحلات',r=>r.n,1]],cnt(reasons,x=>x.reason))+`</div>`;
+    // الرحلات الأكثر تأخير
+    const byTrip={}; withSt.forEach(x=>{ const o=byTrip[x.trip]=byTrip[x.trip]||{trip:x.trip,duty:x.duty,n:0,late:0,sum:0}; o.n++; if(x.d>=21) o.late++; o.sum+=Math.max(0,x.d); });
+    h+=table('ot','الرحلات حسب التأخير','مرتبة من الأكثر تأخير',[['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['مغادرات مسجّلة',r=>r.n,1],['متأخرة',r=>r.late,1],['متوسط التأخير (د)',r=>r.n?Math.round(r.sum/r.n):0,1],
+      ['الالتزام',r=>pct(r.n-r.late,r.n),1,r=>pill(pct(r.n-r.late,r.n),80,60)]],Object.values(byTrip).sort((a,b)=>b.late-a.late||b.sum-a.sum));
+    // التفاصيل
+    h+=table('oi','الأعطال والمشاكل','',[['التاريخ',r=>r.date],['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['المحطة',r=>r.station],['النوع',r=>r.kind],['الوصف',r=>r.note],['الحالة',r=>r.status],['سجّلها',r=>r.by],['الوقت',r=>r.at]],
+      I.slice().sort((a,b)=>(a.date+a.at<b.date+b.at?1:-1)));
+    h+=table('otr','بيانات الرحلات (أسباب التأخير والملاحظات)','',[['التاريخ',r=>r.date],['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['سبب التأخير',r=>r.reason||''],['وصف التأخير',r=>r.rdesc||''],['التواصل مع السائق',r=>r.comm||''],
+      ['الخروج من الكراج',r=>r.depOut||''],['الدخول للكراج',r=>r.depIn||''],['حالة الحافلة',r=>r.busSt||''],['ملاحظات',r=>r.note||''],['سجّلها',r=>r.by||'']],TR.slice().sort((a,b)=>(a.date+a.trip<b.date+b.trip?-1:1)));
+    h+=table('os','تفاصيل المحطات','كل وصول ومغادرة انسجلت',[['التاريخ',r=>r.date],['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['#',r=>r.seq,1],['المحطة',r=>r.station],['موعد المغادرة',r=>r.sd||''],['الوصول',r=>r.arr||''],['المغادرة',r=>r.dep||''],
+      ['الفرق (د)',r=>r.d==null?'':r.d,1],['الحالة',r=>stLbl(r.d),0,r=>stPill(r.d)],['ركوب',r=>r.on||'',1],['نزول',r=>r.off||'',1],['تخطي',r=>r.skip?'نعم':''],['ملاحظة',r=>r.note||''],['سجّلها',r=>r.by||'']],
+      S.slice().sort((a,b)=>(a.date+a.trip+String(a.seq).padStart(3,'0')<b.date+b.trip+String(b.seq).padStart(3,'0')?-1:1)));
+    // حسب الموظف
+    const B={}; const bb=k=>B[k]=B[k]||{by:k,st:0,iss:0,tr:0};
+    S.forEach(x=>{ if(x.by) bb(x.by).st++; }); I.forEach(x=>{ if(x.by) bb(x.by).iss++; }); TR.forEach(x=>{ if(x.by) bb(x.by).tr++; });
+    h+=table('ob','حسب الموظف','مين سجّل في مركز التحكم',[['الموظف',r=>r.by],['محطات',r=>r.st,1],['أعطال',r=>r.iss,1],['بيانات رحلات',r=>r.tr,1],['المجموع',r=>r.st+r.iss+r.tr,1]],Object.values(B).sort((a,b)=>(b.st+b.iss+b.tr)-(a.st+a.iss+a.tr)));
+    return h;
+  }
 
   /* ---- 3) المخالفات المرورية (من نظام المخالفات) ---- */
   async function rFines(from,to){
