@@ -493,7 +493,7 @@
     UM = el('div', 'nwum');
     function render() {
       var en = false; try { en = localStorage.getItem('hubLang') === 'en'; } catch (e) {}
-      var dark = themeNow() === 'dark', nm = String(user.n || ''), role = user.r || '', rl = esc(en ? (ROLE_EN[role] || role) : role), open = UM.classList.contains('open');
+      var dark = themeNow() === 'dark', nm = String(user.n || ''), role = user.rt || user.r || '', rl = esc(en ? (ROLE_EN[role] || ROLE_EN[user.r] || role) : role), open = UM.classList.contains('open');
       UM.setAttribute('dir', en ? 'ltr' : 'rtl');
       UM.innerHTML = '<button class="nwum-b" type="button" aria-haspopup="true"><span class="nwum-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</span>' +
         '<span class="nwum-n"><b dir="auto">' + esc(nm) + '</b><small>' + rl + '</small></span><span class="nwum-c">▾</span></button>' +
@@ -578,9 +578,9 @@
         }
         h += '<a class="nws-i' + (isOn(it) ? ' on' : '') + '" href="' + it.url + '" title="' + esc(name) + '"><span class="ic">' + (icon(it.ik, 18) || it.ic) + '</span><span class="tx">' + esc(name) + '</span></a>';
       });
-      var nm = String(user.n || ''), role = user.r || '';
+      var nm = String(user.n || ''), role = user.rt || user.r || '';
       h += '</div><div class="nws-foot"><div class="nws-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</div><div class="nws-u"><b dir="auto" title="' + esc(nm) + '">' + esc(nm) +
-        '</b><small>' + esc(en ? (ROLE_EN[role] || role) : role) + '</small></div><button class="nws-out" type="button">' + (en ? 'Sign out' : 'خروج') + '</button></div>';
+        '</b><small>' + esc(en ? (ROLE_EN[role] || ROLE_EN[user.r] || role) : role) + '</small></div><button class="nws-out" type="button">' + (en ? 'Sign out' : 'خروج') + '</button></div>';
       nav.innerHTML = h;
       nav.querySelectorAll('.nws-car,[data-grp]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var g = b.closest('.nws-grp');
         if (root.classList.contains('nws-mini') && b.matches('[data-grp]')) { location.href = HOME_URL + 'drivers.html'; return; }   // القائمة مصغّرة: الأيقونة تفتح إدارة السائقين
@@ -1011,7 +1011,7 @@
         cam: '📷 فتح الكاميرا والتصوير', again: '📷 إعادة التصوير', send: '✅ إرسال الإثبات', cancel: 'إلغاء', pc: 'على الكمبيوتر: أرسل الإثبات من جوالك، وبعدها اضغط «سجّلت من الجوال».', chk: '🔄 سجّلت من الجوال — تحقّق', so: 'تسجيل الخروج من الحساب' };
     var b = el('div', 'nwatt'); b.setAttribute('data-t', type); b.setAttribute('dir', en ? 'ltr' : 'rtl');
     b.innerHTML = '<div class="nwatt-c"><div class="nwatt-ic">' + (out ? '🏁' : '📸') + '</div><h2>' + T.h + '</h2>' +
-      '<div class="nwatt-who">👤 ' + esc(user.n) + ' · ' + esc(user.r || '') + '</div><p>' + T.p + '</p>' +
+      '<div class="nwatt-who">👤 ' + esc(user.n) + ' · ' + esc(user.rt || user.r || '') + '</div><p>' + T.p + '</p>' +
       (out ? attOutSel(en) : attShiftSel(en)) + '<div data-rsbox>' + attNeedReason(out, en) + '</div>' +
       '<img class="nwatt-img" alt="">' +
       (ATT_MOBILE ? '<input type="file" accept="image/*" capture="environment" hidden><button class="nwatt-b" data-a="cam">' + T.cam + '</button>' +

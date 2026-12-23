@@ -189,14 +189,17 @@ function dpDlg(u, done) {
 
 /* ============ المستخدمون والصلاحيات (موحّد) — المسميات الوظيفية كقوالب ============ */
 const ROLE_LABEL = { 'غرفة العمليات': 'مركز التحكم CDC' };
-const rl = r => ROLE_LABEL[r] || r || '—';
+const rl = r => (UJ && UJ.labels && UJ.labels[r]) || ROLE_LABEL[r] || r || '—';
+const rEff = r => (UJ && UJ.base && UJ.base[r]) || r;
+const isMgrR = r => ['مدير', 'مدير تنفيذي'].includes(rEff(r));
+const attOkR = r => UJ.attRoles.includes(String(rEff(r)).replace(/ّ/g, ''));
 const TOOL_LABEL = { shift: 'تسليم واستلام الوردية', tasks: 'إدارة المهام', trip: 'إدارة الرحلات', violation: 'محضر مخالفة إدارية', accident: 'تقرير حادث',
   evaluation: 'تقييم أداء السائقين', drivers: 'إدارة السائقين', housing: 'إدارة سكن السائقين', performance: 'نشاط الموظفين', stats: 'الإحصائيات التشغيلية',
   kpi: 'مؤشرات الأداء التشغيلي', review: 'مراجعة جودة البيانات' };
 const LV_CLR = { 'عرض': ['#dbeafe', '#1e40af'], 'تسجيل': ['#dcfce7', '#166534'], 'كامل': ['#fde68a', '#92400e'] };
 const USR_ERR = { BAD_USER: 'اسم المستخدم: حروف إنجليزية أو أرقام بدون مسافات (2–40)', EXISTS: 'اسم المستخدم موجود من قبل', NO_PASS: 'اكتب كلمة مرور للمستخدم الجديد',
   SHORT: 'كلمة المرور قصيرة (6 أحرف على الأقل)', SELF: 'ما تقدر توقف حسابك أو تشيل صلاحية المدير عن نفسك', NO_NAME: 'اكتب الاسم الكامل', BAD_ROLE: 'اختر المسمى',
-  NOT_FOUND: 'المستخدم غير موجود', FORBIDDEN: 'للمدير فقط', UNKNOWN_ACTION: 'لازم تنشر النسخة الجديدة من السيرفر (Code.gs + Users.gs)' };
+  NOT_FOUND: 'المستخدم غير موجود', ROLE_EXISTS: 'المسمى موجود من قبل', BAD_BASE: 'المسمى المبني عليه غير صحيح', IN_USE: 'عليه موظفين — انقلهم لمسمى ثاني أول', BUILTIN: 'المسميات الأساسية ما تنحذف', FORBIDDEN: 'للمدير فقط', UNKNOWN_ACTION: 'لازم تنشر النسخة الجديدة من السيرفر (Code.gs + Users.gs + Attendance.gs + Staff.gs)' };
 async function usrApi(action, data) { const j = await NWAuth.call(action, data || {}); if (!j || !j.ok) { const e = j && j.error || ''; throw new Error(USR_ERR[e] || (/UNKNOWN_ACTION/.test(e) ? USR_ERR.UNKNOWN_ACTION : e) || 'تعذّر الاتصال'); } return j; }
 const lvPill = (x, ex, tip) => x ? `<span class="lvp${ex ? ' ex' : ''}" title="${esc(tip || '')}" style="background:${LV_CLR[x][0]};color:${LV_CLR[x][1]}">${x}</span>` : `<span class="lvp${ex ? ' ex' : ''} none" title="${esc(tip || '')}">—</span>`;
 let UJ = null, UTAB = 'u', FJ = null, FERR = '', DPJ = null, FP = {};
@@ -272,7 +275,7 @@ function vUList(b) {
           <td class="small">${esc(rl(p.r))}</td><td class="small">${esc(p.g.join('، ') || '—')}</td>
           ${UJ.tools.map(([t]) => `<td class="tc">${p.mgr ? lvPill('كامل') : lvPill(p.lv[t] || '', (p.lv[t] || '') !== (T.lv[t] || ''), (p.lv[t] || '') !== (T.lv[t] || '') ? 'استثناء — المسمى: ' + (T.lv[t] || 'ممنوع') : '')}</td>`).join('')}
           <td class="tc">${p.mgr ? lvPill('كامل') : FJ ? fPill(fOf(p.u), fExc(p), fExc(p) ? 'استثناء — المسمى: ' + (tplFines(p.r).role || 'بدون') : '') : ''}</td>
-          <td class="tc">${UJ.attRoles.includes(String(p.r).replace(/ّ/g, '')) ? (p.att ? '✅' : '—') : ''}</td>
+          <td class="tc">${attOkR(p.r) ? (p.att ? '✅' : '—') : ''}</td>
           <td><button class="btn sm sec" data-e="${esc(p.u)}">تعديل</button></td></tr>`; }).join('') + '</tbody>';
     $('ut').querySelectorAll('[data-e]').forEach(x => x.onclick = () => uDlg(UJ.users.find(p => p.u === x.dataset.e)));
   };
@@ -302,7 +305,7 @@ function uDlg(p) {
   const DR0 = DPJ && !isNew ? DPJ.users.find(x => x.username === p.u) : null;
   let DRV = DR0 && DR0.custom ? Object.assign({}, DR0.custom) : null;
   const fin = () => {
-    const r = q('#dr').value, mgr = r === 'مدير' || r === 'مدير تنفيذي', box = q('#dfin');
+    const r = q('#dr').value, mgr = isMgrR(r), box = q('#dfin');
     if (mgr) { box.innerHTML = ''; return; }
     if (!FJ) { box.innerHTML = `<p class="small" style="color:#b45309">🚦 صلاحيات إدارة المخالفات المرورية ما تحمّلت${FERR ? ' (' + esc(FERR) + ')' : ''}.</p>`; return; }
     if (p.u && p.u === me) { box.innerHTML = '<p class="small muted">🚦 ما تقدر تعدّل صلاحياتك في إدارة المخالفات المرورية بنفسك.</p>'; return; }
@@ -319,7 +322,7 @@ function uDlg(p) {
     const rs = q('#fres'); if (rs) rs.onclick = e => { e.preventDefault(); FIN = { role: T.role, perms: T.perms.slice() }; fin(); };
   };
   const drv = () => {
-    const r = q('#dr').value, mgr = r === 'مدير' || r === 'مدير تنفيذي', box = q('#ddrv');
+    const r = q('#dr').value, mgr = isMgrR(r), box = q('#ddrv');
     if (mgr || !LV.drivers || !DPJ) { box.innerHTML = ''; return; }
     if (!DR0) { box.innerHTML = '<p class="small muted" style="margin:6px 0">🧑‍✈️ تفاصيل إدارة السائقين: تمشي على الافتراضي حسب المسمى — تقدر تخصصها بعد الحفظ.</p>'; return; }
     const cur = DRV || DR0.def;
@@ -332,7 +335,7 @@ function uDlg(p) {
     box.querySelectorAll('[data-dk]').forEach(c => c.onchange = () => { DRV[c.dataset.dk] = c.checked; if (c.dataset.dk !== 'view' && c.checked) DRV.view = true; if (c.dataset.dk === 'view' && !c.checked) DP.forEach(([k]) => DRV[k] = false); drv(); });
   };
   const perm = () => {
-    const r = q('#dr').value, T = uTplOf(r), mgr = r === 'مدير' || r === 'مدير تنفيذي', attOk = UJ.attRoles.includes(r.replace(/ّ/g, ''));
+    const r = q('#dr').value, T = uTplOf(r), mgr = isMgrR(r), attOk = attOkR(r);
     if (mgr) { q('#dperm').innerHTML = '<p class="small muted" style="margin:8px 0">🔑 المدير والمدير التنفيذي: كل البرامج «كامل» تلقائياً.</p>'; drv(); return; }
     const exN = UJ.tools.filter(([t]) => (LV[t] || '') !== (T.lv[t] || '')).length + (attOk && ATT !== !!T.att ? 1 : 0);
     q('#dperm').innerHTML = `<div class="row" style="justify-content:space-between;margin:8px 0 2px"><b class="small">الصلاحيات ${exN ? `<span style="color:#ea580c">· ${exN} استثناء</span>` : '<span class="muted" style="font-weight:500">· مثل المسمى</span>'}</b>
@@ -355,7 +358,7 @@ function uDlg(p) {
     if (!isNew && p.st === 'فعال' && st === 'موقوف' && !confirm('توقف حساب «' + p.n + '»؟ يطلع من كل البرامج فوراً.')) return;
     const nm = q('#dn').value.trim();
     UJ = await usrApi('usrSave', { isNew, u, n: nm, r, st, g: [...m.querySelectorAll('[data-g]:checked')].map(c => c.dataset.g), lv: LV, att: ATT, pass: q('#dp').value.trim() });
-    const mgr = r === 'مدير' || r === 'مدير تنفيذي', warn = [];
+    const mgr = isMgrR(r), warn = [];
     if (!mgr && DR0 && LV.drivers && JSON.stringify(DRV) !== JSON.stringify(DR0.custom || null)) {
       try { DPJ = await usrApi('drvPermsSave', DRV ? { username: u, perms: DRV } : { username: u, reset: true }); } catch (e2) { warn.push('إدارة السائقين: ' + e2.message); } }
     if (!mgr && FJ && u !== me) {
@@ -367,19 +370,46 @@ function uDlg(p) {
     toast(isNew ? 'تمت إضافة المستخدم' + (q('#dp').value ? ' — أعطه كلمة المرور بشكل خاص' : '') : 'انحفظ — يطبق من دخوله الجاي'); m.remove(); uTab();
   });
 }
+function roleDlg(r) {
+  const isNew = !r, cx = !isNew && UJ.custom.find(x => x.n === r), used = isNew ? 0 : UJ.users.filter(p => p.r === r).length;
+  const baseSel = v => `<select id="rb"><option value="">بدون (صلاحيات القالب بس)</option>${UJ.bases.map(x => `<option value="${esc(x)}" ${v === x ? 'selected' : ''}>${esc(rl(x))}</option>`).join('')}</select>`;
+  const m = modal(isNew ? '➕ مسمى وظيفي جديد' : '✏️ ' + esc(rl(r)), `
+    ${isNew ? '<div class="row"><label class="fld">اسم المسمى<input id="rn" maxlength="40" placeholder="مثال: مشرف أول"></label></div>' : `<p class="small muted" style="margin-top:0">محفوظ في الشيت باسم: <b>${esc(r)}</b>${used ? ' · عليه ' + used + ' موظف' : ''}</p>`}
+    ${isNew || cx ? `<div class="row"><label class="fld">مبني على (ياخذ نفس السلوك في البرامج)${baseSel(cx ? cx.base : '')}</label></div>
+      <p class="small muted" style="margin:0 0 8px">مثلاً «مبني على مرحّل» = يقدر يثبت الحضور ويختار الورديات مثل المرحّل. «مبني على مركز التحكم CDC» = يفتح مركز التحكم. ${isNew ? 'وصلاحيات البرامج تتعبى من المسمى المبني عليه وتقدر تعدّلها بعدين.' : ''}</p>` : ''}
+    ${isNew ? '' : `<div class="row"><label class="fld">الاسم اللي يظهر (اختياري)<input id="rl" maxlength="40" value="${esc(rl(r) !== r ? rl(r) : '')}" placeholder="${esc(r)}"></label></div>
+      <p class="small muted" style="margin:0 0 8px">يغيّر الاسم في الشاشات بس — المحفوظ في الشيت والصلاحيات ما تتغير.</p>`}
+    <div class="row"><button class="btn" id="rs">💾 حفظ</button>${cx ? `<button class="btn sec" id="rd" ${used ? 'disabled title="عليه موظفين — انقلهم لمسمى ثاني أول"' : ''} style="color:#dc2626">🗑 حذف المسمى</button>` : ''}</div>`);
+  const q = s => m.querySelector(s);
+  q('#rs').onclick = e => busy(e.target, async () => {
+    if (isNew) {
+      const n = q('#rn').value.replace(/\s+/g, ' ').trim(), base = q('#rb').value; if (!n) throw new Error('اكتب اسم المسمى');
+      UJ = await usrApi('roleSave', { isNew: true, n, base });
+      if (base) { const T = uTplOf(base); UJ = await usrApi('tplSave', { r: n, lv: T.lv, att: !!T.att, apply: false, fines: FJ ? tplFines(base) : undefined }); }
+      toast('انضاف المسمى «' + n + '» — عدّل صلاحياته من الجدول');
+    } else {
+      UJ = await usrApi('roleSave', { n: r, label: q('#rl').value.trim(), base: cx ? q('#rb').value : undefined });
+      toast('انحفظ');
+    }
+    m.remove(); uTab();
+  });
+  const rd = q('#rd'); if (rd) rd.onclick = e => busy(e.target, async () => { if (!confirm('تحذف المسمى «' + rl(r) + '»؟')) return; UJ = await usrApi('roleSave', { n: r, del: true }); toast('انحذف المسمى'); m.remove(); uTab(); });
+}
 function vTpl(b) {
-  const roles = [...new Set(UJ.roles.concat(UJ.users.map(p => p.r)))].filter(r => r && r !== 'مدير' && r !== 'مدير تنفيذي');
+  const roles = [...new Set(UJ.roles.concat(UJ.users.map(p => p.r)))].filter(r => r && !isMgrR(r));
   const cnt = r => UJ.users.filter(p => p.r === r && p.st === 'فعال').length;
-  b.innerHTML = `<p class="small muted" style="margin-top:0">عدّل صلاحيات المسمى واضغط «حفظ». يسألك إذا تبي تطبّقها على الموظفين اللي معهم المسمى — <b>الاستثناءات ما تتغير</b>. المسمى المكتوب عليه «محسوب» قالبه مأخوذ من الأغلب عند موظفينه الحاليين لين تحفظه.</p>
+  b.innerHTML = `<div class="row" style="justify-content:flex-end;margin:0 0 6px"><button class="btn" id="rnew">➕ مسمى جديد</button></div><p class="small muted" style="margin-top:0">عدّل صلاحيات المسمى واضغط «حفظ». يسألك إذا تبي تطبّقها على الموظفين اللي معهم المسمى — <b>الاستثناءات ما تتغير</b>. المسمى المكتوب عليه «محسوب» قالبه مأخوذ من الأغلب عند موظفينه الحاليين لين تحفظه.</p>
     <div class="scroll" style="max-height:70vh"><table id="tt"><thead><tr><th>المسمى</th>${UJ.tools.map(([t, a]) => `<th>${esc(TOOL_LABEL[t] || a)}</th>`).join('')}<th>الحضور</th>${FJ ? '<th>إدارة المخالفات المرورية</th>' : ''}<th>موظفين</th><th></th></tr></thead><tbody>
-    ${roles.map(r => { const T = uTplOf(r), attOk = UJ.attRoles.includes(r.replace(/ّ/g, ''));
-      return `<tr data-r="${esc(r)}"><td><b>${esc(rl(r))}</b>${T.saved ? '' : '<div class="small muted">محسوب</div>'}</td>
+    ${roles.map(r => { const T = uTplOf(r), attOk = attOkR(r), cx = UJ.custom.some(x => x.n === r);
+      return `<tr data-r="${esc(r)}"><td><b>${esc(rl(r))}</b> <a href="#" data-ren="${esc(r)}" title="تعديل المسمى">✏️</a>${rl(r) !== r ? `<div class="small muted">محفوظ باسم: ${esc(r)}</div>` : ''}${cx ? `<div class="small muted">🆕 جديد${UJ.base[r] ? ' · مبني على ' + esc(rl(UJ.base[r])) : ''}</div>` : ''}${T.saved ? '' : '<div class="small muted">محسوب</div>'}</td>
         ${UJ.tools.map(([t]) => `<td><select data-t="${t}"><option value="">—</option>${UJ.levels.map(l => `<option ${T.lv[t] === l ? 'selected' : ''}>${l}</option>`).join('')}</select></td>`).join('')}
         <td>${attOk ? `<input type="checkbox" data-att ${T.att ? 'checked' : ''} style="width:18px;height:18px">` : ''}</td>
         ${FJ ? `<td><button class="btn sm sec" data-fin>${fBtn(tplFines(r))}</button></td>` : ''}<td>${cnt(r)}</td>
         <td><button class="btn sm" data-sv>حفظ</button></td></tr>`; }).join('')}</tbody></table></div>`;
   const paint = tr => tr.querySelectorAll('select').forEach(s => { const c = LV_CLR[s.value]; s.style.background = c ? c[0] : ''; s.style.color = c ? c[1] : ''; });
   b.querySelectorAll('tr[data-r]').forEach(tr => { paint(tr); tr.addEventListener('change', () => { tr.classList.add('dirty'); paint(tr); }); });
+  $('rnew').onclick = () => roleDlg(null);
+  b.querySelectorAll('[data-ren]').forEach(a => a.onclick = e => { e.preventDefault(); roleDlg(a.dataset.ren); });
   b.querySelectorAll('[data-fin]').forEach(x => x.onclick = () => { const tr = x.closest('tr'), r = tr.dataset.r; let F = tr._fines || tplFines(r);
     const md = modal('🚦 إدارة المخالفات المرورية — ' + esc(rl(r)), `<div class="row"><label class="fld" style="flex:0 1 220px">الدور<select id="tfr"><option value="">بدون صلاحية</option><option>موظف</option><option>مشرف</option><option>مدير</option></select></label><button class="btn sm sec" id="tfp" style="align-self:flex-end">تعبئة المقترح للدور</button></div>
       <div class="chips" id="tfc">${fPermKeys().map(k => `<label class="chk"><input type="checkbox" data-fp="${k}" ${F.perms.includes(k) ? 'checked' : ''}> ${esc(PERM_LABEL[k] || k)}</label>`).join('')}</div>
