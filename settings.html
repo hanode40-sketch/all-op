@@ -86,6 +86,7 @@ async function finesApi(action, data) {
 
 /* ============ قائمة الإعدادات — أضف هنا أي إعدادات جديدة ============ */
 const SECTIONS = [
+  { id: 'users', grp: 'عام', ic: '👥', ar: 'المستخدمون والصلاحيات', desc: 'إضافة الموظفين والمسميات الوظيفية وصلاحيات كل البرامج من مكان واحد', view: vUsers },
   { id: 'fines-users', grp: 'إدارة المخالفات المرورية', ic: '🚦', ar: 'المستخدمون والصلاحيات', desc: 'منح وتعديل صلاحيات المستخدمين في إدارة المخالفات المرورية', view: vFinesUsers },
   { id: 'drivers-perms', grp: 'إدارة السائقين', ic: '🧑‍✈️', ar: 'المستخدمون والصلاحيات', desc: 'من يشوف ويعدّل بيانات السائقين وكروت التشغيل والاستيراد والتقارير', view: vDrvPerms },
 ];
@@ -184,6 +185,144 @@ function dpDlg(u, done) {
   m.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { const o = ks(); if (c.dataset.k !== 'view' && c.checked) m.querySelector('[data-k=view]').checked = true; if (c.dataset.k === 'view' && !c.checked) m.querySelectorAll('[data-k]').forEach(x => x.checked = false); });
   m.querySelector('#ds').onclick = e => busy(e.target, async () => { const r = await dpApi('drvPermsSave', { username: u.username, perms: ks() }); toast('تم حفظ الصلاحيات'); m.remove(); done(r); });
   const rb = m.querySelector('#dr'); if (rb) rb.onclick = e => busy(e.target, async () => { const r = await dpApi('drvPermsSave', { username: u.username, reset: true }); toast('رجع للافتراضي'); m.remove(); done(r); });
+}
+
+/* ============ المستخدمون والصلاحيات (موحّد) — المسميات الوظيفية كقوالب ============ */
+const ROLE_LABEL = { 'غرفة العمليات': 'مركز التحكم CDC' };
+const rl = r => ROLE_LABEL[r] || r || '—';
+const TOOL_LABEL = { shift: 'تسليم واستلام الوردية', tasks: 'إدارة المهام', trip: 'إدارة الرحلات', violation: 'محضر مخالفة إدارية', accident: 'تقرير حادث',
+  evaluation: 'تقييم أداء السائقين', drivers: 'إدارة السائقين', housing: 'إدارة سكن السائقين', performance: 'نشاط الموظفين', stats: 'الإحصائيات التشغيلية',
+  kpi: 'مؤشرات الأداء التشغيلي', review: 'مراجعة جودة البيانات' };
+const LV_CLR = { 'عرض': ['#dbeafe', '#1e40af'], 'تسجيل': ['#dcfce7', '#166534'], 'كامل': ['#fde68a', '#92400e'] };
+const USR_ERR = { BAD_USER: 'اسم المستخدم: حروف إنجليزية أو أرقام بدون مسافات (2–40)', EXISTS: 'اسم المستخدم موجود من قبل', NO_PASS: 'اكتب كلمة مرور للمستخدم الجديد',
+  SHORT: 'كلمة المرور قصيرة (6 أحرف على الأقل)', SELF: 'ما تقدر توقف حسابك أو تشيل صلاحية المدير عن نفسك', NO_NAME: 'اكتب الاسم الكامل', BAD_ROLE: 'اختر المسمى',
+  NOT_FOUND: 'المستخدم غير موجود', FORBIDDEN: 'للمدير فقط', UNKNOWN_ACTION: 'لازم تنشر النسخة الجديدة من السيرفر (Code.gs + Users.gs)' };
+async function usrApi(action, data) { const j = await NWAuth.call(action, data || {}); if (!j || !j.ok) { const e = j && j.error || ''; throw new Error(USR_ERR[e] || (/UNKNOWN_ACTION/.test(e) ? USR_ERR.UNKNOWN_ACTION : e) || 'تعذّر الاتصال'); } return j; }
+const lvPill = (x, ex, tip) => x ? `<span class="lvp${ex ? ' ex' : ''}" title="${esc(tip || '')}" style="background:${LV_CLR[x][0]};color:${LV_CLR[x][1]}">${x}</span>` : `<span class="lvp${ex ? ' ex' : ''} none" title="${esc(tip || '')}">—</span>`;
+let UJ = null, UTAB = 'u';
+async function vUsers(m) {
+  if (!document.getElementById('usrCss')) document.head.insertAdjacentHTML('beforeend', `<style id="usrCss">
+    .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{font:inherit;font-weight:800;font-size:13.5px;border:1px solid var(--nw-line);background:var(--nw-card);color:inherit;border-radius:999px;padding:7px 16px;cursor:pointer}
+    .tabs button.on{background:var(--nw-navy,#1d4ed8);color:#fff;border-color:transparent}
+    .lvp{display:inline-block;min-width:44px;text-align:center;border-radius:8px;padding:2px 7px;font-size:12px;font-weight:800;border:2px solid transparent}.lvp.none{color:var(--nw-muted)}
+    .lvp.ex{border-color:#f97316;box-shadow:0 0 0 1px #f97316 inset}
+    #ut th.tc,#ut td.tc{text-align:center;white-space:nowrap;padding:8px 6px} #ut th.tc{font-size:11.5px;max-width:86px;white-space:normal;line-height:1.35}
+    #ut td:first-child,#ut th:first-child{position:sticky;inset-inline-start:0;background:var(--nw-card);z-index:2} #ut th:first-child{z-index:3}
+    #ut tr.off td{opacity:.55} .flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.flt input{flex:1;min-width:180px}
+    .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 14px;margin:6px 0 10px}
+    .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--nw-line);border-radius:10px;padding:6px 10px}
+    .pr.ex{border-color:#f97316;background:rgba(249,115,22,.07)} .pr b{font-size:13px} .pr small{display:block;color:var(--nw-muted);font-size:11.5px}
+    .fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;flex:1;min-width:180px} .fld input,.fld select{font:inherit;font-weight:500;padding:8px 10px;border-radius:9px;border:1px solid var(--nw-line);background:var(--nw-card);color:inherit;width:100%}
+    #tt select{padding:5px 6px;font-size:12.5px} #tt td,#tt th{padding:7px 6px;text-align:center;white-space:nowrap} #tt td:first-child,#tt th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--nw-card);z-index:2}
+    #tt th{font-size:11.5px;white-space:normal;max-width:86px;line-height:1.35} #tt tr.dirty td{background:rgba(245,158,11,.09)}
+  </style>`);
+  m.innerHTML = '<div class="loader">جاري التحميل…</div>';
+  try { UJ = await usrApi('usrAll'); } catch (e) { m.innerHTML = `<div class="card"><b style="color:#dc2626">${esc(e.message)}</b></div>`; return; }
+  m.innerHTML = `<div class="card"><h2>👥 المستخدمون والصلاحيات</h2>
+    <p class="small muted">كل موظف ياخذ صلاحياته من <b>مسماه الوظيفي</b> تلقائياً. الخانة المحاطة باللون البرتقالي = <b>استثناء</b> للموظف يختلف عن مسماه. التغيير يطبق من دخول الموظف الجاي، والإيقاف فوراً.</p>
+    ${UJ.gridOk ? '' : '<p class="small" style="color:#b45309">⚠️ جدول صلاحيات الأدوات ناقص في شيت المستخدمين — شغّل setupToolsGrid مرة من المحرر.</p>'}
+    <div class="tabs"><button data-t="u">👤 المستخدمين</button><button data-t="t">🏷️ المسميات الوظيفية</button></div><div id="ubody"></div></div>`;
+  m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { UTAB = b.dataset.t; uTab(); });
+  uTab();
+}
+function uTab() {
+  document.querySelectorAll('.tabs [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === UTAB));
+  UTAB === 't' ? vTpl($('ubody')) : vUList($('ubody'));
+}
+const uTplOf = r => (UJ.tpl[r] || { lv: {}, att: false });
+function vUList(b) {
+  const roles = [...new Set(UJ.roles.concat(UJ.users.map(p => p.r)).filter(Boolean))];
+  const sv = id => (document.getElementById(id) || {}).value || '';
+  const keep = { q: sv('uq2'), r: sv('ur2'), g: sv('ug2'), s: sv('us2') };
+  b.innerHTML = `<div class="flt"><input id="uq2" type="search" placeholder="بحث بالاسم أو اسم المستخدم">
+    <select id="ur2"><option value="">كل المسميات</option>${roles.map(r => `<option value="${esc(r)}">${esc(rl(r))}</option>`).join('')}</select>
+    <select id="ug2"><option value="">كل الكراجات</option>${UJ.garages.map(g => `<option>${esc(g)}</option>`).join('')}<option value="-">بدون كراج</option></select>
+    <select id="us2"><option value="">كل الحالات</option><option>فعال</option><option>موقوف</option></select>
+    <button class="btn" id="unew">➕ مستخدم جديد</button></div>
+    <div class="small muted" id="ucnt" style="margin-bottom:6px"></div>
+    <div class="scroll" style="max-height:70vh"><table id="ut"></table></div>`;
+  $('uq2').value = keep.q; $('ur2').value = keep.r; $('ug2').value = keep.g; $('us2').value = keep.s;
+  const draw = () => {
+    const q = $('uq2').value.trim().toLowerCase(), r = $('ur2').value, g = $('ug2').value, s = $('us2').value;
+    const L = UJ.users.filter(p => (!q || (p.n + ' ' + p.u).toLowerCase().includes(q)) && (!r || p.r === r) && (!s || p.st === s) && (!g || (g === '-' ? !p.g.length : p.g.includes(g))))
+      .sort((a, b) => (a.st === b.st ? 0 : a.st === 'فعال' ? -1 : 1) || rl(a.r).localeCompare(rl(b.r), 'ar') || a.n.localeCompare(b.n));
+    const ex = L.filter(p => !p.mgr && UJ.tools.some(([t]) => (p.lv[t] || '') !== (uTplOf(p.r).lv[t] || ''))).length;
+    $('ucnt').innerHTML = `${L.length} مستخدم${ex ? ` · <b style="color:#ea580c">${ex} عندهم استثناءات</b>` : ''}`;
+    $('ut').innerHTML = `<thead><tr><th>الموظف</th><th>المسمى</th><th>الكراج</th>${UJ.tools.map(([t, a]) => `<th class="tc">${esc(TOOL_LABEL[t] || a)}</th>`).join('')}<th class="tc">الحضور</th><th></th></tr></thead><tbody>` +
+      L.map(p => { const T = uTplOf(p.r);
+        return `<tr class="${p.st === 'فعال' ? '' : 'off'}"><td><b>${esc(p.n)}</b><div class="small muted">${esc(p.u)}${p.st === 'فعال' ? '' : ' · <span class="pill off">موقوف</span>'}</div></td>
+          <td class="small">${esc(rl(p.r))}</td><td class="small">${esc(p.g.join('، ') || '—')}</td>
+          ${UJ.tools.map(([t]) => `<td class="tc">${p.mgr ? lvPill('كامل') : lvPill(p.lv[t] || '', (p.lv[t] || '') !== (T.lv[t] || ''), (p.lv[t] || '') !== (T.lv[t] || '') ? 'استثناء — المسمى: ' + (T.lv[t] || 'ممنوع') : '')}</td>`).join('')}
+          <td class="tc">${UJ.attRoles.includes(String(p.r).replace(/ّ/g, '')) ? (p.att ? '✅' : '—') : ''}</td>
+          <td><button class="btn sm sec" data-e="${esc(p.u)}">تعديل</button></td></tr>`; }).join('') + '</tbody>';
+    $('ut').querySelectorAll('[data-e]').forEach(x => x.onclick = () => uDlg(UJ.users.find(p => p.u === x.dataset.e)));
+  };
+  ['uq2', 'ur2', 'ug2', 'us2'].forEach(id => $(id).addEventListener('input', draw));
+  $('unew').onclick = () => uDlg(null);
+  draw();
+}
+function uDlg(p) {
+  const isNew = !p, me = String(NWAuth.username || '').toLowerCase();
+  p = p || { u: '', n: '', r: 'مرحّل', g: [], st: 'فعال', lv: Object.assign({}, uTplOf('مرحّل').lv), att: !!uTplOf('مرحّل').att };
+  const roles = [...new Set(UJ.roles.concat(p.r ? [p.r] : []))];
+  const m = modal(isNew ? '➕ مستخدم جديد' : 'تعديل — ' + esc(p.n), `
+    <div class="row"><label class="fld">اسم المستخدم (للدخول)<input id="du" value="${esc(p.u)}" ${isNew ? '' : 'disabled'} dir="ltr" autocomplete="off" placeholder="مثال: 1030567"></label>
+      <label class="fld">الاسم الكامل<input id="dn" value="${esc(p.n)}"></label></div>
+    <div class="row"><label class="fld">المسمى الوظيفي<select id="dr">${roles.map(r => `<option value="${esc(r)}">${esc(rl(r))}</option>`).join('')}</select></label>
+      <label class="fld">الحالة<select id="ds"><option>فعال</option><option>موقوف</option></select></label>
+      <label class="fld">${isNew ? 'كلمة المرور' : 'كلمة مرور جديدة (اختياري)'}<input id="dp" type="text" autocomplete="new-password" dir="ltr" placeholder="${isNew ? '6 أحرف على الأقل' : 'اتركها فاضية = ما تتغير'}"></label></div>
+    <b class="small">الكراجات <span class="muted" style="font-weight:500">(بدون تحديد = كل الكراجات)</span></b>
+    <div class="chips" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${UJ.garages.map(g => `<label class="chk"><input type="checkbox" data-g="${esc(g)}" ${p.g.includes(g) ? 'checked' : ''}> ${esc(g)}</label>`).join('')}</div>
+    <div id="dperm"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="dsave">💾 حفظ</button><span class="small muted" id="dmsg"></span></div>`);
+  const q = s => m.querySelector(s);
+  q('#dr').value = p.r; q('#ds').value = p.st;
+  let LV = Object.assign({}, p.lv), ATT = !!p.att;
+  const perm = () => {
+    const r = q('#dr').value, T = uTplOf(r), mgr = r === 'مدير' || r === 'مدير تنفيذي', attOk = UJ.attRoles.includes(r.replace(/ّ/g, ''));
+    if (mgr) { q('#dperm').innerHTML = '<p class="small muted" style="margin:8px 0">🔑 المدير والمدير التنفيذي: كل البرامج «كامل» تلقائياً.</p>'; return; }
+    const exN = UJ.tools.filter(([t]) => (LV[t] || '') !== (T.lv[t] || '')).length + (attOk && ATT !== !!T.att ? 1 : 0);
+    q('#dperm').innerHTML = `<div class="row" style="justify-content:space-between;margin:8px 0 2px"><b class="small">الصلاحيات ${exN ? `<span style="color:#ea580c">· ${exN} استثناء</span>` : '<span class="muted" style="font-weight:500">· مثل المسمى</span>'}</b>
+      ${exN ? '<button class="btn sm sec" id="dall">↺ رجّع الكل مثل المسمى</button>' : ''}</div>
+      <div class="pg">${UJ.tools.map(([t, a]) => { const ex = (LV[t] || '') !== (T.lv[t] || '');
+        return `<div class="pr${ex ? ' ex' : ''}"><div><b>${esc(TOOL_LABEL[t] || a)}</b>${ex ? `<small>المسمى: ${esc(T.lv[t] || 'ممنوع')} <a href="#" data-rs="${t}">↺</a></small>` : ''}</div>
+          <select data-t="${t}"><option value="">ممنوع</option>${UJ.levels.map(l => `<option ${LV[t] === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`; }).join('')}
+        ${attOk ? `<div class="pr${ATT !== !!T.att ? ' ex' : ''}"><div><b>📸 إثبات الحضور</b>${ATT !== !!T.att ? `<small>المسمى: ${T.att ? 'مفعّل' : 'غير مفعّل'}</small>` : '<small>يثبت الدخول والخروج بصورة جهاز البصمة</small>'}</div><input type="checkbox" id="datt" ${ATT ? 'checked' : ''} style="width:19px;height:19px"></div>` : ''}</div>`;
+    q('#dperm').querySelectorAll('[data-t]').forEach(s => s.onchange = () => { LV[s.dataset.t] = s.value; if (!s.value) delete LV[s.dataset.t]; perm(); });
+    q('#dperm').querySelectorAll('[data-rs]').forEach(a => a.onclick = e => { e.preventDefault(); const t = a.dataset.rs; if (T.lv[t]) LV[t] = T.lv[t]; else delete LV[t]; perm(); });
+    const da = q('#dall'); if (da) da.onclick = () => { LV = Object.assign({}, T.lv); ATT = !!T.att; perm(); };
+    const at = q('#datt'); if (at) at.onchange = () => { ATT = at.checked; perm(); };
+  };
+  q('#dr').onchange = () => { const T = uTplOf(q('#dr').value); LV = Object.assign({}, T.lv); ATT = !!T.att; perm(); q('#dmsg').textContent = 'انطبقت صلاحيات المسمى الجديد'; };
+  perm();
+  q('#dsave').onclick = e => busy(e.target, async () => {
+    const r = q('#dr').value, st = q('#ds').value, u = (isNew ? q('#du').value : p.u).trim().toLowerCase();
+    if (!isNew && u === me && st !== 'فعال') throw new Error(USR_ERR.SELF);
+    if (!isNew && p.st === 'فعال' && st === 'موقوف' && !confirm('توقف حساب «' + p.n + '»؟ يطلع من كل البرامج فوراً.')) return;
+    UJ = await usrApi('usrSave', { isNew, u, n: q('#dn').value.trim(), r, st, g: [...m.querySelectorAll('[data-g]:checked')].map(c => c.dataset.g), lv: LV, att: ATT, pass: q('#dp').value.trim() });
+    toast(isNew ? 'تمت إضافة المستخدم' + (q('#dp').value ? ' — أعطه كلمة المرور بشكل خاص' : '') : 'انحفظ — يطبق من دخوله الجاي'); m.remove(); uTab();
+  });
+}
+function vTpl(b) {
+  const roles = [...new Set(UJ.roles.concat(UJ.users.map(p => p.r)))].filter(r => r && r !== 'مدير' && r !== 'مدير تنفيذي');
+  const cnt = r => UJ.users.filter(p => p.r === r && p.st === 'فعال').length;
+  b.innerHTML = `<p class="small muted" style="margin-top:0">عدّل صلاحيات المسمى واضغط «حفظ». يسألك إذا تبي تطبّقها على الموظفين اللي معهم المسمى — <b>الاستثناءات ما تتغير</b>. المسمى المكتوب عليه «محسوب» قالبه مأخوذ من الأغلب عند موظفينه الحاليين لين تحفظه.</p>
+    <div class="scroll" style="max-height:70vh"><table id="tt"><thead><tr><th>المسمى</th>${UJ.tools.map(([t, a]) => `<th>${esc(TOOL_LABEL[t] || a)}</th>`).join('')}<th>الحضور</th><th>موظفين</th><th></th></tr></thead><tbody>
+    ${roles.map(r => { const T = uTplOf(r), attOk = UJ.attRoles.includes(r.replace(/ّ/g, ''));
+      return `<tr data-r="${esc(r)}"><td><b>${esc(rl(r))}</b>${T.saved ? '' : '<div class="small muted">محسوب</div>'}</td>
+        ${UJ.tools.map(([t]) => `<td><select data-t="${t}"><option value="">—</option>${UJ.levels.map(l => `<option ${T.lv[t] === l ? 'selected' : ''}>${l}</option>`).join('')}</select></td>`).join('')}
+        <td>${attOk ? `<input type="checkbox" data-att ${T.att ? 'checked' : ''} style="width:18px;height:18px">` : ''}</td><td>${cnt(r)}</td>
+        <td><button class="btn sm" data-sv>حفظ</button></td></tr>`; }).join('')}</tbody></table></div>`;
+  const paint = tr => tr.querySelectorAll('select').forEach(s => { const c = LV_CLR[s.value]; s.style.background = c ? c[0] : ''; s.style.color = c ? c[1] : ''; });
+  b.querySelectorAll('tr[data-r]').forEach(tr => { paint(tr); tr.addEventListener('change', () => { tr.classList.add('dirty'); paint(tr); }); });
+  b.querySelectorAll('[data-sv]').forEach(x => x.onclick = e => busy(e.target, async () => {
+    const tr = x.closest('tr'), r = tr.dataset.r, lv = {}, n = cnt(r);
+    tr.querySelectorAll('[data-t]').forEach(s => { if (s.value) lv[s.dataset.t] = s.value; });
+    const a = tr.querySelector('[data-att]'), att = a ? a.checked : false;
+    const apply = n ? confirm(`تطبّق صلاحيات «${rl(r)}» على ${n} موظف معهم هذا المسمى؟\n(الاستثناءات ما تتغير)\n\nموافق = يحفظ ويطبّق · إلغاء = يحفظ القالب بس (للموظفين الجدد)`) : false;
+    UJ = await usrApi('tplSave', { r, lv, att, apply });
+    toast(apply ? `انحفظ وتطبّق على ${UJ.applied} موظف` : 'انحفظ القالب'); uTab();
+  }));
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
