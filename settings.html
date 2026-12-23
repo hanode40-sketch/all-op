@@ -131,9 +131,9 @@ async function vFinesUsers(m) {
     $('ub').innerHTML = list.filter(u => !q || (u.name + ' ' + u.username).toLowerCase().indexOf(q) > -1).map(u => { const p = u.p || {}; const ps = String(p.perms || '').split(',').filter(Boolean);
       return `<tr><td><b>${esc(u.name)}</b><br><span class="small muted">${esc(u.username)}</span>${u.loginActive === false ? ' <span class="pill off">غير فعّال في الدخول</span>' : ''}</td>
        <td>${esc(u.loginRole || '')}</td>
-       <td>${u.loginRole === 'مدير' ? '<span class="pill">مدير (تلقائي)</span>' : p.role ? `<span class="pill${p.active === 'لا' ? ' off' : ''}">${esc(p.role)}${p.active === 'لا' ? ' — معطّل' : ''}</span>` : '<span class="muted small">لا يوجد</span>'}</td>
-       <td class="small">${u.loginRole === 'مدير' ? 'كل الصلاحيات' : esc(ps.map(x => PERM_LABEL[x] || x).join('، ')) || '—'}</td>
-       <td>${u.loginRole === 'مدير' || u.username === me ? '' : `<button class="btn sm" data-u="${esc(u.username)}">تعديل</button>`}</td></tr>`; }).join('');
+       <td>${(u.loginRole === 'مدير' || u.loginRole === 'مدير تنفيذي' || u.loginRole === 'مدير تنفيذي') ? '<span class="pill">مدير (تلقائي)</span>' : p.role ? `<span class="pill${p.active === 'لا' ? ' off' : ''}">${esc(p.role)}${p.active === 'لا' ? ' — معطّل' : ''}</span>` : '<span class="muted small">لا يوجد</span>'}</td>
+       <td class="small">${(u.loginRole === 'مدير' || u.loginRole === 'مدير تنفيذي' || u.loginRole === 'مدير تنفيذي') ? 'كل الصلاحيات' : esc(ps.map(x => PERM_LABEL[x] || x).join('، ')) || '—'}</td>
+       <td>${u.loginRole === 'مدير' || u.loginRole === 'مدير تنفيذي' || u.username === me ? '' : `<button class="btn sm" data-u="${esc(u.username)}">تعديل</button>`}</td></tr>`; }).join('');
     $('ub').querySelectorAll('[data-u]').forEach(b => b.onclick = () => userDlg(list.find(x => x.username === b.dataset.u), j.permKeys, () => vFinesUsers(m)));
   };
   $('uq').oninput = draw; draw();

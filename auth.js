@@ -842,7 +842,7 @@
             (en ? 'Leave at ' : 'يطلع الساعة ') + '<b>' + esc(r.leave) + '</b> — ' + esc(trE(ATT_R_EN, r.reason, en)) + (r.note ? ' <span style="opacity:.75">(' + esc(r.note) + ')</span>' : '') + '</div>' +
             '<div style="display:flex;gap:6px"><button type="button" data-rq="1" style="' + bs + 'border:0;background:#15803d;color:#fff">✅ ' + (en ? 'Approve' : 'موافقة') + '</button>' +
             '<button type="button" data-rq="0" style="' + bs + 'border:1px solid #fca5a5;background:#fff;color:#b91c1c">❌ ' + (en ? 'Reject' : 'رفض') + '</button></div></div>';
-        }).join('') + lvHtml + (role === 'مدير' ? '<a href="' + HOME_URL + 'attendance.html#req" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700">' + (en ? 'Open attendance page ›' : 'فتح صفحة إثبات الدوام ‹') + '</a>' : '') + '</div>';
+        }).join('') + lvHtml + (role === 'مدير' || role === 'مدير تنفيذي' ? '<a href="' + HOME_URL + 'attendance.html#req" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700">' + (en ? 'Open attendance page ›' : 'فتح صفحة إثبات الدوام ‹') + '</a>' : '') + '</div>';
       box.querySelectorAll('[data-lvf]').forEach(function (b) { b.onclick = function () { lvOpenFile(b.getAttribute('data-lvf')); }; });
       box.querySelectorAll('[data-rq]').forEach(function (b) {
         b.onclick = function () {
