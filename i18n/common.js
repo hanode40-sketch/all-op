@@ -1,6 +1,6 @@
 /* عبارات مشتركة بين البرامج (كراجات، حالات السائقين، أزرار عامة) */
 NWI18N.add({
-  'الرئيسية': 'Home', 'أدوات التشغيل': 'Operations Tools', 'جاري التحميل': 'Loading', 'جاري التحميل…': 'Loading…', 'جاري التحميل...': 'Loading...',
+  'الرئيسية': 'Home', 'منصة إدارة العمليات': 'Operations Management Platform', 'جاري التحميل': 'Loading', 'جاري التحميل…': 'Loading…', 'جاري التحميل...': 'Loading...',
   'الشميسي': 'Shumaysi', 'المدينة': 'Madinah', 'تبوك': 'Tabuk', 'الرياض': 'Riyadh', 'جازان': 'Jazan', 'خميس مشيط': 'Khamis Mushait', 'البشائر': 'Al Bashayer',
   'بريدة': 'Buraydah', 'حائل': 'Hail', 'غير محدد': 'Unassigned', 'كل الكراجات': 'All depots', 'الكراج': 'Depot', 'الكراجات': 'Depots',
   'على رأس العمل': 'Operation', 'إجازة سنوية': 'Annual Leave', 'إجازة اضطرارية': 'Emergency Leave', 'إجازة مرضية': 'Sick Leave', 'لم يعد من الإجازة': 'Not Returned',

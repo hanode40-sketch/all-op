@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#13274f">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>الإعدادات — أدوات التشغيل</title>
+<title>الإعدادات — منصة إدارة العمليات</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 18px 16px 40px; min-height: 100vh; font-family: var(--nw-font, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif);
@@ -61,7 +61,7 @@
 <div class="wrap">
   <header class="top">
     <div><h1>⚙️ الإعدادات</h1><div class="sub">Northwest Bus · إعدادات البرامج والصلاحيات</div></div>
-    <a class="back" href="./">← أدوات التشغيل</a>
+    <a class="back" href="./">← منصة إدارة العمليات</a>
   </header>
   <main id="main"><div class="loader">جاري التحميل…</div></main>
 </div>
@@ -86,14 +86,14 @@ async function finesApi(action, data) {
 
 /* ============ قائمة الإعدادات — أضف هنا أي إعدادات جديدة ============ */
 const SECTIONS = [
-  { id: 'fines-users', grp: 'نظام المخالفات المرورية', ic: '🚦', ar: 'المستخدمون والصلاحيات', desc: 'منح وتعديل صلاحيات المستخدمين في نظام المخالفات المرورية', view: vFinesUsers },
+  { id: 'fines-users', grp: 'إدارة المخالفات المرورية', ic: '🚦', ar: 'المستخدمون والصلاحيات', desc: 'منح وتعديل صلاحيات المستخدمين في إدارة المخالفات المرورية', view: vFinesUsers },
   { id: 'drivers-perms', grp: 'إدارة السائقين', ic: '🧑‍✈️', ar: 'المستخدمون والصلاحيات', desc: 'من يشوف ويعدّل بيانات السائقين وكروت التشغيل والاستيراد والتقارير', view: vDrvPerms },
 ];
 const isAdmin = () => window.NWAuth && (NWAuth.role === 'مدير' || NWAuth.role === 'مدير تنفيذي');
 
 function render() {
   const m = $('main');
-  if (!isAdmin()) { m.innerHTML = '<div class="card"><h2>🔒 صفحة الإعدادات للمدير فقط</h2><p class="muted">ارجع إلى <a href="./">أدوات التشغيل</a>.</p></div>'; return; }
+  if (!isAdmin()) { m.innerHTML = '<div class="card"><h2>🔒 صفحة الإعدادات للمدير فقط</h2><p class="muted">ارجع إلى <a href="./">منصة إدارة العمليات</a>.</p></div>'; return; }
   const sec = SECTIONS.find(s => s.id === location.hash.slice(1));
   if (sec) {
     m.innerHTML = `<div class="bar"><button class="btn sec sm" id="bk">→ رجوع للإعدادات</button><span class="muted small">${esc(sec.grp)} · ${esc(sec.ar)}</span></div><div id="body"></div>`;
@@ -121,7 +121,7 @@ async function vFinesUsers(m) {
   const P = {}; j.perms.forEach(p => P[String(p.username).toLowerCase()] = p);
   const list = j.users.map(u => Object.assign({}, u, { p: P[u.username] }))
     .concat(j.perms.filter(p => !j.users.find(u => u.username === String(p.username).toLowerCase())).map(p => ({ username: p.username, name: p.name, p })));
-  m.innerHTML = `<div class="card"><h2>المستخدمون والصلاحيات — نظام المخالفات المرورية</h2>
+  m.innerHTML = `<div class="card"><h2>المستخدمون والصلاحيات — إدارة المخالفات المرورية</h2>
    <p class="small muted">المستخدمون من نظام الدخول الموحّد. كل صلاحية مستقلة وتُفعّل لكل حساب على حدة. صلاحية «استيراد Excel» حصرية للمدير ولا يمكن منحها. صاحب دور «مدير» في الدخول الموحّد مدير في النظام تلقائياً.</p>
    <input id="uq" type="search" placeholder="بحث بالاسم أو اسم المستخدم" style="margin-bottom:10px">
    <div class="scroll"><table><thead><tr><th>المستخدم</th><th>الدور في الدخول</th><th>الدور في النظام</th><th>الصلاحيات</th><th></th></tr></thead><tbody id="ub"></tbody></table></div></div>`;

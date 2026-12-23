@@ -1,6 +1,6 @@
 /******************************************************************
- *  إحصائيات العمل — ملف مشترك (الصفحة الرئيسية + stats.html)
- *  يقرأ من «سجل النشاط» (نفس مصدر صفحة أداء الموظفين)
+ *  الإحصائيات التشغيلية — ملف مشترك (الصفحة الرئيسية + stats.html)
+ *  يقرأ من «سجل النشاط» (نفس مصدر صفحة نشاط الموظفين)
  *  - NWStats.mountHub(el): ملخص المؤشرات في الصفحة الرئيسية
  *  - NWStats.details({...}): نافذة تفاصيل أي مؤشر
  ******************************************************************/
@@ -11,11 +11,11 @@
 
   var TOOLS = {
     'تسليم الوردية':  { c:'#f59e0b', en:'Shift Handover' },
-    'المهام':         { c:'#16a34a', en:'Tasks' },
-    'مسار الرحلة':    { c:'#0d9488', en:'Trip Route' },
-    'محضر المخالفة':  { c:'#dc2626', en:'Violation Report' },
+    'المهام':         { c:'#16a34a', en:'Task Management' },
+    'مسار الرحلة':    { c:'#0d9488', en:'Trip Management' },
+    'محضر المخالفة':  { c:'#dc2626', en:'Administrative Violation Report' },
     'تقرير الحوادث':  { c:'#ea580c', en:'Accident Report' },
-    'تقييم السائقين': { c:'#2563eb', en:'Driver Evaluation' },
+    'تقييم السائقين': { c:'#2563eb', en:'Driver Performance Evaluation' },
     'استلام الزي':    { c:'#7c3aed', en:'Uniform Receipt' },
     'لوحة السائقين':  { c:'#0891b2', en:'Drivers Dashboard' }
   };
@@ -26,7 +26,7 @@
     'إرسال بطاقة جدول رحلة':'Send duty card', 'محضر مخالفة':'Violation report' };
 
   var T = {
-    ar: { secTitle:'إحصائيات العمل', allStats:'كل الإحصائيات ←', today:'اليوم', thisMonth:'هذا الشهر', lastMonth:'الشهر السابق',
+    ar: { secTitle:'الإحصائيات التشغيلية', allStats:'كل الإحصائيات ←', today:'اليوم', thisMonth:'هذا الشهر', lastMonth:'الشهر السابق',
       kTotal:'إجمالي العمليات', kUsers:'موظف نشط', kAvg:'متوسط يومي', kPeak:'أكثر يوم عمل',
       oAcc:'الحوادث', oViol:'المخالفات', oEval:'تقييمات السائقين', oTrip:'رسائل الرحلات', oTasks:'إنجاز المهام', oShift:'تأكيد استلام الورديات',
       vsPrev:'عن نفس الفترة من الشهر السابق', vsYest:'عن أمس', noPrev:'', perDay:'عملية / يوم', ofUsers:'من أصل', ops:'عملية',
@@ -67,7 +67,10 @@
     var k = String(g == null ? '' : g).replace(/كراج/g, '').trim();
     return GARAGE_EN[k] || g;
   }
-  function toolName(x) { return lang() === 'en' ? ((TOOLS[x] || {}).en || x) : x; }
+  var TOOL_AR_DISP = { 'تسليم الوردية':'تسليم واستلام الوردية', 'المهام':'إدارة المهام', 'مسار الرحلة':'إدارة الرحلات', 'سكن السائقين':'إدارة سكن السائقين', 'housing':'إدارة سكن السائقين',
+    'محضر المخالفة':'محضر مخالفة إدارية', 'محضر مخالفة':'محضر مخالفة إدارية', 'نظام المخالفات':'إدارة المخالفات المرورية', 'نظام المخالفات المرورية':'إدارة المخالفات المرورية',
+    'تقييم السائقين':'تقييم أداء السائقين', 'مراجعة البيانات':'مراجعة جودة البيانات', 'إدارة موظفي التشغيل':'تقييم أداء موظفي التشغيل', 'إثبات الدوام':'إدارة الحضور والانصراف' };   // عرض فقط
+  function toolName(x) { return lang() === 'en' ? ((TOOLS[x] || {}).en || x) : (TOOL_AR_DISP[x] || x); }
   function opName(x) { return lang() === 'en' ? (OP_EN[String(x).trim()] || x) : x; }
   function toolColor(x) { if (TOOLS[x]) return TOOLS[x].c; if (!extraMap[x]) extraMap[x] = EXTRA[extraI++ % EXTRA.length]; return extraMap[x]; }
   function fmt(iso) { try { return new Date(iso).toLocaleString(lang() === 'en' ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }); } catch (e) { return iso; } }

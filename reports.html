@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2c4a7a">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>التقارير · أدوات التشغيل</title>
+<title>التقارير · منصة إدارة العمليات</title>
 <style>
   :root{--navy:#1f3f7a;--ink:#0f172a;--muted:#64748b;--line:#e5e7eb;--soft:#f8fafc;--card:#fff;
     --c1:#e8780a;--c2:#3fb0a7;--c3:#2c3e50;--c4:#7c3aed;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
@@ -193,7 +193,7 @@
     const P={}; act.forEach(v=>{ const k=v.iqama||v.name||'—'; const o=P[k]=P[k]||{iq:v.iqama||'',name:v.name||'',n:0,amt:0,ack:0,obj:0}; o.n++; o.amt+=Number(v.amount)||0; if(isAck(v.doc)||isFix(v.doc)) o.ack++; if(isObj(v.doc)) o.obj++; });
     h+=table('fp','الكباتن الأكثر مخالفات','',[['الكابتن',r=>r.name],['الإقامة',r=>r.iq],['العدد',r=>r.n,1]].concat(seeAmt?[['المبلغ',r=>r.amt,1,r=>nf(r.amt)]]:[]).concat([['موثّقة',r=>r.ack,1],['اعترض',r=>r.obj,1]]),Object.values(P).sort((a,b)=>b.n-a.n));
     if(EN()) return h+`<div class="note" data-noi18n>Source: traffic violations system directly — by <b>statement month</b> (${esc(m1)}${m2!==m1?' to '+esc(m2):''}), since the violation date itself is often months older.</div>`;
-    return h+`<div class="note">المصدر: نظام المخالفات المرورية مباشرة — حسب <b>شهر الكشف</b> (${esc(m1)}${m2!==m1?' إلى '+esc(m2):''})، لأن تاريخ المخالفة نفسه غالباً أقدم بشهور.</div>`; }
+    return h+`<div class="note">المصدر: إدارة المخالفات المرورية مباشرة — حسب <b>شهر الكشف</b> (${esc(m1)}${m2!==m1?' إلى '+esc(m2):''})، لأن تاريخ المخالفة نفسه غالباً أقدم بشهور.</div>`; }
 
   /* ---- 4) إثبات الدوام ---- */
   function rAtt(j){ const E=Object.keys(j.emps||{}).map(u=>Object.assign({u},j.emps[u])); let T={days:0,late:0,lateMin:0,early:0};

@@ -1,5 +1,5 @@
 NWI18N.add({
-  'مراجعة البيانات · أدوات التشغيل': 'Data Review · Operations Tools', 'مراجعة البيانات': 'Data Review', 'كل البرامج في مكان واحد': 'All programs in one place',
+  'مراجعة جودة البيانات · منصة إدارة العمليات': 'Data Quality Review · Operations Management Platform', 'مراجعة جودة البيانات': 'Data Quality Review', 'كل البرامج في مكان واحد': 'All programs in one place',
   'تحميل': 'Load', 'الموظف': 'Employee', 'كل الموظفين': 'All employees', 'اسم، رقم إقامة، حافلة، رحلة، مرجع': 'Name, Iqama, bus, trip, reference', 'النواقص فقط': 'Missing data only',
   'السجلات': 'Records', 'ملخص الموظفين': 'Staff summary', 'أنواع النواقص': 'Missing-data types', 'إرسال المسارات': 'Route sending', 'اختر الفترة واضغط «تحميل»': 'Choose the period and press “Load”',
   'كراج': 'Depot', 'البرامج': 'Programs', 'نواقص (أحمر)': 'Missing (red)', 'تنبيهات (أصفر)': 'Warnings (yellow)', 'تسليم الوردية': 'Shift Handover', 'لم يُستلم بعد أكثر من': 'Not received after more than',
@@ -11,7 +11,7 @@ NWI18N.add({
   'الرقم الوظيفي ناقص': 'Employee number missing', 'رقم الرحلة ناقص': 'Trip number missing', 'رقم الحافلة ناقص': 'Bus number missing', 'بدون توقيع السائق': "No driver's signature",
   'بدون صور': 'No photos', 'بدون ملف': 'No file', 'معلّق': 'Pending', 'معلّق أكثر من': 'Pending more than', 'الرحلة': 'Trip', 'الحافلة': 'Bus', 'المخالفة': 'Violation',
   'الوصف': 'Description', 'الصور': 'Photos', 'تقرير الحادث': 'Accident Report', 'رقم إقامة السائق ناقص': "Driver's Iqama missing", 'تاريخ الحادث ناقص': 'Accident date missing',
-  'الكراج ناقص': 'Depot missing', 'التكلفة': 'Cost', 'على السائق': 'Charged to driver', 'آخر تحديث': 'Last update', 'تقييم السائقين': 'Driver Evaluation', 'بدون صورة': 'No photo',
+  'الكراج ناقص': 'Depot missing', 'التكلفة': 'Cost', 'على السائق': 'Charged to driver', 'آخر تحديث': 'Last update', 'تقييم السائقين': 'Driver Performance Evaluation', 'بدون صورة': 'No photo',
   'درجة منخفضة': 'Low score', 'الدرجة': 'Score', 'مسار الرحلة': 'Trip Route', 'مسار': 'Route', 'المرجع': 'Reference', 'تعذّر الاتصال مؤقتاً — حدّث الصفحة': 'Temporary connection error — refresh the page',
   'لا تملك صلاحية لهذا البرنامج': 'You have no permission for this program', 'اختر فترة صحيحة': 'Choose a valid period', 'جاري التحميل من البرامج': 'Loading from programs',
   'مكرر محتمل': 'Possible duplicate', 'ما قدرنا نجيب': "Couldn't load", 'إجمالي السجلات': 'Total records', 'سجلات فيها نواقص': 'Records with missing data',
@@ -38,5 +38,5 @@ NWI18N.add({
   'تعديل لم يُحفظ': 'Unsaved change', 'فيه تعديلات ما انحفظت — تقفل بدون حفظ؟': 'There are unsaved changes — close without saving?', 'ما انحفظ': 'Not saved',
   'ما تحمّلت — تأكد من الإنترنت': "didn't load — check the internet", 'ملخص يومي': 'Daily summary', 'الرحلات المطلوبة': 'Required trips', 'أرسله': 'Sent by', 'إرسال': 'Send',
   'المسارات': 'Routes', 'ما فيه سجلات للتصدير': 'No records to export', 'المستوى': 'Level', 'تنبيه': 'Warning', 'نقص': 'Missing', 'النواقص': 'Missing data', 'التنبيهات': 'Warnings',
-  'الرابط': 'Link', 'تصدير مراجعة البيانات': 'Export data review', 'أيام': 'days'
+  'الرابط': 'Link', 'تصدير مراجعة جودة البيانات': 'Export data review', 'أيام': 'days'
 }, [[/(^|[^؀-ۿ])(\d+) رحلة(?=$|[^؀-ۿ])/g, '$1$2 trips', 1], [/(^|[^؀-ۿ])(\d+) سائق(?=$|[^؀-ۿ])/g, '$1$2 drivers', 1]]);

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#13274f">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title data-i="pageTitle">إدارة موظفي التشغيل · أدوات التشغيل</title>
+<title data-i="pageTitle">تقييم أداء موظفي التشغيل · منصة إدارة العمليات</title>
 <style>
   :root{--ink:var(--nw-ink,#0f172a);--muted:var(--nw-muted,#64748b);--line:var(--nw-line,#e5e7eb);--card:var(--nw-card,#fff);--soft:var(--nw-soft,#f8fafc);
     --navy:var(--nw-navy,#13274f);--ok:#15803d;--okbg:#e7f5ed;--bad:#b91c1c;--badbg:#fdecea;--warn:#b45309;--warnbg:#fef3c7;--radius:14px}
@@ -72,8 +72,8 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div><h1><span>🧑‍💼</span> <span data-i="title">إدارة موظفي التشغيل</span></h1><div class="en" data-i="subtitle">الأداء والتقييم الشهري</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="back" href="attendance.html">📸 <span data-i="attLink">إثبات الدوام</span></a>    <a class="back" href="./" data-i="back">← أدوات التشغيل</a></div>
+    <div><h1><span>🧑‍💼</span> <span data-i="title">تقييم أداء موظفي التشغيل</span></h1><div class="en" data-i="subtitle">الأداء والتقييم الشهري</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="back" href="attendance.html">📸 <span data-i="attLink">إثبات الدوام</span></a>    <a class="back" href="./" data-i="back">← منصة إدارة العمليات</a></div>
   </div>
 
   <div class="panel filters">
@@ -103,7 +103,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 let LANG = (() => { try { return localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
-const EN = { pageTitle:'Operations Staff · Operations Tools', title:'Operations Staff Management', subtitle:'Monthly performance & evaluation', back:'← Operations Tools', attLink:'Attendance proof',
+const EN = { pageTitle:'Operations Staff Evaluation · Operations Management Platform', title:'Operations Staff Evaluation', subtitle:'Monthly performance & evaluation', back:'← Operations Management Platform', attLink:'Attendance proof',
   lMonth:'Month', lGar:'Depot', allGar:'All depots', lRole:'Role', allRoles:'All', lQ:'Search', refresh:'↻ Refresh', xls:'⬇️ Excel',
   kN:'Operations staff', kE:'Evaluated this month', kAvg:'Average score', kTop:'Top performer', tTitle:'Staff ranking', tHint:'Tap an employee to evaluate',
   how:'Score out of 100 = manager evaluation (60) + automatic indicators (40): on-time handovers, tasks on time, daily checklist, routes sent before the deadline. An indicator with no data this month is dropped and its weight shared by the rest.',

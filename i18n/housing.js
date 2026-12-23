@@ -1,5 +1,5 @@
 NWI18N.add({
-  'سكن السائقين · أدوات التشغيل': 'Drivers Housing · Operations Tools', 'سكن السائقين': 'Drivers Housing', '🏠 سكن السائقين': '🏠 Drivers Housing', '‹ الرئيسية': '‹ Home',
+  'سكن السائقين · منصة إدارة العمليات': 'Driver Accommodation Management · Operations Management Platform', 'سكن السائقين': 'Driver Accommodation Management', '🏠 سكن السائقين': '🏠 Driver Accommodation Management', '‹ الرئيسية': '‹ Home',
   'نظرة عامة': 'Overview', 'التفاصيل': 'Details',
   'الغرفة فيها ساكنين — انقلهم أو أخلهم أول': 'The room has residents — move or vacate them first',
   'الغرفة موجودة بنفس الرقم في نفس الكراج والمبنى': 'A room with this number already exists in this depot and building',

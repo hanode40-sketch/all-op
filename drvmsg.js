@@ -1,4 +1,4 @@
-/* ✉️ رسائل السائقين — إدارة السائقين
+/* ✉️ إشعارات السائقين — إدارة السائقين
    المشرف والمرحل يرسلون للسائقين (المعروضين حسب الفلاتر) رسالة واتساب جاهزة بلغة السائق:
    - إشعار استعداد (المدة من الروستر + الكراج + وقت الدوام اختياري)
    - وقت الدوام في الكراج (يحدده المرسل)
@@ -85,7 +85,7 @@
     const one = only && rows[0] ? String(rows[0][C.IQ]) : '', s0 = one && typeof SINCE !== 'undefined' && SINCE[one] && SINCE[one] <= d0 && typeof isStandby === 'function' && isStandby(rows[0]) ? SINCE[one] : d0;
     const ov = document.createElement('div'); ov.className = 'msov';
     ov.innerHTML = `<div class="msbox">
-      <div class="mshd"><h3>✉️ ${T2('رسائل السائقين', 'Driver messages')} <small>(${rows.length})</small></h3><button class="btn light" data-x>→ ${T2('رجوع لإدارة السائقين', 'Back to drivers')}</button></div>
+      <div class="mshd"><h3>✉️ ${T2('إشعارات السائقين', 'Driver messages')} <small>(${rows.length})</small></h3><button class="btn light" data-x>→ ${T2('رجوع لإدارة السائقين', 'Back to drivers')}</button></div>
       <div class="msgrid">
         <label>${T2('نوع الرسالة', 'Message type')}<select id="msK"><option value="sb">🟣 ${T2('إشعار استعداد', 'Standby notice')}</option><option value="hrs">🕒 ${T2('وقت الدوام في الكراج', 'Garage duty time')}</option><option value="call">📣 ${T2('استدعاء للمكتب', 'Summons to office')}</option><option value="free">✍️ ${T2('رسالة حرة', 'Free message')}</option></select></label>
         <label data-k="sb">${T2('من تاريخ', 'From')}<input type="date" id="msF" value="${s0}"></label>

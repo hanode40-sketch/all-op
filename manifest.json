@@ -1,7 +1,7 @@
 {
-  "name": "نورث ويست باص - أدوات التشغيل",
-  "short_name": "أدوات التشغيل",
-  "description": "Northwest Bus — Operations Tools",
+  "name": "نورث ويست باص - منصة إدارة العمليات",
+  "short_name": "منصة إدارة العمليات",
+  "description": "Northwest Bus — Operations Management Platform",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",

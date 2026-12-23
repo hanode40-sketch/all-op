@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#13274f">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>مراجعة البيانات · أدوات التشغيل</title>
+<title>مراجعة جودة البيانات · منصة إدارة العمليات</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--nw-bg,#eef2f8);color:var(--nw-ink,#0f172a);font-family:var(--nw-font,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif);-webkit-font-smoothing:antialiased;padding:20px 14px 60px}
@@ -100,7 +100,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div><h1><span class="tIc">🔎</span> مراجعة البيانات</h1><div class="en">Data Review · كل البرامج في مكان واحد</div></div>
+    <div><h1><span class="tIc">🔎</span> مراجعة جودة البيانات</h1><div class="en">Data Quality Review · كل البرامج في مكان واحد</div></div>
   </div>
 
   <div class="panel">
@@ -611,7 +611,7 @@ async function exportXls() {
   const buf = await wb.xlsx.writeBuffer();
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf])); a.download = 'مراجعة_البيانات_' + $('from').value + '_' + $('to').value + '.xlsx'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  try { NWAuth.log && NWAuth.log('تصدير مراجعة البيانات', '', $('from').value + ' → ' + $('to').value + ' · ' + L.length + ' سجل', 'review'); } catch (e) {}
+  try { NWAuth.log && NWAuth.log('تصدير مراجعة جودة البيانات', '', $('from').value + ' → ' + $('to').value + ' · ' + L.length + ' سجل', 'review'); } catch (e) {}
 }
 
 /* ======================= الأحداث ======================= */

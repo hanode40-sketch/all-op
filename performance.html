@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2c4a7a">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title data-i="pageTitle">أداء الموظفين · أدوات التشغيل</title>
+<title data-i="pageTitle">نشاط الموظفين · منصة إدارة العمليات</title>
 <style>
   :root{
     --navy:#1f3f7a; --ink:#1a1a1a; --muted:#64748b; --line:#e5e7eb; --bg:#f4f6f9;
@@ -107,8 +107,8 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div><h1 style="display:flex;align-items:center;gap:10px"><span class="tIc">📊</span> <span data-i="title">أداء الموظفين</span></h1><div class="en" data-i="subtitle">Staff Performance</div></div>
-    <a class="back" href="./" data-i="back">← أدوات التشغيل</a>
+    <div><h1 style="display:flex;align-items:center;gap:10px"><span class="tIc">📊</span> <span data-i="title">نشاط الموظفين</span></h1><div class="en" data-i="subtitle">Staff Activity Monitoring</div></div>
+    <a class="back" href="./" data-i="back">← منصة إدارة العمليات</a>
   </div>
 
   <div class="filters">
@@ -144,7 +144,7 @@
   /* ====== اللغة: تتبع اختيار الصفحة الرئيسية (hubLang) ====== */
   let LANG = (() => { try { return localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
   const I18N = {
-    ar: { pageTitle:'أداء الموظفين · أدوات التشغيل', title:'أداء الموظفين', subtitle:'Staff Performance', back:'← أدوات التشغيل',
+    ar: { pageTitle:'نشاط الموظفين · منصة إدارة العمليات', title:'نشاط الموظفين', subtitle:'Staff Activity Monitoring', back:'← منصة إدارة العمليات',
       lMonth:'الشهر', lUser:'الموظف', lTool:'البرنامج', allUsers:'كل الموظفين', allTools:'كل البرامج', allMonths:'كل الأشهر', refresh:'↻ تحديث', export:'تصدير',
       kOps:'إجمالي العمليات', kUsers:'موظف نشط', kLogins:'مرات الدخول', kFail:'محاولات دخول فاشلة',
       rankTitle:'ترتيب الموظفين', rankHint:'اضغط على الموظف لعرض نشاطه', actTitle:'آخر النشاطات', loading:'جاري التحميل...',
@@ -152,7 +152,7 @@
       noData:'لا توجد بيانات لهذه الفترة', hEmp:'الموظف', hLast:'آخر نشاط', last150:'(آخر 150)', noAct:'لا توجد نشاطات',
       hTime:'الوقت', hOp:'العملية', hRef:'المرجع', hDetails:'تفاصيل',
       csvHead:['الوقت','اسم المستخدم','الاسم','البرنامج','العملية','المرجع','تفاصيل'], csvName:'أداء_الموظفين' },
-    en: { pageTitle:'Staff Performance · Operations Tools', title:'Staff Performance', subtitle:'أداء الموظفين', back:'← Operations Tools',
+    en: { pageTitle:'Staff Activity Monitoring · Operations Management Platform', title:'Staff Activity Monitoring', subtitle:'نشاط الموظفين', back:'← Operations Management Platform',
       lMonth:'Month', lUser:'Employee', lTool:'Tool', allUsers:'All employees', allTools:'All tools', allMonths:'All months', refresh:'↻ Refresh', export:'Export',
       kOps:'Total operations', kUsers:'Active employees', kLogins:'Logins', kFail:'Failed login attempts',
       rankTitle:'Employee ranking', rankHint:'Tap an employee to view their activity', actTitle:'Recent activity', loading:'Loading...',
@@ -163,11 +163,14 @@
   };
   const t_ = k => (I18N[LANG][k] ?? I18N.ar[k] ?? k);
   const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const TOOL_EN = { 'الدخول':'Login', 'تقرير الحوادث':'Accident Report', 'محضر المخالفة':'Violation Report', 'تسليم الوردية':'Shift Handover',
-    'تقييم السائقين':'Driver Evaluation', 'مسار الرحلة':'Trip Route', 'استلام الزي':'Uniform Receipt', 'لوحة السائقين':'Drivers Dashboard', 'المهام':'Tasks',
-    'الروستر':'Roster', 'إدارة السائقين':'Drivers Management', 'سكن السائقين':'Drivers Housing', 'housing':'Drivers Housing',
-    'نظام المخالفات':'Traffic Violations', 'نظام المخالفات المرورية':'Traffic Violations', 'مراجعة البيانات':'Data Review', 'الإعدادات':'Settings' };
-  const TOOL_AR = { 'housing':'سكن السائقين' };   // برامج تنحفظ في السجل بالرمز الإنجليزي
+  const TOOL_EN = { 'الدخول':'Login', 'تقرير الحوادث':'Accident Report', 'محضر المخالفة':'Administrative Violation Report', 'تسليم الوردية':'Shift Handover',
+    'تقييم السائقين':'Driver Performance Evaluation', 'مسار الرحلة':'Trip Management', 'استلام الزي':'Uniform Receipt', 'لوحة السائقين':'Drivers Dashboard', 'المهام':'Task Management',
+    'الروستر':'Roster', 'إدارة السائقين':'Drivers Management', 'سكن السائقين':'Driver Accommodation Management', 'housing':'Driver Accommodation Management',
+    'نظام المخالفات':'Traffic Violations', 'نظام المخالفات المرورية':'Traffic Violation Management', 'إدارة المخالفات المرورية':'Traffic Violation Management', 'مراجعة البيانات':'Data Quality Review', 'مراجعة جودة البيانات':'Data Quality Review', 'الإعدادات':'Settings' };
+  const TOOL_AR = { 'housing':'سكن السائقين' };
+  const TOOL_AR_DISP = { 'تسليم الوردية':'تسليم واستلام الوردية', 'المهام':'إدارة المهام', 'مسار الرحلة':'إدارة الرحلات', 'سكن السائقين':'إدارة سكن السائقين', 'housing':'إدارة سكن السائقين',
+    'محضر المخالفة':'محضر مخالفة إدارية', 'محضر مخالفة':'محضر مخالفة إدارية', 'نظام المخالفات':'إدارة المخالفات المرورية', 'نظام المخالفات المرورية':'إدارة المخالفات المرورية',
+    'تقييم السائقين':'تقييم أداء السائقين', 'مراجعة البيانات':'مراجعة جودة البيانات', 'إدارة موظفي التشغيل':'تقييم أداء موظفي التشغيل', 'إثبات الدوام':'إدارة الحضور والانصراف' };   // عرض فقط — الأسماء المحفوظة بالسجل ما تتغير   // برامج تنحفظ في السجل بالرمز الإنجليزي
   const OP_EN = { 'تسجيل دخول':'Login', 'محاولة دخول فاشلة':'Failed login', 'تسليم وردية':'Shift handover', 'تعديل تسليم':'Edit handover',
     'استلام وردية':'Shift received', 'حذف تسليم':'Delete handover', 'تقرير حادث':'Accident report', 'تقييم سائق':'Driver evaluation', 'حذف تقييم':'Delete evaluation',
     'تكليف مهمة':'Assign task', 'بدء مهمة':'Start task', 'إنجاز مهمة':'Complete task', 'إلغاء مهمة':'Cancel task', 'بند القائمة اليومية':'Checklist item',
@@ -179,9 +182,9 @@
     'إلغاء رحلة إضافية':'Cancel extra trip', 'تفعيل رحلات':'Activate trips', 'إيقاف رحلات':'Stop trips', 'رفع جدول الرحلات':'Upload trip schedule',
     'تعيين حافلة':'Assign bus', 'إلغاء تعيين حافلة':'Unassign bus', 'حذف غرفة':'Delete room', 'تعديل غرفة':'Edit room', 'إضافة غرف':'Add rooms',
     'تسكين تلقائي':'Auto housing', 'نقل سكن':'Move housing', 'تسكين سائق':'House driver', 'دخول ترانزيت':'Transit check-in', 'خروج ترانزيت':'Transit check-out',
-    'إخلاء سكن':'Vacate housing', 'تصدير مراجعة البيانات':'Export data review', 'محضر مخالفة':'Violation report' };
+    'إخلاء سكن':'Vacate housing', 'تصدير مراجعة البيانات':'Export data review', 'تصدير مراجعة جودة البيانات':'Export data review', 'محضر مخالفة':'Violation report' };
   const OP_RX = [[/^تحويل إلى (.+)$/, 'Set to $1']];
-  const toolName = x => { const k = String(x).trim(); return LANG === 'en' ? (TOOL_EN[k] || TOOL_EN[TOOL_AR[k]] || x) : (TOOL_AR[k] || x); };
+  const toolName = x => { const k = String(x).trim(); return LANG === 'en' ? (TOOL_EN[k] || TOOL_EN[TOOL_AR[k]] || x) : (TOOL_AR_DISP[k] || TOOL_AR_DISP[TOOL_AR[k]] || TOOL_AR[k] || x); };
   const opName = x => { const k = String(x).trim(); if (LANG !== 'en') return x; if (OP_EN[k]) return OP_EN[k];
     for (const [r, v] of OP_RX) if (r.test(k)) return k.replace(r, v).replace(/استعداد/, 'Standby').replace(/راحة/, 'Rest').replace(/إجازة/, 'Leave'); return x; };
   function applyLang() {

@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2c4a7a">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>إدارة السائقين · أدوات التشغيل</title>
+<title>إدارة السائقين · منصة إدارة العمليات</title>
 <style>
   :root{ --navy:#1f3f7a; --ink:#0f172a; --muted:#64748b; --line:#e5e7eb; --soft:#f8fafc;
     --g:#15803d; --gbg:#e7f5ed; --y:#b45309; --ybg:#fef3c7; --r:#b91c1c; --rbg:#fdecea; --b:#1d4ed8; --bbg:#dbeafe; --n:#475569; --nbg:#f1f5f9; }
@@ -163,7 +163,7 @@ html.nw-jump body::after{content:"⏳ جاري الفتح...";position:fixed;ins
 <div class="wrap">
   <div class="top">
     <div><h1 style="display:flex;align-items:center;gap:10px"><span id="tIc">👨‍✈️</span> <span data-i="title">إدارة السائقين</span></h1><div class="en" data-i="subtitle">Drivers Management</div></div>
-    <a class="back" href="./" data-i="back">← أدوات التشغيل</a>
+    <a class="back" href="./" data-i="back">← منصة إدارة العمليات</a>
   </div>
 
   <div class="panel bar">
@@ -290,7 +290,7 @@ const C = { IQ:0, EMP:1, NAME:2, NAT:3, ST:4, DEP:5, SB:6, MOB:7, FROM:8, TO:9, 
 
 let LANG = (() => { try { return localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
 const I18N = {
-  ar:{ rpt:'📄 التقرير الشهري', title:'إدارة السائقين', subtitle:'Drivers Management', back:'← أدوات التشغيل', lDate:'تاريخ الروستر (على الرحلات / الاستعداد)', lDepot:'الكراج',
+  ar:{ rpt:'📄 التقرير الشهري', title:'إدارة السائقين', subtitle:'Drivers Management', back:'← منصة إدارة العمليات', lDate:'تاريخ الروستر (على الرحلات / الاستعداد)', lDepot:'الكراج',
     refresh:'↻ تحديث', cards:'🪪 تحديث الكروت', cardsHow:'اختر ملف Excel فيه عمود «رقم الإقامة» (أو ID Number) وعمود «تاريخ انتهاء كرت التشغيل» (أو oc). يتحدث تاريخ الكرت فقط وما يتغير أي شي ثاني.\n\nتقدر تصدّر القائمة من زر Excel وتعدّل عمود Operating card expiry وترفعها.', cardsBad:'ما لقيت عمود رقم الإقامة وعمود تاريخ انتهاء الكرت في الملف', cardsAsk:(n,f,c,x)=>`في الملف ${n} سائق:\n• موجودين في البرنامج: ${f}\n• تاريخ كرتهم بيتغير: ${c}\n• غير موجودين: ${x}\n\nتحديث؟`, cardsDone:(c,x)=>`✅ تم تحديث ${c} كرت${x ? `\n⚠️ ${x} رقم إقامة غير موجود:` : ''}`, export:'⬇️ Excel', dash:'📊 الداش بورد', add:'➕ سائق جديد', import:'📤 استيراد من Excel', secSum:'الملخص', secList:'قائمة السائقين', loading:'جاري التحميل...',
     natTitle:'السائقون حسب الجنسية والحالة', depTitle:'سائقو التشغيل والاستعداد في الكراجات', search:'ابحث برقم الإقامة أو الاسم أو الرحلة...',
     note:'«على الرحلات» = سائقو التشغيل المسجّلون في روستر التاريخ المختار. السائق اللي مو في روستر اليوم: إذا كان غير مجدول يومين متتاليين أو أقل = «راحة»، وإذا أكثر من يومين متتاليين = «استعداد». و«الاستعداد» اليدوي يبقى استعداد. ارفعوا الروستر يوم بيوم عشان يطلع الحساب دقيق.',
@@ -306,7 +306,7 @@ const I18N = {
     eIq:'رقم الإقامة غير صحيح', eName:'اكتب اسم السائق', exists:'السائق موجود — افتحه من القائمة وعدّله',
     impAsk:n=>`استيراد ${n} سائق من الملف؟ هذا يستبدل القائمة الحالية (الجوال والملاحظات الموجودة تبقى).`, impDone:n=>`✅ تم استيراد ${n} سائق`, impBad:'ما لقيت أعمدة Employee ID / ID Number / Driver Name / Status في الملف',
     saved:'✅ تم الحفظ', fCard:'🪪 انتهاء كرت التشغيل', fHire:'📅 تاريخ التعيين', eHire:'اكتب تاريخ التعيين', cardExp:n=>`🪪 ${n} سائق كرت التشغيل حقه منتهي`, cardSoon:n=>`🪪 ${n} سائق كرت التشغيل ينتهي خلال 30 يوم`, cExp:'كرت منتهي', cSoon:'كرت ينتهي', results:n=>`${n} سائق`, more:n=>`يظهر أول 300 من ${n} — استخدم البحث أو الفلتر` },
-  en:{ rpt:'📄 Monthly report', title:'Drivers Management', subtitle:'إدارة السائقين', back:'← Operations Tools', lDate:'Roster date (on trips / standby)', lDepot:'Depot',
+  en:{ rpt:'📄 Monthly report', title:'Drivers Management', subtitle:'إدارة السائقين', back:'← Operations Management Platform', lDate:'Roster date (on trips / standby)', lDepot:'Depot',
     refresh:'↻ Refresh', cards:'🪪 Update cards', cardsHow:'Choose an Excel file with an Iqama (ID Number) column and an operating card expiry (oc) column. Only the card date is updated.\n\nTip: export with the Excel button, edit the Operating card expiry column and upload it back.', cardsBad:'Could not find Iqama and card expiry columns', cardsAsk:(n,f,c,x)=>`${n} drivers in file:\n• found: ${f}\n• card date will change: ${c}\n• not found: ${x}\n\nUpdate?`, cardsDone:(c,x)=>`✅ ${c} cards updated${x ? `\n⚠️ ${x} Iqama numbers not found:` : ''}`, export:'⬇️ Excel', dash:'📊 Dashboard', add:'➕ New driver', import:'📤 Import from Excel', secSum:'Summary', secList:'Drivers list', loading:'Loading...',
     natTitle:'Drivers by nationality & status', depTitle:'Operational & standby drivers by depot', search:'Search by Iqama, name or trip...',
     note:'"On trips" = operational drivers in the roster of the selected date. A driver missing from today\'s roster is on a "Rest day" if unscheduled for 2 consecutive days or fewer, otherwise "Standby". Manual standby always counts as standby.',
@@ -535,7 +535,7 @@ function renderList(reset) {
   let rows = colF(BASE);
   const opt = (k, f, cur) => { const v = [...new Set(colF(BASE, k).map(f).filter(Boolean))]; if (cur && !v.includes(cur)) v.push(cur); return v; };   // خيارات العمود حسب باقي الفلاتر
   rows.sort(LISTF === 'sb6' ? (a, b) => sb6(b).n - sb6(a).n : (a, b) => String(a[C.NAME]).localeCompare(String(b[C.NAME])));
-  window.NW_ROWS = rows;   // ✉️ رسائل السائقين: نفس القائمة المعروضة حسب الفلاتر
+  window.NW_ROWS = rows;   // ✉️ إشعارات السائقين: نفس القائمة المعروضة حسب الفلاتر
   if (!D.length) { $('list').innerHTML = `<div class="msg">${esc(t_('noData'))}</div>`; return; }
   const H = (t, c) => `<span class="${c || ''}">${t}</span>`;
   const HF = (t, sel, c) => `<span class="${c || ''}"><div>${t}</div>${sel}</span>`;
@@ -1423,7 +1423,7 @@ function applyLang() {
   const h = document.documentElement; h.lang = LANG; h.dir = LANG === 'en' ? 'ltr' : 'rtl';
   document.querySelectorAll('[data-i]').forEach(e => { const v = t_(e.dataset.i); if (typeof v === 'string') e.textContent = v; });
   document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t_(e.dataset.ph));
-  document.title = t_('title') + ' · ' + (LANG === 'en' ? 'Operations Tools' : 'أدوات التشغيل');
+  document.title = t_('title') + ' · ' + (LANG === 'en' ? 'Operations Management Platform' : 'منصة إدارة العمليات');
 }
 window.addEventListener('storage', e => { if (e.key === 'hubLang') { LANG = e.newValue === 'en' ? 'en' : 'ar'; applyLang(); fillFilters(); render(); } });
 $('fDate').value = today();
@@ -1799,6 +1799,6 @@ if (window.NWAuth) load();
 })();
 </script>
 <script src="leaves.js?v=20261210a"></script>
-<script src="drvmsg.js?v=20261213a"></script>
+<script src="drvmsg.js?v=1224r"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2c4a7a">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title data-i="pageTitle">إحصائيات العمل · أدوات التشغيل</title>
+<title data-i="pageTitle">الإحصائيات التشغيلية · منصة إدارة العمليات</title>
 <style>
   :root{
     --navy:#1f3f7a; --ink:#0f172a; --muted:#64748b; --line:#e5e7eb; --soft:#f8fafc;
@@ -131,8 +131,8 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div><h1 style="display:flex;align-items:center;gap:10px"><span class="tIc">📈</span> <span data-i="title">إحصائيات العمل</span></h1><div class="en" data-i="subtitle">Work Statistics</div></div>
-    <a class="back" href="./" data-i="back">← أدوات التشغيل</a>
+    <div><h1 style="display:flex;align-items:center;gap:10px"><span class="tIc">📈</span> <span data-i="title">الإحصائيات التشغيلية</span></h1><div class="en" data-i="subtitle">Operations Statistics</div></div>
+    <a class="back" href="./" data-i="back">← منصة إدارة العمليات</a>
   </div>
 
   <div class="panel filters">
@@ -175,11 +175,11 @@
   /* ألوان البرامج (نفس ألوان بطاقات الصفحة الرئيسية) */
   const TOOLS = {
     'تسليم الوردية':  { c:'#f59e0b', en:'Shift Handover' },
-    'المهام':         { c:'#16a34a', en:'Tasks' },
-    'مسار الرحلة':    { c:'#0d9488', en:'Trip Route' },
-    'محضر المخالفة':  { c:'#dc2626', en:'Violation Report' },
+    'المهام':         { c:'#16a34a', en:'Task Management' },
+    'مسار الرحلة':    { c:'#0d9488', en:'Trip Management' },
+    'محضر المخالفة':  { c:'#dc2626', en:'Administrative Violation Report' },
     'تقرير الحوادث':  { c:'#ea580c', en:'Accident Report' },
-    'تقييم السائقين': { c:'#2563eb', en:'Driver Evaluation' },
+    'تقييم السائقين': { c:'#2563eb', en:'Driver Performance Evaluation' },
     'استلام الزي':    { c:'#7c3aed', en:'Uniform Receipt' },
     'لوحة السائقين':  { c:'#0891b2', en:'Drivers Dashboard' }
   };
@@ -192,7 +192,7 @@
   /* ====== اللغة: تتبع اختيار الصفحة الرئيسية ====== */
   let LANG = (() => { try { return localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
   const I18N = {
-    ar: { pageTitle:'إحصائيات العمل · أدوات التشغيل', title:'إحصائيات العمل', subtitle:'Work Statistics', back:'← أدوات التشغيل',
+    ar: { pageTitle:'الإحصائيات التشغيلية · منصة إدارة العمليات', title:'الإحصائيات التشغيلية', subtitle:'Operations Statistics', back:'← منصة إدارة العمليات',
       lMonth:'الفترة', lGarage:'الكراج', lTool:'البرنامج', allGarages:'كل الكراجات', allTools:'كل البرامج', allMonths:'كل الفترات',
       refresh:'↻ تحديث', export:'Excel', print:'طباعة / PDF', loading:'جاري التحميل...', secSummary:'الملخص', secOps:'مؤشرات التشغيل',
       kTotal:'إجمالي العمليات', kAvg:'متوسط يومي', kUsers:'موظف نشط', kPeak:'أكثر يوم عمل', perDay:'عملية / يوم', ofUsers:'من أصل', ops:'عملية',
@@ -214,7 +214,7 @@
       iIdle:(n)=>`<b>${n}</b> موظف ما سجّل أي عملية في هذه الفترة.`,
       iNone:'لا توجد ملاحظات لهذه الفترة.',
       csvName:'إحصائيات_العمل', clickHint:'👆 اضغط على أي مؤشر أو عمود أو صف لعرض التفاصيل', generated:'آخر تحديث: ' },
-    en: { pageTitle:'Work Statistics · Operations Tools', title:'Work Statistics', subtitle:'إحصائيات العمل', back:'← Operations Tools',
+    en: { pageTitle:'Operations Statistics · Operations Management Platform', title:'Operations Statistics', subtitle:'الإحصائيات التشغيلية', back:'← Operations Management Platform',
       lMonth:'Period', lGarage:'Garage', lTool:'Tool', allGarages:'All garages', allTools:'All tools', allMonths:'All periods',
       refresh:'↻ Refresh', export:'Excel', print:'Print / PDF', loading:'Loading...', secSummary:'Summary', secOps:'Operations indicators',
       kTotal:'Total operations', kAvg:'Daily average', kUsers:'Active employees', kPeak:'Busiest day', perDay:'ops / day', ofUsers:'of', ops:'ops',
@@ -247,7 +247,10 @@
   const thisMonth = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1); };
   const prevMonth = m => { let [y,mm]=m.split('-').map(Number); mm--; if(!mm){mm=12;y--;} return y+'-'+pad(mm); };
   const monthLabel = m => { const [y,mm]=m.split('-'); return ((LANG==='en'?MONTHS_EN:MONTHS_AR)[+mm-1]||mm)+' '+y; };
-  const toolName = x => LANG==='en' ? ((TOOLS[x]||{}).en || x) : x;
+  const TOOL_AR_DISP = { 'تسليم الوردية':'تسليم واستلام الوردية', 'المهام':'إدارة المهام', 'مسار الرحلة':'إدارة الرحلات', 'سكن السائقين':'إدارة سكن السائقين', 'housing':'إدارة سكن السائقين',
+    'محضر المخالفة':'محضر مخالفة إدارية', 'محضر مخالفة':'محضر مخالفة إدارية', 'نظام المخالفات':'إدارة المخالفات المرورية', 'نظام المخالفات المرورية':'إدارة المخالفات المرورية',
+    'تقييم السائقين':'تقييم أداء السائقين', 'مراجعة البيانات':'مراجعة جودة البيانات', 'إدارة موظفي التشغيل':'تقييم أداء موظفي التشغيل', 'إثبات الدوام':'إدارة الحضور والانصراف' };   // عرض فقط
+  const toolName = x => LANG==='en' ? ((TOOLS[x]||{}).en || x) : (TOOL_AR_DISP[x] || x);
   const opName = x => LANG==='en' ? (OP_EN[String(x).trim()] || x) : x;
   const colorMap = {}; let extraI = 0;
   const toolColor = x => TOOLS[x] ? TOOLS[x].c : (colorMap[x] ||= EXTRA_COLORS[extraI++ % EXTRA_COLORS.length]);

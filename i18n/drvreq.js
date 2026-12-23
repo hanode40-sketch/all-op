@@ -1,6 +1,6 @@
 /* ترجمة طلبات السائقين */
 NWI18N.add({
-  'طلبات السائقين · أدوات التشغيل': 'Driver Requests · Operations Tools', '📥 طلبات السائقين': '📥 Driver Requests',
+  'طلبات السائقين · منصة إدارة العمليات': 'Driver Requests · Operations Management Platform', '📥 طلبات السائقين': '📥 Driver Requests',
   'الإجازات والشكاوي والاقتراحات اللي يرفعها السائقين من صفحة «رحلاتي»': 'Leave requests, complaints and suggestions drivers send from the “My Trips” page',
   '↻ تحديث': '↻ Refresh', '⏳ قيد المراجعة': '⏳ Under review', '📋 الكل': '📋 All', 'الكل': 'All', '🌴 إجازة': '🌴 Leave', '📣 شكوى': '📣 Complaint', '💡 اقتراح': '💡 Suggestion',
   'قيد المراجعة': 'Under review', 'مقبول': 'Approved', 'مرفوض': 'Rejected', '✓ قبول': '✓ Approve', '✗ رفض': '✗ Reject', '📎 عرض المرفق': '📎 View attachment', '📎 تعذّر فتح المرفق': '📎 Could not open attachment',

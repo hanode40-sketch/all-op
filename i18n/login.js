@@ -1,5 +1,5 @@
 NWI18N.add({
-  'تسجيل الدخول · أدوات التشغيل': 'Sign in · Operations Tools', 'تسجيل الدخول': 'Sign in', 'اسم المستخدم': 'Username', 'كلمة المرور': 'Password', 'إظهار كلمة المرور': 'Show password',
+  'تسجيل الدخول · منصة إدارة العمليات': 'Sign in · Operations Management Platform', 'تسجيل الدخول': 'Sign in', 'اسم المستخدم': 'Username', 'كلمة المرور': 'Password', 'إظهار كلمة المرور': 'Show password',
   'دخول': 'Sign in', 'تغيير كلمة المرور': 'Change password', 'كلمة المرور الحالية': 'Current password', 'كلمة المرور الجديدة': 'New password',
   'تأكيد كلمة المرور الجديدة': 'Confirm new password', 'حفظ كلمة المرور': 'Save password', 'رجوع لتسجيل الدخول': 'Back to sign in', 'اكتب اسم المستخدم وكلمة المرور': 'Enter your username and password',
   'اسم المستخدم أو كلمة المرور غير صحيحة': 'Incorrect username or password', 'تم إيقاف المحاولات مؤقتًا بسبب كثرة الأخطاء، حاول بعد': 'Too many failed attempts — try again in',

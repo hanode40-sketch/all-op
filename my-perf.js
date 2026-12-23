@@ -18,7 +18,7 @@
     ['ck', '📋', 'القائمة اليومية', 'Daily checklist', 'https://op.nwbus.sa/tasks/',
       function (x) { return L((x[1] - x[0]) + ' بند من القائمة اليومية ما تعلّم — علّمها أول بأول من برنامج المهام', (x[1] - x[0]) + ' checklist item(s) not marked — tick them as you go in Tasks'); }],
     ['rt', '🚌', 'إرسال المسارات قبل الموعد', 'Routes sent on time', 'https://op.nwbus.sa/trip/',
-      function (x) { return L((x[1] - x[0]) + ' مسار انرسل بعد موعد الإرسال — تابع «لم يُرسل» في لوحة الإرسال', (x[1] - x[0]) + ' route(s) sent after the deadline — watch “Not sent” on the board'); }]
+      function (x) { return L((x[1] - x[0]) + ' مسار انرسل بعد موعد الإرسال — تابع «لم يُرسل» في لوحة الترحيل', (x[1] - x[0]) + ' route(s) sent after the deadline — watch “Not sent” on the board'); }]
   ];
   var col = function (p) { return p >= 90 ? '#16a34a' : p >= 75 ? '#d97706' : '#dc2626'; };
   var st = document.createElement('style');

@@ -1,5 +1,5 @@
 /******************************************************************
- *  حارس الدخول — Northwest Bus · أدوات التشغيل
+ *  حارس الدخول — Northwest Bus · منصة إدارة العمليات
  *  يوضع في مستودع all-op، ويُضاف في <head> كل برنامج:
  *
  *  <script src="https://op.nwbus.sa/all-op/auth.js" data-tool="shift"></script>
@@ -143,7 +143,7 @@
     if (isMgrU(user)) return true;
     if (!gridU(user)) {                                                   // الطريقة القديمة: صفحات الإدارة تنفتح حسب الدور
       if (MGMT_TOOLS[tool] && user && user.r === 'مشرف') return true;
-      if (tool === 'review' && user && user.r === 'جودة') return true;   // الجودة: مراجعة البيانات (اطلاع)
+      if (tool === 'review' && user && user.r === 'جودة') return true;   // الجودة: مراجعة جودة البيانات (اطلاع)
     }
     var t = (user && user.t) || [];
     return t.indexOf('all') > -1 || t.indexOf(tool) > -1;
@@ -219,7 +219,7 @@
     grid: gridU(user),
     /** يقدر يحذف؟ (مع الجدول: «كامل» فقط · قبله: مثل ما كان — السيرفر يقرر) */
     canDelete: function (tool) { var l = level(user, tool || TOOL); return l === 'f' || (!gridU(user) && !!l); },
-    /** تسجيل عملية في «سجل النشاط» (لصفحة أداء الموظفين) — للبرامج اللي ما لها Apps Script */
+    /** تسجيل عملية في «سجل النشاط» (لصفحة نشاط الموظفين) — للبرامج اللي ما لها Apps Script */
     log: function (act, ref, details, tool) {
       return getAuthUrl().then(function (u) {
         if (!u) return;
@@ -362,39 +362,39 @@
   var SIDE_KEY = 'nwSideMini';
   var SIDE_ITEMS = [
     { ik: 'home', g: 0, t: '',            ic: '🏠', ar: 'الرئيسية',            en: 'Home',              url: HOME_URL },
-    { ik: 'shift', g: 1, t: 'shift',       ic: '🔄', ar: 'تسليم الوردية',       en: 'Shift Handover',    url: 'https://op.nwbus.sa/shift_handover/' },
-    { ik: 'tasks', g: 1, t: 'tasks',       ic: '✅', ar: 'المهام',              en: 'Tasks',             url: 'https://op.nwbus.sa/tasks/' },
-    { ik: 'trip', g: 1, t: 'trip',        ic: '🚌', ar: 'مسار الرحلة',         en: 'Trip Route',        url: 'https://op.nwbus.sa/trip/' },
-    { ik: 'support', g: 1, t: 'trip', hash: '#support', ic: '🛠️', ar: 'حافلات الإسناد', en: 'Support Buses', url: 'https://op.nwbus.sa/trip/#support' },
+    { ik: 'shift', g: 1, t: 'shift',       ic: '🔄', ar: 'تسليم واستلام الوردية',       en: 'Shift Handover',    url: 'https://op.nwbus.sa/shift_handover/' },
+    { ik: 'tasks', g: 1, t: 'tasks',       ic: '✅', ar: 'إدارة المهام',        en: 'Task Management',             url: 'https://op.nwbus.sa/tasks/' },
+    { ik: 'trip', g: 1, t: 'trip',        ic: '🚌', ar: 'إدارة الرحلات',       en: 'Trip Management',        url: 'https://op.nwbus.sa/trip/' },
+    { ik: 'support', g: 1, t: 'trip', hash: '#support', ic: '🛠️', ar: 'إدارة حافلات الإسناد', en: 'Replacement Bus Management', url: 'https://op.nwbus.sa/trip/#support' },
     { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
       sub: [{ ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
             { ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' },
-            { ic: '✉️', ar: 'رسائل السائقين', en: 'Driver Messages', url: HOME_URL + 'drivers.html#msg' },
+            { ic: '✉️', ar: 'إشعارات السائقين', en: 'Driver Notifications', url: HOME_URL + 'drivers.html#msg' },
             { ic: '📥', ar: 'طلبات السائقين', en: 'Driver Requests', url: HOME_URL + 'drvreq.html' },
             { ic: '📄', ar: 'التقرير الشهري', en: 'Monthly Report', url: HOME_URL + 'drivers.html#rpt' }] },
-    { ik: 'housing', g: 1, t: 'housing',     ic: '🏠', ar: 'سكن السائقين',       en: 'Drivers Housing',   url: HOME_URL + 'housing.html' },
-    { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة',         en: 'Violation Report',  url: 'https://op.nwbus.sa/violation/' },
-    { ik: 'fines', g: 2, t: '', ext: 1, noR: ['غرفة العمليات'], ic: '🚦', ar: 'نظام المخالفات المرورية', en: 'Traffic Violations', url: 'https://op.nwbus.sa/fines/' },
+    { ik: 'housing', g: 1, t: 'housing',     ic: '🏠', ar: 'إدارة سكن السائقين', en: 'Driver Accommodation Management',   url: HOME_URL + 'housing.html' },
+    { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة إدارية',  en: 'Administrative Violation Report',  url: 'https://op.nwbus.sa/violation/' },
+    { ik: 'fines', g: 2, t: '', ext: 1, noR: ['غرفة العمليات'], ic: '🚦', ar: 'إدارة المخالفات المرورية', en: 'Traffic Violation Management', url: 'https://op.nwbus.sa/fines/' },
     { ik: 'accident', g: 2, t: 'accident',    ic: '🚨', ar: 'تقرير حادث',          en: 'Accident Report',   url: 'https://op.nwbus.sa/accident_report/' },
-    { ik: 'evaluation', g: 2, t: 'evaluation',  ic: '⭐', ar: 'تقييم السائقين',      en: 'Driver Evaluation', url: 'https://op.nwbus.sa/OP/' },
+    { ik: 'evaluation', g: 2, t: 'evaluation',  ic: '⭐', ar: 'تقييم أداء السائقين', en: 'Driver Performance Evaluation', url: 'https://op.nwbus.sa/OP/' },
     // السجلات: نفس صلاحية البرنامج، وتفتح تبويب السجل مباشرة (#log)
-    { ik: 'logV', g: 4, t: 'violation',   log: 1, ic: '🗂️', ar: 'سجل المحاضر',    en: 'Violation Log',     url: 'https://op.nwbus.sa/violation/#log' },
+    { ik: 'logV', g: 4, t: 'violation',   log: 1, ic: '🗂️', ar: 'سجل المخالفات الإدارية',    en: 'Administrative Violation Log',     url: 'https://op.nwbus.sa/violation/#log' },
     { ik: 'logA', g: 4, t: 'accident',    log: 1, ic: '📂', ar: 'سجل تقارير الحوادث', en: 'Accident Log',   url: 'https://op.nwbus.sa/accident_report/#log' },
     { ik: 'logE', g: 4, t: 'evaluation',  log: 1, ic: '📋', ar: 'سجل التقييمات',  en: 'Evaluation Log',    url: 'https://op.nwbus.sa/OP/#log' },
     { ik: 'logS', g: 4, t: 'trip',        log: 1, ic: '🛠️', ar: 'سجل حافلات الإسناد', en: 'Support Bus Log', url: 'https://op.nwbus.sa/trip/#log' },
-    { ik: 'logH', g: 4, t: 'shift',       log: 1, ic: '🔄', ar: 'سجل التسليمات',      en: 'Handover Log',       url: 'https://op.nwbus.sa/shift_handover/#log' },
-    { ik: 'staff', g: 3, t: 'staff', ic: '🧑‍💼', ar: 'إدارة موظفي التشغيل', en: 'Operations Staff', url: HOME_URL + 'staff.html' },
-    { ik: 'att', g: 3, t: 'staff', ic: '📸', ar: 'إثبات الدوام', en: 'Attendance Proof', url: HOME_URL + 'attendance.html' },
-    { ik: 'performance', g: 3, t: 'performance', ic: '📊', ar: 'أداء الموظفين',       en: 'Staff Performance', url: HOME_URL + 'performance.html' },
-    { ik: 'stats', g: 3, t: 'stats',       ic: '📈', ar: 'إحصائيات العمل',      en: 'Work Statistics',   url: HOME_URL + 'stats.html' },
-    { ik: 'kpi', g: 3, t: 'kpi',         ic: '🎯', ar: 'المؤشرات التشغيلية',  en: 'Operational KPIs',  url: HOME_URL + 'kpi.html' },
+    { ik: 'logH', g: 4, t: 'shift',       log: 1, ic: '🔄', ar: 'سجل تسليم الورديات',      en: 'Shift Handover Log',       url: 'https://op.nwbus.sa/shift_handover/#log' },
+    { ik: 'staff', g: 3, t: 'staff', ic: '🧑‍💼', ar: 'تقييم أداء موظفي التشغيل', en: 'Operations Staff Evaluation', url: HOME_URL + 'staff.html' },
+    { ik: 'att', g: 3, t: 'staff', ic: '📸', ar: 'إدارة الحضور والانصراف', en: 'Attendance Management', url: HOME_URL + 'attendance.html' },
+    { ik: 'performance', g: 3, t: 'performance', ic: '📊', ar: 'نشاط الموظفين',       en: 'Staff Activity Monitoring', url: HOME_URL + 'performance.html' },
+    { ik: 'stats', g: 3, t: 'stats',       ic: '📈', ar: 'الإحصائيات التشغيلية',      en: 'Operations Statistics',   url: HOME_URL + 'stats.html' },
+    { ik: 'kpi', g: 3, t: 'kpi',         ic: '🎯', ar: 'مؤشرات الأداء التشغيلي',  en: 'Operational KPIs',  url: HOME_URL + 'kpi.html' },
     // التقارير: للمدراء والإدارة فقط
     { ik: 'reports', g: 3, t: 'reports', adm: 1, ic: '📑', ar: 'التقارير', en: 'Reports', url: HOME_URL + 'reports.html', grp: 1,
-      sub: [{ ic: '🚌', ar: 'مسار الرحلة والإرسال', en: 'Trip Route & Sending', url: HOME_URL + 'reports.html#route', main: 1 },
+      sub: [{ ic: '🚌', ar: 'إدارة الرحلات والترحيل', en: 'Trip Management & Dispatch', url: HOME_URL + 'reports.html#route', main: 1 },
             { ic: '📍', ar: 'تسجيلات الكباتن', en: 'Captain Check-ins', url: HOME_URL + 'reports.html#capt' },
             { ic: '🚦', ar: 'المخالفات المرورية', en: 'Traffic Violations', url: HOME_URL + 'reports.html#fines' },
             { ic: '📸', ar: 'إثبات الدوام', en: 'Attendance', url: HOME_URL + 'reports.html#att' }] },
-    { ik: 'review', g: 3, t: 'review',      ic: '🔎', ar: 'مراجعة البيانات',     en: 'Data Review',       url: HOME_URL + 'review.html' },
+    { ik: 'review', g: 3, t: 'review',      ic: '🔎', ar: 'مراجعة جودة البيانات',     en: 'Data Quality Review',       url: HOME_URL + 'review.html' },
     // الإعدادات: للمدير فقط
     { ik: 'settings', g: 5, t: '', adm: 1, ic: '⚙️', ar: 'الإعدادات',           en: 'Settings',          url: HOME_URL + 'settings.html' }
   ];
@@ -498,7 +498,7 @@
       UM.innerHTML = '<button class="nwum-b" type="button" aria-haspopup="true"><span class="nwum-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</span>' +
         '<span class="nwum-n"><b dir="auto">' + esc(nm) + '</b><small>' + rl + '</small></span><span class="nwum-c">▾</span></button>' +
         '<div class="nwum-m" role="menu"><div class="nwum-h"><b dir="auto">' + esc(nm) + '</b><small>' + rl + (user.u ? ' · ' + esc(user.u) : '') + '</small></div>' +
-        (TOOL || !/\/all-op\/(index\.html)?$/.test(location.pathname) ? '<a class="nwum-i" href="' + HOME_URL + '">🏠 ' + (en ? 'Operations Tools' : 'أدوات التشغيل') + '</a>' : '') +
+        (TOOL || !/\/all-op\/(index\.html)?$/.test(location.pathname) ? '<a class="nwum-i" href="' + HOME_URL + '">🏠 ' + (en ? 'Operations Management Platform' : 'منصة إدارة العمليات') + '</a>' : '') +
         '<button class="nwum-i" type="button" data-um="lang">🌐 ' + (en ? 'Language' : 'اللغة') + '<span class="v">' + (en ? 'English' : 'العربية') + ' ⇄ ' + (en ? 'العربية' : 'English') + '</span></button>' +
         '<button class="nwum-i" type="button" data-um="theme">' + (dark ? '🌙' : '☀️') + ' ' + (en ? 'Appearance' : 'الوضع') + '<span class="v">' + (dark ? (en ? 'Dark' : 'ليلي') : (en ? 'Light' : 'نهاري')) + ' ⇄ ' + (dark ? (en ? 'Light' : 'نهاري') : (en ? 'Dark' : 'ليلي')) + '</span></button>' +
         (user.r === 'مدير' || user.r === 'مدير تنفيذي' ? '<a class="nwum-i" href="' + HOME_URL + 'settings.html">⚙️ ' + (en ? 'Settings' : 'الإعدادات') + '</a>' : '') +
@@ -558,12 +558,12 @@
       var h = '<div class="nws-top"><button class="nws-btn nws-theme" type="button" title="' + (dark ? (en ? 'Light mode' : 'الوضع النهاري') : (en ? 'Dark mode' : 'الوضع الليلي')) + '">' +
         (dark ? '☀️' : '🌙') + '<span class="bt">' + (dark ? (en ? 'Light' : 'نهاري') : (en ? 'Dark' : 'ليلي')) + '</span></button>' +
         '<button class="nws-btn nws-lang" type="button" title="' + (en ? 'العربية' : 'English') + '">🌐<span class="bt">' + (en ? 'العربية' : 'English') + '</span></button></div>' +
-        '<div class="nws-head"><div class="nws-logo">NW</div><div class="nws-brand"><b>' + (en ? 'Operations Tools' : 'أدوات التشغيل') +
+        '<div class="nws-head"><div class="nws-logo">NW</div><div class="nws-brand"><b>' + (en ? 'Operations Management Platform' : 'منصة إدارة العمليات') +
         '</b><small>Northwest Bus</small></div><button class="nws-tog" type="button" title="' + (en ? 'Collapse' : 'تصغير') + '">☰</button></div><div class="nws-nav">';
       var lastG = -1;
       SIDE_ITEMS.forEach(function (it) {
         if (it.t && !can(user, it.t)) return;
-        if (it.noR && it.noR.indexOf(user.r) > -1) return;   // مخفي عن وظائف معيّنة (مثلاً المخالفات المرورية عن غرفة العمليات)
+        if (it.noR && it.noR.indexOf(user.r) > -1) return;   // مخفي عن وظائف معيّنة (مثلاً المخالفات المرورية عن مركز التحكم CDC)
         if (it.adm && user.r !== 'مدير' && user.r !== 'مدير تنفيذي') return;
         if (it.g !== lastG && SIDE_GROUPS[it.g]) h += '<div class="nws-g">' + SIDE_GROUPS[it.g][en ? 1 : 0] + '</div>';
         lastG = it.g;
@@ -1191,7 +1191,7 @@
       h.setAttribute('dir', en ? 'ltr' : 'rtl');
       h.innerHTML = '<div class="nwbrand"><img class="nwlogo" src="' + HOME_URL + 'logo.png?v=1" alt="Northwest Bus"><div style="min-width:0"><h1>' + esc(en ? it.en : it.ar) +
         '</h1><small>Northwest Bus · ' + esc(en ? it.ar : it.en) + '</small></div></div>' +
-        '<a class="nwh-back" href="' + HOME_URL + '">' + (en ? '← Operations Tools' : '← أدوات التشغيل') + '</a>';
+        '<a class="nwh-back" href="' + HOME_URL + '">' + (en ? '← Operations Management Platform' : '← منصة إدارة العمليات') + '</a>';
       if (UM && root.classList.contains('nws-um')) h.appendChild(UM);
     }
     render();
