@@ -95,6 +95,10 @@
   #ushT tr.au input[type=checkbox]{accent-color:#94a3b8;opacity:.6}
   .tg{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted)} .tg.cu{background:#dbeafe;color:#1e40af}
   #ushT tr.ch td{background:rgba(245,158,11,.08)}
+  #ushW{max-height:72vh;overflow:auto}
+  #ushT thead th{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line)}
+  #ushT tbody td:first-child{position:sticky;inset-inline-start:0;z-index:2;background:var(--card)}
+  #ushT thead th:first-child{inset-inline-start:0;z-index:4}
   @media (max-width:760px){ .filters{grid-template-columns:1fr 1fr} }
 </style>
 </head>
@@ -129,7 +133,7 @@
   <details class="panel" id="ushp">
     <summary style="cursor:pointer;font-weight:800;font-size:17px">👥 <span data-i="ushTitle">ورديات الموظفين</span> <small class="muted" style="font-weight:500;font-size:12px" data-i="ushHint">حدّد لكل موظف الورديات اللي تطلع له وقت إثبات الدخول</small></summary>
     <p class="how" style="margin-top:10px" data-i="ushHow">علّم ✓ تحت الوردية قدام الموظف. الموظف «تلقائي» تطلع له الورديات حسب كراجه وصلاحيته (العلامات الرمادية) — أول ما تعدّل عليه يصير «محدد». اضغط اسم الوردية فوق عشان تعلّمها أو تشيلها لكل الموظفين الظاهرين (حسب فلتر الكراج والبحث فوق). «↺» يرجّع الموظف تلقائي.</p>
-    <div class="scroll"><table id="ushT"></table></div>
+    <div class="scroll" id="ushW"><table id="ushT"></table></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn green" id="ushSave" data-i="ushSave">💾 حفظ ورديات الموظفين</button><span id="ushMsg" class="sm" style="align-self:center"></span></div>
   </details>
 
