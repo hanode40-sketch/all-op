@@ -195,12 +195,12 @@ const isMgrR = r => ['مدير', 'مدير تنفيذي'].includes(rEff(r));
 const attOkR = r => UJ.attRoles.includes(String(rEff(r)).replace(/ّ/g, ''));
 const TOOL_LABEL = { shift: 'تسليم واستلام الوردية', tasks: 'إدارة المهام', trip: 'إدارة الرحلات', violation: 'محضر مخالفة إدارية', accident: 'تقرير حادث',
   evaluation: 'تقييم أداء السائقين', drivers: 'إدارة السائقين', housing: 'إدارة سكن السائقين', performance: 'نشاط الموظفين', stats: 'الإحصائيات التشغيلية',
-  kpi: 'مؤشرات الأداء التشغيلي', review: 'مراجعة جودة البيانات' };
+  kpi: 'مؤشرات الأداء التشغيلي', review: 'مراجعة جودة البيانات', ops: 'مركز التحكم CDC' };
 const LV_CLR = { 'عرض': ['#dbeafe', '#1e40af'], 'تسجيل': ['#dcfce7', '#166534'], 'كامل': ['#fde68a', '#92400e'] };
 const USR_ERR = { BAD_USER: 'اسم المستخدم: حروف إنجليزية أو أرقام بدون مسافات (2–40)', EXISTS: 'اسم المستخدم موجود من قبل', NO_PASS: 'اكتب كلمة مرور للمستخدم الجديد',
   SHORT: 'كلمة المرور قصيرة (6 أحرف على الأقل)', SELF: 'ما تقدر توقف حسابك أو تشيل صلاحية المدير عن نفسك', NO_NAME: 'اكتب الاسم الكامل', BAD_ROLE: 'اختر المسمى',
-  NOT_FOUND: 'المستخدم غير موجود', ROLE_EXISTS: 'المسمى موجود من قبل', BAD_BASE: 'المسمى المبني عليه غير صحيح', IN_USE: 'عليه موظفين — انقلهم لمسمى ثاني أول', BUILTIN: 'المسميات الأساسية ما تنحذف', FORBIDDEN: 'للمدير فقط', UNKNOWN_ACTION: 'لازم تنشر النسخة الجديدة من السيرفر (Code.gs + Users.gs + Attendance.gs + Staff.gs)' };
-async function usrApi(action, data) { const j = await NWAuth.call(action, data || {}); if (!j || !j.ok) { const e = j && j.error || ''; throw new Error(USR_ERR[e] || (/UNKNOWN_ACTION/.test(e) ? USR_ERR.UNKNOWN_ACTION : e) || 'تعذّر الاتصال'); } return j; }
+  NOT_FOUND: 'المستخدم غير موجود', ROLE_EXISTS: 'المسمى موجود من قبل', BAD_BASE: 'المسمى المبني عليه غير صحيح', IN_USE: 'عليه موظفين — انقلهم لمسمى ثاني أول', BUILTIN: 'المسميات الأساسية ما تنحذف', COL_BUSY: 'العمود اللي بعد آخر أداة في الشيت مو فاضي — فضّه أو أرسل لي صورة', FORBIDDEN: 'للمدير فقط', UNKNOWN_ACTION: 'لازم تنشر النسخة الجديدة من السيرفر (Code.gs + Users.gs + Attendance.gs + Staff.gs)' };
+async function usrApi(action, data) { const j = await NWAuth.call(action, data || {}); if (!j || !j.ok) { const e = j && j.error || ''; throw new Error((USR_ERR[e] ? USR_ERR[e] + (j && j.col ? ' (العمود ' + j.col + ')' : '') : '') || (/UNKNOWN_ACTION/.test(e) ? USR_ERR.UNKNOWN_ACTION : e) || 'تعذّر الاتصال'); } return j; }
 const lvPill = (x, ex, tip) => x ? `<span class="lvp${ex ? ' ex' : ''}" title="${esc(tip || '')}" style="background:${LV_CLR[x][0]};color:${LV_CLR[x][1]}">${x}</span>` : `<span class="lvp${ex ? ' ex' : ''} none" title="${esc(tip || '')}">—</span>`;
 let UJ = null, UTAB = 'u', FJ = null, FERR = '', DPJ = null, FP = {};
 const FINES_PRESET = { 'موظف': ['dashboard', 'view', 'print', 'whatsapp', 'drivers', 'cancelReq', 'transferReq', 'docs'], 'مشرف': ['dashboard', 'view', 'print', 'drivers', 'archive', 'reports', 'cancelApprove', 'transferApprove', 'stampApprove', 'docsApprove'] };
@@ -241,9 +241,10 @@ async function vUsers(m) {
   m.innerHTML = `<div class="card"><h2>👥 المستخدمون والصلاحيات</h2>
     <p class="small muted">كل موظف ياخذ صلاحياته من <b>مسماه الوظيفي</b> تلقائياً. الخانة المحاطة باللون البرتقالي = <b>استثناء</b> للموظف يختلف عن مسماه. التغيير يطبق من دخول الموظف الجاي، والإيقاف فوراً.</p>
     ${FJ ? '' : `<p class="small" style="color:#b45309">⚠️ تعذّر تحميل صلاحيات إدارة المخالفات المرورية${FERR ? ' (' + esc(FERR) + ')' : ''} — باقي الصفحة شغال.</p>`}
-    ${UJ.gridOk ? '' : '<p class="small" style="color:#b45309">⚠️ جدول صلاحيات الأدوات ناقص في شيت المستخدمين — شغّل setupToolsGrid مرة من المحرر.</p>'}
+    ${UJ.gridOk ? '' : `<p class="small" style="color:#b45309">⚠️ فيه أعمدة صلاحيات ناقصة في شيت المستخدمين (${esc(UJ.tools.filter(([t]) => (UJ.missing || []).includes(t)).map(([t, a]) => TOOL_LABEL[t] || a).join('، '))}) — <button class="btn sm" id="gfix">🛠 تجهيز الأعمدة الناقصة</button></p>`}
     <div class="tabs"><button data-t="u">👤 المستخدمين</button><button data-t="t">🏷️ المسميات الوظيفية</button></div><div id="ubody"></div></div>`;
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { UTAB = b.dataset.t; uTab(); });
+  const gf = $('gfix'); if (gf) gf.onclick = e => busy(e.target, async () => { const j = await usrApi('usrGridFix'); toast('انضاف: ' + (j.added.join('، ') || '—')); vUsers(m); });
   uTab();
 }
 function uTab() {
