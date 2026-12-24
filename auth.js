@@ -39,6 +39,7 @@
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     shift: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
     support: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    ops: '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>',
     tasks: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
     trip: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16"/><path d="M8 3v8M16 3v8"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/><path d="M6 18v3M18 18v3"/>',
     drivers: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.6-2 2-3 3.5-3s2.9 1 3.5 3"/><path d="M15 10h3M15 14h3"/>',
@@ -365,6 +366,7 @@
     { ik: 'shift', g: 1, t: 'shift',       ic: '🔄', ar: 'تسليم واستلام الوردية',       en: 'Shift Handover',    url: 'https://op.nwbus.sa/shift_handover/' },
     { ik: 'tasks', g: 1, t: 'tasks',       ic: '✅', ar: 'إدارة المهام',        en: 'Task Management',             url: 'https://op.nwbus.sa/tasks/' },
     { ik: 'trip', g: 1, t: 'trip',        ic: '🚌', ar: 'إدارة الرحلات',       en: 'Trip Management',        url: 'https://op.nwbus.sa/trip/' },
+    { ik: 'ops', g: 1, t: 'trip', hash: '#ops', ops: 1, ic: '🛰️', ar: 'مركز التحكم CDC', en: 'Operations Control Center CDC', url: 'https://op.nwbus.sa/trip/#ops' },
     { ik: 'support', g: 1, t: 'trip', hash: '#support', ic: '🛠️', ar: 'إدارة حافلات الإسناد', en: 'Replacement Bus Management', url: 'https://op.nwbus.sa/trip/#support' },
     { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
       sub: [{ ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
@@ -543,7 +545,7 @@
     document.body.appendChild(nav);
     var here = location.href.split('#')[0].split('?')[0];
     function isOn(it) {
-      if (TOOL) { var hs = location.hash; if (it.hash) return hs === it.hash; return it.t === TOOL && !!it.log === (hs === '#log') && !(it.t === 'trip' && hs === '#support'); }
+      if (TOOL) { var hs = location.hash; if (it.hash) return hs === it.hash; return it.t === TOOL && !!it.log === (hs === '#log') && !(it.t === 'trip' && (hs === '#support' || hs === '#ops')); }
       if (it.adm) return /\/settings\.html$/.test(here);
       if (it.ext) return here.indexOf(it.url) === 0;
       if (!it.t) return /\/all-op\/(index\.html)?$/.test(here);
@@ -563,6 +565,7 @@
       var lastG = -1;
       SIDE_ITEMS.forEach(function (it) {
         if (it.t && !can(user, it.t)) return;
+        if (it.ops && !(isMgrU(user) || user.r === 'غرفة العمليات' || ((user.t || []).indexOf('ops') > -1))) return;   // مركز التحكم CDC: المدير ومن عنده الصلاحية
         if (it.noR && it.noR.indexOf(user.r) > -1) return;   // مخفي عن وظائف معيّنة (مثلاً المخالفات المرورية عن مركز التحكم CDC)
         if (it.adm && user.r !== 'مدير' && user.r !== 'مدير تنفيذي') return;
         if (it.g !== lastG && SIDE_GROUPS[it.g]) h += '<div class="nws-g">' + SIDE_GROUPS[it.g][en ? 1 : 0] + '</div>';
