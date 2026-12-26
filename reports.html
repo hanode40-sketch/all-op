@@ -170,10 +170,10 @@
     h+=table('cd','حسب اليوم','',[['التاريخ',r=>r.d],['رحلات',r=>r.trips,1],['✅ عند المحطة',r=>r.near,1],['⚠️ بعيد',r=>r.far,1],['❔ بدون موقع',r=>r.nogps,1],['فتح بدون تسجيل',r=>r.map,1],['↺ تراجع',r=>r.undo,1],
       ['نسبة الصحيح',r=>pct(r.near,r.near+r.far+r.nogps),1,r=>pill(pct(r.near,r.near+r.far+r.nogps),70,40)]],ds.map(d=>Object.assign({d},D[d])));
     const C=Object.keys(j.caps||{}).map(iq=>Object.assign({iq,name:(N[iq]||{}).name||'',nat:(N[iq]||{}).nat||''},j.caps[iq]));
-    C.forEach(c=>{ c.reg=c.near+c.far+c.nogps; c.ok=pct(c.near,c.reg); c.bad=c.far+c.nogps+c.map; });
-    C.sort((a,b)=>b.bad-a.bad);
-    h+=table('cc','الكباتن','مرتبة من الأكثر مخالفة للتسجيل',[['الكابتن',r=>r.name||'—'],['الإقامة',r=>r.iq],['الجنسية',r=>r.nat],['رحلات',r=>r.trips,1],['✅',r=>r.near,1],['⚠️ بعيد',r=>r.far,1],['❔ بدون موقع',r=>r.nogps,1],['فتح بدون تسجيل',r=>r.map,1],['↺',r=>r.undo,1],
-      ['الالتزام',r=>r.ok,1,r=>pill(r.ok,70,40)],['آخر استخدام',r=>r.last]],C);
+    C.forEach(c=>{ c.reg=c.near+c.far+c.nogps; c.acc=pct(c.near,c.reg); c.ok=c.stops?pct(Math.min(c.good,c.stops),c.stops):c.acc; c.bad=c.far+c.nogps+c.map; });   // الالتزام: محطات صحيحة ÷ كل محطات رحلاته · دقة الموقع: من الضغطات اللي صارت
+    C.sort((a,b)=>a.ok-b.ok||b.bad-a.bad);
+    h+=table('cc','الكباتن','الالتزام = المحطات اللي سجّلها عند المحطة من كل محطات رحلاته · دقة الموقع = من الضغطات اللي سجّلها، كم وحدة عند المحطة · مرتبة من الأقل التزام',[['الكابتن',r=>r.name||'—'],['الإقامة',r=>r.iq],['الجنسية',r=>r.nat],['رحلات',r=>r.trips,1],['✅',r=>r.near,1],['⚠️ بعيد',r=>r.far,1],['❔ بدون موقع',r=>r.nogps,1],['فتح بدون تسجيل',r=>r.map,1],['↺',r=>r.undo,1],
+      ['المحطات',r=>r.stops||'—',1],['الالتزام',r=>r.ok,1,r=>pill(r.ok,70,40)],['دقة الموقع',r=>r.acc,1,r=>pill(r.acc,70,40)],['آخر استخدام',r=>r.last]],C);
     return h; }
 
   /* ---- 2ب) مركز التحكم CDC: تسجيلات غرفة العمليات ---- */
