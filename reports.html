@@ -55,7 +55,17 @@
   .g{background:#dcfce7;color:#166534}.r{background:#fee2e2;color:#991b1b}.y{background:#fef3c7;color:#92400e}.s{background:#e2e8f0;color:#334155}
   .msg{text-align:center;padding:30px;color:var(--muted)} .msg.err{color:var(--bad);font-weight:700}
   .note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
-  @media print{.tabs,.filters,.btn,.nws{display:none!important} body{background:#fff;padding:0} .panel,.top{border:0}}
+  .tw tr.more{display:none} .panel.all .tw tr.more{display:table-row}
+  .tmore{display:block;width:100%;margin-top:8px;font:inherit;font-size:13px;font-weight:700;padding:8px;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--navy);cursor:pointer}
+  html[data-theme=dark] .tmore{color:#93c5fd}
+  .panel h2{cursor:pointer;user-select:none} .panel h2::before{content:'▾';font-size:12px;color:var(--muted);transition:transform .15s}
+  .panel.closed h2::before{transform:rotate(90deg)} .panel.closed .tw,.panel.closed .tmore,.panel.closed .note{display:none} .panel.closed h2{margin:0}
+  .panel h2 .q{font-size:12px;padding:4px 10px}
+  .jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;position:sticky;top:0;z-index:5;background:#eef1f5;padding:6px 0} html[data-theme=dark] .jump{background:#0b1220}
+  .jump a{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+  .panel{scroll-margin-top:56px}
+  @media print{.tw tr.more{display:table-row!important} .tmore,.jump{display:none!important}
+  .tabs,.filters,.btn,.nws{display:none!important} body{background:#fff;padding:0} .panel,.top{border:0}}
 </style>
 </head>
 <body>
@@ -106,17 +116,35 @@
   const pill=(p,good=90,ok=70)=>`<span class="pill ${p>=good?'g':p>=ok?'y':'r'}">${p}%</span>`;
   let SEQ=0;
   // جدول قابل للترتيب والتصدير: cols=[[عنوان, دالة, رقمي؟]]
-  function table(id,title,sub,cols,rows){
-    const T=window.__T=window.__T||{}; T[id]={title,cols,rows};
-    return `<div class="panel"><h2>${title}${sub?` <small>${sub}</small>`:''}<button class="btn light" data-xl="${id}">⬇️ Excel</button></h2>
+  // جدول قابل للترتيب والتصدير: cols=[[عنوان, دالة, رقمي؟, عرض]] · opt.f=[اسم الفلتر, شرط] = زر «… بس»
+  // أول 10 صفوف بس + «عرض الكل» · الضغط على العنوان يطوي الجدول · الـ Excel كامل دايماً
+  const TOP=10;
+  function tBody(T){ const R=T.on?T.rows.filter(T.f[1]):T.rows;
+    return R.length?R.map((r,i)=>`<tr${i>=TOP?' class="more"':''}>${T.cols.map(c=>`<td class="${c[2]?'n':''}">${c[3]?c[3](r):esc(c[1](r))}</td>`).join('')}</tr>`).join('')
+      :`<tr><td colspan="${T.cols.length}" class="n" style="color:var(--muted)">${T.on?'ما فيه شي — كله تمام 👍':'ما فيه بيانات في هالفترة'}</td></tr>`; }
+  function tMore(T,all){ const n=(T.on?T.rows.filter(T.f[1]):T.rows).length; return n>TOP?(all?'▴ إخفاء — عرض أول '+TOP+' بس':'▾ عرض الكل ('+n+')'):''; }
+  function tPaint(id){ const T=window.__T[id], tb=document.querySelector(`table[data-t="${id}"]`); if(!tb) return; const p=tb.closest('.panel'), b=p.querySelector('.tmore');
+    tb.querySelector('tbody').innerHTML=tBody(T); const t=tMore(T,p.classList.contains('all')); b.textContent=t; b.style.display=t?'':'none'; }
+  function table(id,title,sub,cols,rows,opt){
+    const T=window.__T=window.__T||{}; T[id]={title,cols,rows,f:opt&&opt.f,on:false}; const m=tMore(T[id],false);
+    return `<div class="panel" id="p_${id}"><h2>${title}${sub?` <small>${sub}</small>`:''}${opt&&opt.f?`<button class="q" data-tf="${id}">${opt.f[0]}</button>`:''}<button class="btn light" data-xl="${id}">⬇️ Excel</button></h2>
       <div class="tw"><table data-t="${id}"><thead><tr>${cols.map((c,i)=>`<th class="${c[2]?'n':''}" data-s="${i}">${c[0]}</th>`).join('')}</tr></thead>
-      <tbody>${rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]?'n':''}">${c[3]?c[3](r):esc(c[1](r))}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="n" style="color:var(--muted)">ما فيه بيانات في هالفترة</td></tr>`}</tbody></table></div></div>`;
+      <tbody>${tBody(T[id])}</tbody></table></div><button class="tmore" data-tm="${id}"${m?'':' style="display:none"'}>${m}</button></div>`;
   }
+  // أزرار التنقل فوق: لكل قسم في التقرير
+  function jumpBar(){ const P=[...document.querySelectorAll('#out .panel[id]')]; if(P.length<3) return;
+    const j=document.createElement('div'); j.className='jump';
+    j.innerHTML=`<a data-j="top">⬆️ الملخص</a>`+P.map(p=>{ const h=p.querySelector('h2'); const t=(h.childNodes[0]&&h.childNodes[0].textContent||'').trim(); return `<a data-j="${p.id}">${esc(t)}</a>`; }).join('');
+    const k=document.querySelector('#out .kpis'); (k?k.parentNode:document.getElementById('out')).insertBefore(j,k?k.nextSibling:null); }
   document.addEventListener('click',e=>{
+    const tm=e.target.closest('[data-tm]'); if(tm){ const p=tm.closest('.panel'); p.classList.toggle('all'); tm.textContent=tMore(window.__T[tm.dataset.tm],p.classList.contains('all')); if(!p.classList.contains('all')) p.scrollIntoView({block:'nearest'}); return; }
+    const tf=e.target.closest('[data-tf]'); if(tf){ const T=window.__T[tf.dataset.tf]; T.on=!T.on; tf.classList.toggle('on',T.on); tPaint(tf.dataset.tf); return; }
+    const jp=e.target.closest('[data-j]'); if(jp){ const el=jp.dataset.j==='top'?document.getElementById('out'):document.getElementById(jp.dataset.j); if(el){ el.classList&&el.classList.remove('closed'); el.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
+    const h2=e.target.closest('.panel h2'); if(h2&&!e.target.closest('button')){ h2.parentNode.classList.toggle('closed'); return; }
     const th=e.target.closest('th[data-s]'); if(th){ const tb=th.closest('table'), id=tb.dataset.t, T=window.__T[id], i=+th.dataset.s, c=T.cols[i], dir=th.dataset.d==='1'?-1:1;
       T.rows.sort((a,b)=>{ const x=c[1](a), y=c[1](b); return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ar'))*dir; });
       tb.querySelectorAll('th').forEach(x=>delete x.dataset.d); th.dataset.d=dir===1?'1':'0';
-      tb.querySelector('tbody').innerHTML=T.rows.map(r=>`<tr>${T.cols.map(c=>`<td class="${c[2]?'n':''}">${c[3]?c[3](r):esc(c[1](r))}</td>`).join('')}</tr>`).join(''); return; }
+      tPaint(id); return; }
     const xl=e.target.closest('[data-xl]'); if(xl) exportXl(xl.dataset.xl);
     const sx=e.target.closest('[data-shxl]'); if(sx&&!sx.disabled){ const t0=sx.textContent; sx.disabled=true; sx.textContent='⏳ جاري تجهيز الملف...';
       (window.shiftXls?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='shift-xls.js?v=1'; s.onload=ok; s.onerror=no; document.head.appendChild(s); }))
@@ -141,7 +169,7 @@
       else if(R==='ops') h=await rOps(from,to);
       else { const j=await NWAuth.call('rptGet',{kind:R,from,to}); if(!j||!j.ok) throw new Error(j&&j.error==='FORBIDDEN'?'التقارير للمدراء والإدارة فقط':j&&j.error==='RANGE'?'الفترة طويلة — أقصى شي 3 شهور':(j&&j.error)||'خطأ');
         h=R==='route'?rRoute(j):R==='capt'?await rCapt(j):rAtt(j); h+=`<div class="note">آخر تحديث للبيانات: ${esc(j.at)} (تتحدث كل 10 دقائق)</div>`; }
-      if(my===SEQ) $('out').innerHTML=h;
+      if(my===SEQ){ $('out').innerHTML=h; jumpBar(); }
     }catch(e){ if(my===SEQ) $('out').innerHTML=`<div class="msg err">⚠️ ${esc(e.message||e)}</div>`; }
   }
 
@@ -173,7 +201,7 @@
     C.forEach(c=>{ c.reg=c.near+c.far+c.nogps; c.acc=pct(c.near,c.reg); c.ok=c.stops?pct(Math.min(c.good,c.stops),c.stops):c.acc; c.bad=c.far+c.nogps+c.map; });   // الالتزام: محطات صحيحة ÷ كل محطات رحلاته · دقة الموقع: من الضغطات اللي صارت
     C.sort((a,b)=>a.ok-b.ok||b.bad-a.bad);
     h+=table('cc','الكباتن','الالتزام = المحطات اللي سجّلها عند المحطة من كل محطات رحلاته · دقة الموقع = من الضغطات اللي سجّلها، كم وحدة عند المحطة · مرتبة من الأقل التزام',[['الكابتن',r=>r.name||'—'],['الإقامة',r=>r.iq],['الجنسية',r=>r.nat],['رحلات',r=>r.trips,1],['✅',r=>r.near,1],['⚠️ بعيد',r=>r.far,1],['❔ بدون موقع',r=>r.nogps,1],['فتح بدون تسجيل',r=>r.map,1],['↺',r=>r.undo,1],
-      ['المحطات',r=>r.stops||'—',1],['الالتزام',r=>r.ok,1,r=>pill(r.ok,70,40)],['دقة الموقع',r=>r.acc,1,r=>pill(r.acc,70,40)],['آخر استخدام',r=>r.last]],C);
+      ['المحطات',r=>r.stops||'—',1],['الالتزام',r=>r.ok,1,r=>pill(r.ok,70,40)],['دقة الموقع',r=>r.acc,1,r=>pill(r.acc,70,40)],['آخر استخدام',r=>r.last]],C,{f:['أقل من 70% بس',r=>r.ok<70]});
     return h; }
 
   /* ---- 2ب) مركز التحكم CDC: تسجيلات غرفة العمليات ---- */
@@ -206,8 +234,8 @@
       table('or','أسباب التأخير','',[['السبب',r=>r.k],['عدد الرحلات',r=>r.n,1]],cnt(reasons,x=>x.reason))+`</div>`;
     // الرحلات الأكثر تأخير
     const byTrip={}; withSt.forEach(x=>{ const o=byTrip[x.trip]=byTrip[x.trip]||{trip:x.trip,duty:x.duty,n:0,late:0,sum:0}; o.n++; if(x.d>=21) o.late++; o.sum+=Math.max(0,x.d); });
-    h+=table('ot','الرحلات حسب التأخير','مرتبة من الأكثر تأخير',[['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['مغادرات مسجّلة',r=>r.n,1],['متأخرة',r=>r.late,1],['متوسط التأخير (د)',r=>r.n?Math.round(r.sum/r.n):0,1],
-      ['الالتزام',r=>pct(r.n-r.late,r.n),1,r=>pill(pct(r.n-r.late,r.n),80,60)]],Object.values(byTrip).sort((a,b)=>b.late-a.late||b.sum-a.sum));
+    h+=table('ot','الرحلات حسب التأخير','مرتبة من الأعلى متوسط تأخير',[['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['مغادرات مسجّلة',r=>r.n,1],['متأخرة',r=>r.late,1],['متوسط التأخير (د)',r=>r.n?Math.round(r.sum/r.n):0,1],
+      ['الالتزام',r=>pct(r.n-r.late,r.n),1,r=>pill(pct(r.n-r.late,r.n),80,60)]],Object.values(byTrip).sort((a,b)=>b.late-a.late||(b.n?b.sum/b.n:0)-(a.n?a.sum/a.n:0)),{f:['المتأخرة بس',r=>r.late>0]});
     // التفاصيل
     h+=table('oi','الأعطال والمشاكل','',[['التاريخ',r=>r.date],['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['المحطة',r=>r.station],['النوع',r=>r.kind],['الوصف',r=>r.note],['الحالة',r=>r.status],['سجّلها',r=>r.by],['الوقت',r=>r.at]],
       I.slice().sort((a,b)=>(a.date+a.at<b.date+b.at?1:-1)));
