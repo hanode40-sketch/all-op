@@ -539,6 +539,25 @@
     slot.appendChild(UM); root.classList.add('nws-um'); return true;
   }
 
+  var FINES_API = 'https://script.google.com/macros/s/AKfycbyhMGws-oWKytVX3_tG_C9SsEwvf6cyLzCJmuiRpm4OyCS3xYcoFmjFfxuRcOrNDTmxfw/exec';
+  function finesGate(user) {
+    if (!user || user.r === 'مدير' || user.r === 'مدير تنفيذي') return;
+    if (!document.getElementById('nwFinesCss')) { var st = document.createElement('style'); st.id = 'nwFinesCss';
+      st.textContent = '.nw-nofines a[href*="op.nwbus.sa/fines"],.nw-nofines a[href*="reports.html#fines"],.nw-nofines [data-sk="fines"]{display:none!important}';
+      document.head.appendChild(st); }
+    var K = 'nwFines_' + user.u, c = null, R = document.documentElement;
+    try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+    R.classList.toggle('nw-nofines', !(c && c.ok));
+    if (c && Date.now() - c.t < 6 * 3600e3) return;   // نتحقق مرة كل 6 ساعات
+    var body = (window.NWAuth && NWAuth.attach) ? NWAuth.attach({ action: '__ping' }) : null; if (!body) return;
+    fetch(FINES_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        // غير مفعّل في نظام المخالفات = NO_ACCESS · مفعّل = «unknown action» (طلب خفيف بدون بيانات)
+        var ok = !(j && (j.error === 'NO_ACCESS' || j.error === 'AUTH'));
+        try { localStorage.setItem(K, JSON.stringify({ ok: ok, t: Date.now() })); } catch (e) {}
+        R.classList.toggle('nw-nofines', !ok);
+      }).catch(function () {});
+  }
   function buildSide(user) {
     var st = el('style'); st.textContent = sideCss; document.head.appendChild(st);
     var nav = el('nav', 'nws'); nav.setAttribute('aria-label', 'menu');
@@ -628,6 +647,9 @@
     document.querySelectorAll('[data-hide-roles]').forEach(function (n) {
       if (String(n.getAttribute('data-hide-roles')).split(',').map(function (x) { return x.trim(); }).indexOf(user.r) > -1) n.style.display = 'none';
     });
+
+    // 🚦 المخالفات المرورية: صلاحياتها في نظام المخالفات نفسه (مو جدول الأدوات) — نخفي روابطها عن اللي ما له حساب مفعّل هناك
+    try { finesGate(user); } catch (e) { console.error(e); }
 
     // القائمة الجانبية على الكمبيوتر (مكان واحد لكل البرامج) — تُلغى بـ data-side="off"
     if (!(script && script.getAttribute('data-side') === 'off')) { try { buildSide(user); } catch (e) { console.error(e); } }
