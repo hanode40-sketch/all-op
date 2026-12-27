@@ -380,9 +380,12 @@ const sbDep = r => { const l = lastTrip(r), d = l && endDepot(tripEnd(l.code)); 
 const curDep = r => offLoc(r) ? sbDep(r) : dep(r);
 /* ربط الكراج بالمستخدم: المرحّل/المشرف المربوط بكراج يشوف كراجه بس (المدير والي بدون كراج يشوفون الكل) */
 let MINE = null;   // null = كل الكراجات
+let DGARS = [];    // كراجات إدارة السائقين من الإعدادات (لها الأولوية على كراجات المستخدم العامة)
 function initMine() {
   const A = window.NWAuth || {}, role = A.role || (A.user && A.user.r) || '', g = A.garages || (A.user && A.user.g) || [];
-  if (role === 'مدير' || role === 'مدير تنفيذي' || !g.length || g.includes('all')) { MINE = null; return; }
+  if (role === 'مدير' || role === 'مدير تنفيذي') { MINE = null; return; }
+  const dg = (DGARS || []).filter(d => DEPOTS.includes(d)); if (dg.length) { MINE = [...new Set(dg)]; return; }
+  if (!g.length || g.includes('all')) { MINE = null; return; }
   const rev = {}; DEPOTS.forEach(d => { rev[d.toLowerCase()] = d; rev[DEP[d]] = d; });
   const m = g.map(x => rev[String(x).replace(/كراج/g, '').trim()] || rev[String(x).trim().toLowerCase()]).filter(Boolean);
   MINE = m.length ? [...new Set(m)] : null;
@@ -616,7 +619,7 @@ const CK = 'nwDrvCache1';
 function showCached() {
   try {
     const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (!c || !c.d || !c.d.length) return false;
-    D = c.d; canEdit = !!c.e; canCardsE = !!c.c; canImport = !!c.i; CARDS = c.k || {};
+    D = c.d; canEdit = !!c.e; canCardsE = !!c.c; canImport = !!c.i; CARDS = c.k || {}; DGARS = c.g || [];
     canRpt = !!c.r; if (c.r) { $('bRpt').style.display = ''; if ($('bLv')) $('bLv').style.display = ''; }   // الأزرار حسب الصلاحية المحفوظة — وتتأكد بعد التحميل
     initMine(); fillFilters(); render(); setTimeout(() => openFromHash(), 0);   // التقرير / الإجازات: يفتح من البيانات المحفوظة فوراً
     $('alerts').insertAdjacentHTML('afterbegin', `<div class="alert" id="updMsg" style="cursor:default;background:var(--soft);border-color:var(--line);color:var(--muted)">${t_('upd')}</div>`);
@@ -642,7 +645,7 @@ async function load_() {
     }
     D = a.drivers || []; canEdit = !!a.canEdit; canCardsE = !!(a.canCards || a.canEdit); canImport = !!a.canImport;
     canRpt = a.canReports !== false; $('bRpt').style.display = canRpt ? '' : 'none';
-    initMine();
+    DGARS = a.gars || []; initMine();
     if ($('bLv')) $('bLv').style.display = (canEdit || a.canReports !== false) ? '' : 'none';
     if (window.msgLoadLog) window.msgLoadLog();
     openFromHash();   // التقرير / الإجازات: يفتح أول ما توصل قائمة السائقين (ما ينتظر الروستر والرحلات)
@@ -652,7 +655,7 @@ async function load_() {
     fillFilters(); render();
     syncDepots();
     openFromHash();
-    try { localStorage.setItem(CK, JSON.stringify({ d: D, e: canEdit, c: canCardsE, i: canImport, r: $('bRpt').style.display !== 'none', k: CARDS, at: Date.now() })); } catch (e) {}
+    try { localStorage.setItem(CK, JSON.stringify({ d: D, e: canEdit, c: canCardsE, i: canImport, r: $('bRpt').style.display !== 'none', k: CARDS, g: DGARS, at: Date.now() })); } catch (e) {}
   } catch (e) { const u = $('updMsg'); if (u) u.textContent = '⚠️ ' + (e.message || t_('eNet')); else $('list').innerHTML = `<div class="msg err">${esc(e.message || t_('eNet'))}</div>`; }
 }
 /* أيام الاستعداد حتى التاريخ المختار (من أول يوم غير مجدول إلى اليوم، شامل اليومين) */
@@ -687,7 +690,7 @@ async function syncDepots() {
     if (!j || !j.ok || !j.changed) return;
     ch.forEach(x => { const r = D.find(y => y[C.IQ] === x[0]); if (r) r[C.DEP] = x[1]; });
     render();
-    try { localStorage.setItem(CK, JSON.stringify({ d: D, e: canEdit, c: canCardsE, i: canImport, r: $('bRpt').style.display !== 'none', k: CARDS, at: Date.now() })); } catch (e) {}
+    try { localStorage.setItem(CK, JSON.stringify({ d: D, e: canEdit, c: canCardsE, i: canImport, r: $('bRpt').style.display !== 'none', k: CARDS, g: DGARS, at: Date.now() })); } catch (e) {}
   } catch (e) {}
 }
 /* الراحة والاستعداد: نحسب كم يوم متتالي السائق غير مجدول حول التاريخ المختار

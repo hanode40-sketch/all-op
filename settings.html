@@ -169,19 +169,22 @@ async function vDrvPerms(m) {
     $('db').innerHTML = j.users.filter(u => !q || (u.name + ' ' + u.username).toLowerCase().indexOf(q) > -1).map(u => `<tr>
       <td><b>${esc(u.name)}</b><br><span class="small muted">${esc(u.username)}</span>${u.active ? '' : ' <span class="pill off">موقوف</span>'}</td>
       <td>${esc(u.role || '—')}</td>
-      <td class="small">${u.mgr ? 'كل الصلاحيات (مدير)' : lbl(u.eff)} ${u.mgr ? '' : u.custom ? '<span class="pill">مخصصة</span>' : '<span class="pill">افتراضي الدور</span>'}</td>
+      <td class="small">${u.mgr ? 'كل الصلاحيات (مدير)' : lbl(u.eff)}${!u.mgr && u.custom && (u.custom.gars || []).length ? ' · 🏢 ' + u.custom.gars.map(g => (DRV_DEPS.find(x => x[0] === g) || [g, g])[1]).join('، ') : ''} ${u.mgr ? '' : u.custom ? '<span class="pill">مخصصة</span>' : '<span class="pill">افتراضي الدور</span>'}</td>
       <td>${u.mgr ? '' : `<button class="btn sm" data-u="${esc(u.username)}">تعديل</button>`}</td></tr>`).join('');
     $('db').querySelectorAll('[data-u]').forEach(b => b.onclick = () => dpDlg(j.users.find(x => x.username === b.dataset.u), r => { j = r; draw(); }));
   };
   $('dq').oninput = draw; draw();
 }
+const DRV_DEPS = [['Shumaysi','الشميسي'],['Riyadh','الرياض'],['Madinah','المدينة'],['Tabuk','تبوك'],['Jazan','جازان'],['Khamis Mushait','خميس مشيط'],['Al Bashayer','البشائر'],['Buraydah','بريدة'],['Hail','حائل']];
 function dpDlg(u, done) {
   const cur = u.custom || u.def;
   const m = modal('صلاحيات إدارة السائقين — ' + esc(u.name), `<p class="small muted">الدور: <b>${esc(u.role || '—')}</b> · ${u.custom ? 'صلاحيات مخصصة' : 'يمشي حالياً على الافتراضي حسب الدور'}</p>
    <div class="chips">${DP.map(([k, l]) => `<label class="chk"><input type="checkbox" data-k="${k}" ${cur[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
    <p class="small muted">أي صلاحية تتطلب «العرض» وتفعّله تلقائياً. إذا شلت كل الصلاحيات ما يقدر يفتح بيانات السائقين.</p>
+   <b class="small">🏢 الكراجات اللي يشوفها في إدارة السائقين <span class="muted" style="font-weight:500">(بدون تحديد = حسب كراجات المستخدم)</span></b>
+   <div class="chips" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${DRV_DEPS.map(([k, l]) => `<label class="chk"><input type="checkbox" data-dg="${k}" ${(cur.gars || []).includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div>
    <div class="row"><button class="btn" id="ds">حفظ</button>${u.custom ? '<button class="btn sec" id="dr">رجوع للافتراضي حسب الدور</button>' : ''}</div>`);
-  const ks = () => { const o = {}; m.querySelectorAll('[data-k]').forEach(c => o[c.dataset.k] = c.checked); return o; };
+  const ks = () => { const o = {}; m.querySelectorAll('[data-k]').forEach(c => o[c.dataset.k] = c.checked); o.gars = [...m.querySelectorAll('[data-dg]:checked')].map(c => c.dataset.dg); return o; };
   m.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { const o = ks(); if (c.dataset.k !== 'view' && c.checked) m.querySelector('[data-k=view]').checked = true; if (c.dataset.k === 'view' && !c.checked) m.querySelectorAll('[data-k]').forEach(x => x.checked = false); });
   m.querySelector('#ds').onclick = e => busy(e.target, async () => { const r = await dpApi('drvPermsSave', { username: u.username, perms: ks() }); toast('تم حفظ الصلاحيات'); m.remove(); done(r); });
   const rb = m.querySelector('#dr'); if (rb) rb.onclick = e => busy(e.target, async () => { const r = await dpApi('drvPermsSave', { username: u.username, reset: true }); toast('رجع للافتراضي'); m.remove(); done(r); });
