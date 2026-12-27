@@ -237,7 +237,7 @@
     h+=table('ot','الرحلات حسب التأخير','مرتبة من الأعلى متوسط تأخير',[['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['مغادرات مسجّلة',r=>r.n,1],['متأخرة',r=>r.late,1],['متوسط التأخير (د)',r=>r.n?Math.round(r.sum/r.n):0,1],
       ['الالتزام',r=>pct(r.n-r.late,r.n),1,r=>pill(pct(r.n-r.late,r.n),80,60)]],Object.values(byTrip).sort((a,b)=>b.late-a.late||(b.n?b.sum/b.n:0)-(a.n?a.sum/a.n:0)),{f:['المتأخرة بس',r=>r.late>0]});
     // التفاصيل
-    h+=table('oi','الأعطال والمشاكل','',[['التاريخ',r=>r.date],['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['المحطة',r=>r.station],['النوع',r=>r.kind],['الوصف',r=>r.note],['الحالة',r=>r.status],['سجّلها',r=>r.by],['الوقت',r=>r.at]],
+    h+=table('oi','الأعطال والمشاكل','',[['التاريخ',r=>r.date],['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['المحطة',r=>r.station],['النوع',r=>r.kind],['الوصف',r=>r.note],['🧭 عداد الكم',r=>r.km?Number(r.km).toLocaleString('en-US'):'',1],['الحالة',r=>r.status],['سجّلها',r=>r.by],['الوقت',r=>r.at]],
       I.slice().sort((a,b)=>(a.date+a.at<b.date+b.at?1:-1)));
     h+=table('otr','بيانات الرحلات (أسباب التأخير والملاحظات)','',[['التاريخ',r=>r.date],['الرحلة',r=>r.trip],['الواجب',r=>r.duty],['سبب التأخير',r=>r.reason||''],['وصف التأخير',r=>r.rdesc||''],['التواصل مع السائق',r=>r.comm||''],
       ['الخروج من الكراج',r=>r.depOut||''],['الدخول للكراج',r=>r.depIn||''],['حالة الحافلة',r=>r.busSt||''],['ملاحظات',r=>r.note||''],['سجّلها',r=>r.by||'']],TR.slice().sort((a,b)=>(a.date+a.trip<b.date+b.trip?-1:1)));
