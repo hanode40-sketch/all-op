@@ -49,7 +49,7 @@
     let how = 'wa'; if (!MOB) { let v = ''; try { v = localStorage.getItem('nwWaHow') || ''; } catch (e) {} how = v === 'web' ? 'web' : 'app'; }
     const t = encodeURIComponent(text || '');
     if (how === 'app') location.href = 'whatsapp://send?phone=' + ph + '&text=' + t;
-    else if (how === 'web') window.open('https://web.whatsapp.com/send?phone=' + ph + '&text=' + t, 'nwWaWeb');
+    else if (how === 'web') window.open('https://web.whatsapp.com/send/?phone=' + ph + '&text=' + t + '&type=phone_number&app_absent=0', 'nwWaWeb');
     else window.open('https://wa.me/' + ph + '?text=' + t, '_blank');
   }
   const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
