@@ -367,6 +367,7 @@
     { ik: 'tasks', g: 1, t: 'tasks',       ic: '✅', ar: 'إدارة المهام',        en: 'Task Management',             url: 'https://op.nwbus.sa/tasks/' },
     { ik: 'trip', g: 1, t: 'trip',        ic: '🚌', ar: 'إدارة الرحلات',       en: 'Trip Management',        url: 'https://op.nwbus.sa/trip/' },
     { ik: 'ops', g: 1, t: 'trip', hash: '#ops', ops: 1, ic: '🛰️', ar: 'مركز التحكم CDC', en: 'Operations Control Center CDC', url: 'https://op.nwbus.sa/trip/#ops' },
+    { ik: 'fleet', g: 1, t: 'trip', hash: '#fleet', fleet: 1, ic: '🚍', ar: 'إدارة الحافلات', en: 'Fleet Management', url: 'https://op.nwbus.sa/trip/#fleet' },
     { ik: 'support', g: 1, t: 'trip', hash: '#support', ic: '🛠️', ar: 'إدارة حافلات الإسناد', en: 'Replacement Bus Management', url: 'https://op.nwbus.sa/trip/#support' },
     { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
       sub: [{ ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
@@ -564,7 +565,7 @@
     document.body.appendChild(nav);
     var here = location.href.split('#')[0].split('?')[0];
     function isOn(it) {
-      if (TOOL) { var hs = location.hash; if (it.hash) return hs === it.hash; return it.t === TOOL && !!it.log === (hs === '#log') && !(it.t === 'trip' && (hs === '#support' || hs === '#ops')); }
+      if (TOOL) { var hs = location.hash; if (it.hash) return hs === it.hash; return it.t === TOOL && !!it.log === (hs === '#log') && !(it.t === 'trip' && (hs === '#support' || hs === '#ops' || hs === '#fleet')); }
       if (it.adm) return /\/settings\.html$/.test(here);
       if (it.ext) return here.indexOf(it.url) === 0;
       if (!it.t) return /\/all-op\/(index\.html)?$/.test(here);
@@ -584,7 +585,8 @@
       var lastG = -1;
       SIDE_ITEMS.forEach(function (it) {
         if (it.t && !can(user, it.t)) return;
-        if (it.ops && !(isMgrU(user) || user.r === 'غرفة العمليات' || ((user.t || []).indexOf('ops') > -1))) return;   // مركز التحكم CDC: المدير ومن عنده الصلاحية
+        if (it.ops && !(isMgrU(user) || user.r === 'غرفة العمليات' || ((user.t || []).indexOf('ops') > -1))) return;
+        if (it.fleet && !(isMgrU(user) || ((user.t || []).indexOf('fleet') > -1) || (user.lv && user.lv.fleet))) return;   // إدارة الحافلات: المدير ومن له صلاحية «إدارة الحافلات»   // مركز التحكم CDC: المدير ومن عنده الصلاحية
         if (it.noR && it.noR.indexOf(user.r) > -1) return;   // مخفي عن وظائف معيّنة (مثلاً المخالفات المرورية عن مركز التحكم CDC)
         if (it.adm && user.r !== 'مدير' && user.r !== 'مدير تنفيذي') return;
         if (it.g !== lastG && SIDE_GROUPS[it.g]) h += '<div class="nws-g">' + SIDE_GROUPS[it.g][en ? 1 : 0] + '</div>';
