@@ -1016,11 +1016,12 @@
   // اختيار الوردية في شاشة الدخول: تبدأ فاضية والموظف لازم يختار ورديته بنفسه (لو فيه وردية وحدة بس تنختار تلقائياً)
   function attShiftSel(en) {
     var c = api.att || {}, L = c.shifts && c.shifts.length ? c.shifts : ATT_SH_DEF;
-    attShow.sid = L.length === 1 ? L[0].id : '';
+    var keep = ''; try { var k0 = JSON.parse(sessionStorage.getItem('nwattSid') || 'null'); if (k0 && Date.now() - k0.t < 30 * 60e3 && L.some(function (s) { return s.id === k0.id; })) keep = k0.id; } catch (e) {}
+    attShow.sid = L.length === 1 ? L[0].id : keep;   // الوردية اللي اختارها تبقى لو انعادت تحميل الصفحة (بعض الجوالات تقفل الصفحة لما تفتح الكاميرا)
     if (L.length < 2) return '';
     return '<label class="nwatt-lb">' + (en ? 'Your shift' : 'ورديتك') + ' <span style="color:#dc2626">*</span></label><select class="nwatt-in" data-sh style="margin-bottom:12px">' +
-      '<option value="" selected>' + (en ? '— Choose your shift —' : '— اختر ورديتك —') + '</option>' +
-      L.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (' + esc(s.start) + ' – ' + esc(s.end) + ')</option>'; }).join('') + '</select>';
+      '<option value=""' + (keep ? '' : ' selected') + '>' + (en ? '— Choose your shift —' : '— اختر ورديتك —') + '</option>' +
+      L.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === keep ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.start) + ' – ' + esc(s.end) + ')</option>'; }).join('') + '</select>';
   }
   function attHide() { if (ATT_BOX) { ATT_BOX.remove(); ATT_BOX = null; document.documentElement.style.overflow = ''; } }
   function attShow(type) {
@@ -1049,13 +1050,16 @@
     var q = function (s) { return b.querySelector(s); }, inp = q('input[type=file]'), img = q('.nwatt-img'), shot = null;
     var oSel = q('[data-osh]'); if (oSel) oSel.onchange = function () { var cur = (((api.att || {}).shifts || []).filter(function (s) { return s.name === (api.att || {}).shiftName; })[0] || {}).id;
       attShow.osid = oSel.value && oSel.value !== cur ? oSel.value : ''; q('[data-rsbox]').innerHTML = attNeedReason(out, en); };
-    var shSel = q('[data-sh]'); if (shSel) shSel.onchange = function () { attShow.sid = shSel.value; shSel.style.borderColor = ''; err(''); q('[data-rsbox]').innerHTML = attNeedReason(out, en); };
+    var shSel = q('[data-sh]'); if (shSel) shSel.onchange = function () { attShow.sid = shSel.value; try { sessionStorage.setItem('nwattSid', JSON.stringify({ id: shSel.value, t: Date.now() })); } catch (e) {} shSel.style.borderColor = ''; err(''); q('[data-rsbox]').innerHTML = attNeedReason(out, en); };
     function err(m) { var e = q('.nwatt-err'); e.innerHTML = m || ''; e.style.display = m ? 'block' : 'none'; }
     b.addEventListener('click', function (e) {
       var t = e.target.closest('[data-a]'); if (!t) return; var a = t.getAttribute('data-a');
       // لازم يختار ورديته قبل التصوير / الإرسال
       if ((a === 'cam' || a === 'chk' || a === 'send') && !out && q('[data-sh]') && !attShow.sid) { err(en ? 'Choose your shift first' : 'اختر ورديتك أول'); var ss = q('[data-sh]'); ss.focus(); ss.style.borderColor = '#dc2626'; return; }
-      if (a === 'cam') { err(''); inp.value = ''; inp.click(); }
+      if (a === 'cam') { err(''); inp.value = '';
+        // الكاميرا داخل الصفحة نفسها (بدل تطبيق الكاميرا) — لأن بعض جوالات أندرويد تقفل الصفحة وتعيد تحميلها لما يفتح تطبيق الكاميرا فتضيع الصورة
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) attLiveCam(en).then(function (d) { if (d) setShot(d, 0); }).catch(function () { inp.click(); });
+        else inp.click(); }
       else if (a === 'x') attHide();
       else if (a === 'so') { if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); }
       else if (a === 'peek') attPeekAsk(b, en);
@@ -1070,12 +1074,12 @@
       im.onload = function () {
         var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas');
         c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        shot = { img: c.toDataURL('image/jpeg', 0.72), age: Math.max(0, age), t0: Date.now() }; URL.revokeObjectURL(u);
-        img.src = shot.img; img.style.display = 'block'; q('[data-a=cam]').textContent = T.again; q('[data-a=send]').style.display = 'block';
+        URL.revokeObjectURL(u); setShot(c.toDataURL('image/jpeg', 0.72), Math.max(0, age));
       };
       im.onerror = function () { err(en ? 'Could not read the photo — try again.' : 'تعذّر قراءة الصورة — جرّب مرة ثانية.'); };
       im.src = u;
     };
+    function setShot(d, age) { shot = { img: d, age: age || 0, t0: Date.now() }; img.src = d; img.style.display = 'block'; q('[data-a=cam]').textContent = T.again; q('[data-a=send]').style.display = 'block'; }
     function attSend(btn) {
       if (!shot) return; var rs = attReasonGet(b, en); if (rs.err) { err(rs.err); return; }
       btn.disabled = true; btn.textContent = en ? 'Sending...' : 'جاري الإرسال...'; err('');
@@ -1088,6 +1092,27 @@
         err(e === 'OLD_PHOTO' ? (en ? 'Photo too old — retake it.' : 'الصورة قديمة — صوّر من جديد.') : e === 'NO_PHOTO' ? (en ? 'Photo not clear — retake it.' : 'الصورة ما وصلت كاملة — صوّر من جديد.') : (en ? 'Could not send: ' : 'تعذّر الإرسال: ') + esc(e || (en ? 'connection' : 'تأكد من النت')) + (j && j.msg ? ' — ' + esc(j.msg) : ''));
       }).catch(function () { btn.disabled = false; btn.textContent = T.send; err(en ? 'No connection — try again.' : 'النت ضعيف — جرّب مرة ثانية.'); });
     }
+  }
+  /* 📷 كاميرا مباشرة داخل الصفحة: معاينة + زر «التقاط» — ترجع الصورة (JPEG حتى 1280px) أو null لو ألغى.
+     لو المتصفح رفض الكاميرا (صلاحية/قديم) ترفض الـPromise ونرجع لتطبيق الكاميرا العادي */
+  function attLiveCam(en) {
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(function (stream) {
+      return new Promise(function (done) {
+        var w = el('div'); w.setAttribute('style', 'position:fixed;inset:0;z-index:2147483600;background:#000;display:flex;flex-direction:column');
+        w.innerHTML = '<video playsinline autoplay muted style="flex:1;width:100%;min-height:0;object-fit:contain;background:#000"></video>' +
+          '<div style="display:flex;gap:12px;justify-content:center;align-items:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:#000">' +
+          '<button data-c="x" style="font:700 16px Tahoma,Arial,sans-serif;padding:14px 18px;border-radius:12px;border:0;background:#334155;color:#fff">' + (en ? 'Cancel' : 'إلغاء') + '</button>' +
+          '<button data-c="go" style="font:800 18px Tahoma,Arial,sans-serif;padding:16px 28px;border-radius:999px;border:4px solid #fff;background:#16a34a;color:#fff">📸 ' + (en ? 'Capture' : 'التقاط') + '</button></div>' +
+          '<div style="position:absolute;top:12px;left:0;right:0;text-align:center;color:#fff;font:700 14px Tahoma,Arial,sans-serif;text-shadow:0 1px 4px #000">' + (en ? 'Point at the device screen (time + Check-In)' : 'وجّه الكاميرا على شاشة جهاز البصمة (الوقت + Check-In)') + '</div>';
+        document.body.appendChild(w); var v = w.querySelector('video'); v.srcObject = stream;
+        var end = function (d) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} w.remove(); done(d); };
+        w.querySelector('[data-c=x]').onclick = function () { end(null); };
+        w.querySelector('[data-c=go]').onclick = function () {
+          var W = v.videoWidth, H = v.videoHeight; if (!W || !H) return;
+          var k = Math.min(1, 1280 / Math.max(W, H)), c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); end(c.toDataURL('image/jpeg', 0.72)); };
+      });
+    });
   }
   // تأكيد «دخول للمراجعة»: تنبيه واضح إنه ما ينحسب مداوم
   function attPeekAsk(b, en) {
