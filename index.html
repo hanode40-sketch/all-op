@@ -82,6 +82,7 @@
   a.card[data-tool="shift"]{--acc:#d97706} a.card[data-tool="tasks"]{--acc:#16a34a} a.card[data-tool="trip"]{--acc:#0d9488} a.card[data-tool="drivers"]{--acc:#0369a1} a.card[data-tool="housing"]{--acc:#7c3aed}
   a.card[data-tool="violation"]{--acc:#dc2626} a.card[data-tool="accident"]{--acc:#ea580c} a.card[data-tool="evaluation"]{--acc:#ca8a04}
   a.card[data-tool="performance"]{--acc:#7c3aed} a.card[data-tool="stats"]{--acc:#0284c7} a.card[data-tool="kpi"]{--acc:#db2777} a.card[data-tool="review"]{--acc:#0f766e}
+  a.card[data-tool="staff"]{--acc:#7c3aed} a.card[data-tool="reports"]{--acc:#db2777} a.card[data-ic="fines"]{--acc:#dc2626} a.card[data-ic="attendance"]{--acc:#6d28d9}
   .icon .nwi { color: var(--acc); }
   @supports (background: color-mix(in srgb, red 10%, white)) {
     .icon { background: color-mix(in srgb, var(--acc) 11%, var(--nw-card)) !important; }
@@ -111,13 +112,23 @@
   .lang-bar { flex-wrap: wrap; min-width: 0; max-width: 100%; }
   @media (max-width: 560px) { #set-btn span { display: none; } #set-btn { padding-inline: 11px; } #nw-user-slot { min-width: 0; max-width: 100%; } }
 
+  .card-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  a.card { min-height: 84px; }
   @media (max-width: 1180px) { .cards { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 640px) {
     body { padding: 12px 12px 30px; }
     .top { flex-wrap: wrap; } .logo-wrap img { height: 40px; } h1 { font-size: 17px; } .brand-s { display: none; }
     .hero { grid-template-columns: 1fr; padding: 18px; gap: 14px; } .hello { font-size: 22px; }
-    .cards { grid-template-columns: 1fr; gap: 10px; } a.card { padding: 13px 14px; }
+    /* الجوال: مربعات بعمودين (أيقونة فوق + الاسم) بدل قائمة طويلة */
+    .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+    a.card { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 13px 13px; min-height: 0; }
+    a.card .icon { width: 42px; height: 42px; border-radius: 12px; }
+    a.card .card-title { font-size: 14.5px; line-height: 1.35; margin: 0 0 3px; }
+    a.card .card-sub { font-size: 11.5px; -webkit-line-clamp: 2; }
+    a.card .arrow, a.card .open { display: none !important; }
+    a.card.csx { grid-column: 1 / -1; }
+    .grp-t { margin-top: 18px; }
     .att { grid-template-columns: 1fr 1fr; } .att a { flex-wrap: wrap; gap: 4px 10px; padding: 10px 12px; } .att em { display: none; } .att b { font-size: 22px; }
   }
   @media (min-width: 1100px) { body { padding-top: 22px; } }
@@ -191,7 +202,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-shift">🔄</div>
       <div class="card-text">
         <p class="card-title" data-ar="تسليم واستلام الوردية" data-en="Shift Handover">تسليم واستلام الوردية</p>
-        <p class="card-sub" data-ar="تسليم الأجهزة والباصات للوردية القادمة" data-en="Hand over devices and buses to the next shift">تسليم الأجهزة والباصات للوردية القادمة</p>
+        <p class="card-sub" data-ar="تسليم الأجهزة والباصات للوردية الجاية" data-en="Hand over to the next shift">تسليم الأجهزة والباصات للوردية الجاية</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -200,7 +211,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-task">📋</div>
       <div class="card-text">
         <p class="card-title" data-ar="إدارة المهام" data-en="Task Management">إدارة المهام</p>
-        <p class="card-sub" data-ar="مهامك اليومية وقائمة الوردية ومتابعة التكليفات" data-en="Your daily tasks, shift checklist and assignments">مهامك اليومية وقائمة الوردية ومتابعة التكليفات</p>
+        <p class="card-sub" data-ar="مهام اليوم وقائمة الوردية" data-en="Daily tasks and shift checklist">مهام اليوم وقائمة الوردية</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -209,7 +220,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-trip">🚌</div>
       <div class="card-text">
         <p class="card-title" data-ar="إدارة الرحلات" data-en="Trip Management">إدارة الرحلات</p>
-        <p class="card-sub" data-ar="إرسال تفاصيل الرحلة للسائق عبر واتساب" data-en="Send trip details to the driver via WhatsApp">إرسال تفاصيل الرحلة للسائق عبر واتساب</p>
+        <p class="card-sub" data-ar="لوحة الترحيل وإرسال الرحلة للكابتن" data-en="Dispatch board and trip sending">لوحة الترحيل وإرسال الرحلة للكابتن</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -218,7 +229,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-trip">🛰️</div>
       <div class="card-text">
         <p class="card-title" data-ar="مركز التحكم CDC" data-en="Operations Control Center CDC">مركز التحكم CDC</p>
-        <p class="card-sub" data-ar="متابعة الرحلات لحظياً وتسجيل المحطات والأعطال وأسباب التأخير" data-en="Live trip tracking, stops, issues and delay reasons">متابعة الرحلات لحظياً وتسجيل المحطات والأعطال وأسباب التأخير</p>
+        <p class="card-sub" data-ar="متابعة الرحلات والمحطات لحظياً" data-en="Live trip and stop tracking">متابعة الرحلات والمحطات لحظياً</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -227,7 +238,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-trip">🚍</div>
       <div class="card-text">
         <p class="card-title" data-ar="إدارة الحافلات" data-en="Fleet Management">إدارة الحافلات</p>
-        <p class="card-sub" data-ar="حالة الحافلات وتوازن الكراجات والحافلة المقترحة والتحليل" data-en="Bus status, depot balance, suggested buses and analysis">حالة الحافلات وتوازن الكراجات والحافلة المقترحة والتحليل</p>
+        <p class="card-sub" data-ar="حالة الحافلات وتوازن الكراجات" data-en="Bus status and depot balance">حالة الحافلات وتوازن الكراجات</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -236,7 +247,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-trip">🛠️</div>
       <div class="card-text">
         <p class="card-title" data-ar="إدارة حافلات الإسناد" data-en="Replacement Bus Management">إدارة حافلات الإسناد</p>
-        <p class="card-sub" data-ar="فتح بلاغ تعطّل حافلة ومتابعة البلاغات وسجلها لكل كراج" data-en="Report a bus breakdown, follow open reports and the log per depot">فتح بلاغ تعطّل حافلة ومتابعة البلاغات وسجلها لكل كراج</p>
+        <p class="card-sub" data-ar="بلاغات الأعطال وحافلات البديل" data-en="Breakdowns and replacement buses">بلاغات الأعطال وحافلات البديل</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -245,7 +256,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-drv">👨‍✈️</div>
       <div class="card-text">
         <p class="card-title" data-ar="السائقين" data-en="Drivers">السائقين</p>
-        <p class="card-sub" data-ar="حالات السائقين والإجازات والاستعداد لكل كراج" data-en="Driver statuses, leaves and standby for each depot">حالات السائقين والإجازات والاستعداد لكل كراج</p>
+        <p class="card-sub" data-ar="الحالات والإجازات والاستعداد" data-en="Status, leave and standby">الحالات والإجازات والاستعداد</p>
         <div class="card-subs">
           <span class="csub" data-go="drivers.html" data-ar="👨‍✈️ إدارة السائقين" data-en="👨‍✈️ Drivers Management">👨‍✈️ إدارة السائقين</span>
           <span class="csub" data-go="drivers.html#lv" data-ar="🌴 الإجازات والاستعداد" data-en="🌴 Leaves &amp; Standby">🌴 الإجازات والاستعداد</span>
@@ -260,7 +271,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-drv">🏠</div>
       <div class="card-text">
         <p class="card-title" data-ar="إدارة سكن السائقين" data-en="Driver Accommodation Management">إدارة سكن السائقين</p>
-        <p class="card-sub" data-ar="غرف كل كراج والتسكين والنقل والإخلاء" data-en="Depot rooms, assigning, moving and vacating drivers">غرف كل كراج والتسكين والنقل والإخلاء</p>
+        <p class="card-sub" data-ar="الغرف والتسكين والإخلاء" data-en="Rooms, assigning and vacating">الغرف والتسكين والإخلاء</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -274,16 +285,16 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-viol">📝</div>
       <div class="card-text">
         <p class="card-title" data-ar="محضر مخالفة إدارية" data-en="Administrative Violation Report">محضر مخالفة إدارية</p>
-        <p class="card-sub" data-ar="تسجيل مخالفة أو عدم اتباع التعليمات للسائق" data-en="Record a driver violation or non-compliance">تسجيل مخالفة أو عدم اتباع التعليمات للسائق</p>
+        <p class="card-sub" data-ar="مخالفة أو عدم اتباع التعليمات" data-en="Driver non-compliance report">مخالفة أو عدم اتباع التعليمات</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
     </a>
-    <a class="card" href="https://op.nwbus.sa/fines/" data-hide-roles="غرفة العمليات">
+    <a class="card" href="https://op.nwbus.sa/fines/" data-ic="fines" data-hide-roles="غرفة العمليات">
       <div class="icon icon-viol">🚦</div>
       <div class="card-text">
         <p class="card-title" data-ar="إدارة المخالفات المرورية" data-en="Traffic Violation Management">إدارة المخالفات المرورية</p>
-        <p class="card-sub" data-ar="استيراد المخالفات والتبصيم والإرسال للسائق عبر واتساب" data-en="Import violations, fingerprint and send to drivers via WhatsApp">استيراد المخالفات والتبصيم والإرسال للسائق عبر واتساب</p>
+        <p class="card-sub" data-ar="الاستيراد والتبصيم والإرسال" data-en="Import, sign and send">الاستيراد والتبصيم والإرسال</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -292,7 +303,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-acc">🚨</div>
       <div class="card-text">
         <p class="card-title" data-ar="تقرير حادث" data-en="Accident Report">تقرير حادث</p>
-        <p class="card-sub" data-ar="تسجيل حادث حافلة وإرساله PDF عبر واتساب" data-en="Record a bus accident and send it as a PDF via WhatsApp">تسجيل حادث حافلة وإرساله PDF عبر واتساب</p>
+        <p class="card-sub" data-ar="تسجيل الحادث وإرساله PDF" data-en="Record and send as PDF">تسجيل الحادث وإرساله PDF</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -301,7 +312,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-eval">📋</div>
       <div class="card-text">
         <p class="card-title" data-ar="تقييم أداء السائقين" data-en="Driver Performance Evaluation">تقييم أداء السائقين</p>
-        <p class="card-sub" data-ar="تعبئة تقييم يومي للسائق" data-en="Fill in a daily driver evaluation">تعبئة تقييم يومي للسائق</p>
+        <p class="card-sub" data-ar="تقييم يومي للكابتن" data-en="Daily driver evaluation">تقييم يومي للكابتن</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -315,16 +326,16 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-perf">🧑‍💼</div>
       <div class="card-text">
         <p class="card-title" data-ar="تقييم أداء موظفي التشغيل" data-en="Operations Staff Evaluation">تقييم أداء موظفي التشغيل</p>
-        <p class="card-sub" data-ar="الأداء والتقييم الشهري لموظفي التشغيل (للمدير)" data-en="Monthly performance & evaluation of operations staff (managers)">الأداء والتقييم الشهري لموظفي التشغيل (للمدير)</p>
+        <p class="card-sub" data-ar="الأداء والتقييم الشهري" data-en="Monthly performance review">الأداء والتقييم الشهري</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
     </a>
-    <a class="card" href="attendance.html" data-tool="staff">
+    <a class="card" href="attendance.html" data-tool="staff" data-ic="attendance">
       <div class="icon icon-perf">📸</div>
       <div class="card-text">
         <p class="card-title" data-ar="إدارة الحضور والانصراف" data-en="Attendance Management">إدارة الحضور والانصراف</p>
-        <p class="card-sub" data-ar="صور جهاز البصمة لبداية ونهاية الوردية — وتفعيله لكل موظف (للمدير)" data-en="Fingerprint-device photos at start & end of shift — enable per employee (managers)">صور جهاز البصمة لبداية ونهاية الوردية — وتفعيله لكل موظف (للمدير)</p>
+        <p class="card-sub" data-ar="إثبات بداية ونهاية الوردية" data-en="Shift start and end proof">إثبات بداية ونهاية الوردية</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -333,7 +344,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-perf">📊</div>
       <div class="card-text">
         <p class="card-title" data-ar="نشاط الموظفين" data-en="Staff Activity Monitoring">نشاط الموظفين</p>
-        <p class="card-sub" data-ar="متابعة نشاط وإنجاز كل موظف (للمدير والمشرف)" data-en="Track each employee's activity (managers & supervisors)">متابعة نشاط وإنجاز كل موظف (للمدير والمشرف)</p>
+        <p class="card-sub" data-ar="نشاط وإنجاز كل موظف" data-en="Each employee's activity">نشاط وإنجاز كل موظف</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -342,7 +353,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-stats">📈</div>
       <div class="card-text">
         <p class="card-title" data-ar="الإحصائيات التشغيلية" data-en="Operations Statistics">الإحصائيات التشغيلية</p>
-        <p class="card-sub" data-ar="أرقام ورسوم بيانية لكل البرامج والكراجات (للمدير والمشرف)" data-en="Charts and figures across all tools and garages (managers & supervisors)">أرقام ورسوم بيانية لكل البرامج والكراجات (للمدير والمشرف)</p>
+        <p class="card-sub" data-ar="أرقام ورسوم لكل الكراجات" data-en="Figures and charts by depot">أرقام ورسوم لكل الكراجات</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -351,7 +362,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-kpi">📑</div>
       <div class="card-text">
         <p class="card-title" data-ar="التقارير" data-en="Reports">التقارير</p>
-        <p class="card-sub" data-ar="تقارير الإرسال وتسجيلات الكباتن والمخالفات والدوام (للمدراء والإدارة)" data-en="Sending, captain check-ins, violations and attendance reports (managers)">تقارير الإرسال وتسجيلات الكباتن والمخالفات والدوام (للمدراء والإدارة)</p>
+        <p class="card-sub" data-ar="تقارير التشغيل والحافلات والدوام" data-en="Operations, fleet and attendance">تقارير التشغيل والحافلات والدوام</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -360,7 +371,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-kpi">🎯</div>
       <div class="card-text">
         <p class="card-title" data-ar="مؤشرات الأداء التشغيلي" data-en="Operational KPIs">مؤشرات الأداء التشغيلي</p>
-        <p class="card-sub" data-ar="مؤشرات الأداء مقابل الأهداف لكل كراج (للمدير والمشرف)" data-en="Performance against targets for each garage (managers & supervisors)">مؤشرات الأداء مقابل الأهداف لكل كراج (للمدير والمشرف)</p>
+        <p class="card-sub" data-ar="الأداء مقابل الأهداف" data-en="Performance vs targets">الأداء مقابل الأهداف</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -369,7 +380,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="icon icon-kpi">🔎</div>
       <div class="card-text">
         <p class="card-title" data-ar="مراجعة جودة البيانات" data-en="Data Quality Review">مراجعة جودة البيانات</p>
-        <p class="card-sub" data-ar="سجلات كل البرامج في مكان واحد مع كشف النواقص وتصدير Excel" data-en="All programs' records in one place, with missing-data checks and Excel export">سجلات كل البرامج في مكان واحد مع كشف النواقص وتصدير Excel</p>
+        <p class="card-sub" data-ar="كشف النواقص في كل السجلات" data-en="Find gaps across all records">كشف النواقص في كل السجلات</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -478,10 +489,10 @@ a.card.csx .arrow{transform:rotate(-90deg)}
     $('sc-foot').innerHTML='<span>'+rng+'</span><span>'+lt+'</span>';
   }
   /* أيقونات احترافية بدل الإيموجي */
-  var IK={shift:'shift',tasks:'tasks',trip:'trip',drivers:'drivers',housing:'housing',violation:'violation',accident:'accident',evaluation:'evaluation',performance:'performance',stats:'stats',kpi:'kpi',review:'review'};
+  var IK={staff:'staff',reports:'reports',shift:'shift',tasks:'tasks',trip:'trip',drivers:'drivers',housing:'housing',violation:'violation',accident:'accident',evaluation:'evaluation',performance:'performance',stats:'stats',kpi:'kpi',review:'review'};
   function icons(){
     if(!window.NWIcon) return;
-    document.querySelectorAll('a.card[data-tool]').forEach(function(a){ var k=a.dataset.ic||IK[a.dataset.tool], ic=a.querySelector('.icon'); if(k&&ic&&!ic.querySelector('svg')) ic.innerHTML=NWIcon(k,24); });
+    document.querySelectorAll('a.card[data-tool],a.card[data-ic]').forEach(function(a){ var k=a.dataset.ic||IK[a.dataset.tool], ic=a.querySelector('.icon'); if(k&&ic&&!ic.querySelector('svg')) ic.innerHTML=NWIcon(k,24); });
   }
   function groups(){
     document.querySelectorAll('.grp').forEach(function(g){
