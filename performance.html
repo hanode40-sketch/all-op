@@ -144,7 +144,7 @@
   /* ====== اللغة: تتبع اختيار الصفحة الرئيسية (hubLang) ====== */
   let LANG = (() => { try { return localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
   const I18N = {
-    ar: { pageTitle:'نشاط الموظفين · منصة إدارة العمليات', title:'نشاط الموظفين', subtitle:'Staff Activity Monitoring', back:'← منصة إدارة العمليات',
+    ar: { pageTitle:'نشاط الموظفين · منصة إدارة العمليات', title:'نشاط الموظفين', subtitle:'نورث ويست باص · منصة إدارة العمليات', back:'← منصة إدارة العمليات',
       lMonth:'الشهر', lUser:'الموظف', lTool:'البرنامج', allUsers:'كل الموظفين', allTools:'كل البرامج', allMonths:'كل الأشهر', refresh:'↻ تحديث', export:'تصدير',
       kOps:'إجمالي العمليات', kUsers:'موظف نشط', kLogins:'مرات الدخول', kFail:'محاولات دخول فاشلة',
       rankTitle:'ترتيب الموظفين', rankHint:'اضغط على الموظف لعرض نشاطه', actTitle:'آخر النشاطات', loading:'جاري التحميل...',
@@ -152,7 +152,7 @@
       noData:'لا توجد بيانات لهذه الفترة', hEmp:'الموظف', hLast:'آخر نشاط', last150:'(آخر 150)', noAct:'لا توجد نشاطات',
       hTime:'الوقت', hOp:'العملية', hRef:'المرجع', hDetails:'تفاصيل',
       csvHead:['الوقت','اسم المستخدم','الاسم','البرنامج','العملية','المرجع','تفاصيل'], csvName:'أداء_الموظفين' },
-    en: { pageTitle:'Staff Activity Monitoring · Operations Management Platform', title:'Staff Activity Monitoring', subtitle:'نشاط الموظفين', back:'← Operations Management Platform',
+    en: { pageTitle:'Staff Activity Monitoring · Operations Management Platform', title:'Staff Activity Monitoring', subtitle:'Northwest Bus · Operations Management Platform', back:'← Operations Management Platform',
       lMonth:'Month', lUser:'Employee', lTool:'Tool', allUsers:'All employees', allTools:'All tools', allMonths:'All months', refresh:'↻ Refresh', export:'Export',
       kOps:'Total operations', kUsers:'Active employees', kLogins:'Logins', kFail:'Failed login attempts',
       rankTitle:'Employee ranking', rankHint:'Tap an employee to view their activity', actTitle:'Recent activity', loading:'Loading...',

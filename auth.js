@@ -1252,7 +1252,7 @@
       var en = false; try { en = localStorage.getItem('hubLang') === 'en'; } catch (e) {}
       h.setAttribute('dir', en ? 'ltr' : 'rtl');
       h.innerHTML = '<div class="nwbrand"><img class="nwlogo" src="' + HOME_URL + 'logo.png?v=1" alt="Northwest Bus"><div style="min-width:0"><h1>' + esc(en ? it.en : it.ar) +
-        '</h1><small>Northwest Bus · ' + esc(en ? it.ar : it.en) + '</small></div></div>' +
+        '</h1><small>' + (en ? 'Northwest Bus · Operations Management Platform' : 'نورث ويست باص · منصة إدارة العمليات') + '</small></div></div>' +
         '<a class="nwh-back" href="' + HOME_URL + '">' + (en ? '← Operations Management Platform' : '← منصة إدارة العمليات') + '</a>';
       if (UM && root.classList.contains('nws-um')) h.appendChild(UM);
     }

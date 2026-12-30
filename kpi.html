@@ -182,7 +182,7 @@ const KPIS = [
 
 let LANG = (() => { try { return localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
 const I18N = {
-  ar: { title:'مؤشرات الأداء التشغيلي', subtitle:'Operational KPIs', back:'← منصة إدارة العمليات', lMonth:'الشهر', lGarage:'الكراج', allGarages:'كل الكراجات',
+  ar: { title:'مؤشرات الأداء التشغيلي', subtitle:'نورث ويست باص · منصة إدارة العمليات', back:'← منصة إدارة العمليات', lMonth:'الشهر', lGarage:'الكراج', allGarages:'كل الكراجات',
     targets:'⚙️ الأهداف', refresh:'↻ تحديث', print:'طباعة / PDF', loading:'جاري التحميل...', secKpi:'المؤشرات', tapHint:'— اضغط على أي مؤشر لعرض التفاصيل',
     secGarage:'بطاقة أداء الكراجات', garTitle:'كل مؤشر لكل كراج — اضغط على أي خانة لعرض التفاصيل',
     note:'الأرقام تنحسب تلقائياً من عمليات البرامج (تسليم الوردية، المهام، مسار الرحلة، الحوادث، المخالفات، التقييم). الخط الصغير الرمادي في الشريط = الهدف. والرسم الصغير = آخر ٦ أشهر.',
@@ -194,7 +194,7 @@ const I18N = {
     eNet:'تعذّر الاتصال — تأكد من الإنترنت', eAuth:'انتهت مدة الدخول — سجّل دخول ثم اضغط تحديث', eForbidden:'هذه الصفحة للمدير والمشرف فقط', eErr:'خطأ: ',
     missDays:'أيام بدون تسجيل', pendShift:'ورديات مسلّمة لم يتأكد استلامها', pendTask:'مهام مكلّفة لم تُنجز', slow:'الأبطأ', noMatch:'لا يوجد ربط بالمرجع بين العمليتين — المؤشر يحتاج نفس المرجع في التسليم والاستلام',
     inactive:'موظفين بدون أي عملية', detailSub:(n,d)=>`${n} من ${d}`, days:'يوم', mins:'دقيقة', hours:'ساعة' },
-  en: { title:'Operational KPIs', subtitle:'مؤشرات الأداء التشغيلي', back:'← Operations Management Platform', lMonth:'Month', lGarage:'Garage', allGarages:'All garages',
+  en: { title:'Operational KPIs', subtitle:'Northwest Bus · Operations Management Platform', back:'← Operations Management Platform', lMonth:'Month', lGarage:'Garage', allGarages:'All garages',
     targets:'⚙️ Targets', refresh:'↻ Refresh', print:'Print / PDF', loading:'Loading...', secKpi:'Indicators', tapHint:'— tap any indicator for details',
     secGarage:'Garage scorecard', garTitle:'Every KPI per garage — tap any cell for details',
     note:'Figures are calculated automatically from tool operations (shift handover, tasks, trip route, accidents, violations, evaluations). The small grey line on each bar is the target; the mini chart shows the last 6 months.',

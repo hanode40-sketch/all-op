@@ -192,7 +192,7 @@
   /* ====== اللغة: تتبع اختيار الصفحة الرئيسية ====== */
   let LANG = (() => { try { return localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
   const I18N = {
-    ar: { pageTitle:'الإحصائيات التشغيلية · منصة إدارة العمليات', title:'الإحصائيات التشغيلية', subtitle:'Operations Statistics', back:'← منصة إدارة العمليات',
+    ar: { pageTitle:'الإحصائيات التشغيلية · منصة إدارة العمليات', title:'الإحصائيات التشغيلية', subtitle:'نورث ويست باص · منصة إدارة العمليات', back:'← منصة إدارة العمليات',
       lMonth:'الفترة', lGarage:'الكراج', lTool:'البرنامج', allGarages:'كل الكراجات', allTools:'كل البرامج', allMonths:'كل الفترات',
       refresh:'↻ تحديث', export:'Excel', print:'طباعة / PDF', loading:'جاري التحميل...', secSummary:'الملخص', secOps:'مؤشرات التشغيل',
       kTotal:'إجمالي العمليات', kAvg:'متوسط يومي', kUsers:'موظف نشط', kPeak:'أكثر يوم عمل', perDay:'عملية / يوم', ofUsers:'من أصل', ops:'عملية',
@@ -214,7 +214,7 @@
       iIdle:(n)=>`<b>${n}</b> موظف ما سجّل أي عملية في هذه الفترة.`,
       iNone:'لا توجد ملاحظات لهذه الفترة.',
       csvName:'إحصائيات_العمل', clickHint:'👆 اضغط على أي مؤشر أو عمود أو صف لعرض التفاصيل', generated:'آخر تحديث: ' },
-    en: { pageTitle:'Operations Statistics · Operations Management Platform', title:'Operations Statistics', subtitle:'الإحصائيات التشغيلية', back:'← Operations Management Platform',
+    en: { pageTitle:'Operations Statistics · Operations Management Platform', title:'Operations Statistics', subtitle:'Northwest Bus · Operations Management Platform', back:'← Operations Management Platform',
       lMonth:'Period', lGarage:'Garage', lTool:'Tool', allGarages:'All garages', allTools:'All tools', allMonths:'All periods',
       refresh:'↻ Refresh', export:'Excel', print:'Print / PDF', loading:'Loading...', secSummary:'Summary', secOps:'Operations indicators',
       kTotal:'Total operations', kAvg:'Daily average', kUsers:'Active employees', kPeak:'Busiest day', perDay:'ops / day', ofUsers:'of', ops:'ops',
