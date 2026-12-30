@@ -156,6 +156,38 @@ a.card.csx .arrow{transform:rotate(-90deg)}
 @media (min-width:1100px){ a.card[data-tool=drivers] .card-subs{display:none!important} }
 .csub{font-size:14px;font-weight:700;padding:10px 12px;border-radius:10px;background:var(--nw-soft,#eef2f8);color:var(--nw-ink,#0f1e3d);border:1px solid var(--nw-line,#e2e8f0);cursor:pointer;white-space:nowrap}
 .csub:hover{border-color:#f28c28;color:#c2410c}
+
+/* ===== 📊 وضع التشغيل الحين (فوق البرامج) ===== */
+.hero{min-height:0;padding:16px 22px}.hero .hello{font-size:24px}
+.snap{margin-bottom:16px}.snap[hidden]{display:none}
+.snap-bar{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 16px;margin-bottom:12px;background:var(--sb);color:var(--sf);border:1px solid var(--sl)}
+.snap-bar .sb-i{font-size:24px;line-height:1}.snap-bar .sb-t{flex:1;min-width:0}.snap-bar b{display:block;font-size:17px;font-weight:800}.snap-bar small{display:block;font-size:13px;margin-top:2px;line-height:1.5}
+.snap-bar .sb-u{font-size:12px;opacity:.85;white-space:nowrap;text-align:end}.snap-bar button{font:inherit;font-size:12px;font-weight:700;border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:3px 10px;cursor:pointer;margin-top:4px}
+.lv-r{--sb:#fee2e2;--sf:#991b1b;--sl:#fecaca}.lv-y{--sb:#fef3c7;--sf:#92400e;--sl:#fde68a}.lv-g{--sb:#dcfce7;--sf:#166534;--sl:#bbf7d0}.lv-n{--sb:var(--nw-card);--sf:var(--nw-muted);--sl:var(--nw-line)}
+html[data-theme="dark"] .lv-r{--sb:#3b1518;--sf:#fca5a5;--sl:#5c1d22}html[data-theme="dark"] .lv-y{--sb:#36290c;--sf:#fcd34d;--sl:#5a4310}html[data-theme="dark"] .lv-g{--sb:#0f2e1c;--sf:#86efac;--sl:#1b4a2e}
+.snap-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}
+a.sk{display:block;background:var(--nw-card);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--nw-ink);box-shadow:var(--nw-shadow);border:1px solid transparent;border-top:4px solid var(--c,#94a3b8);transition:transform .15s}
+a.sk:hover{transform:translateY(-2px);border-color:var(--nw-line)}
+.sk-h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--nw-muted)}.sk-h svg{width:17px;height:17px}
+.sk-v{font-size:28px;font-weight:900;margin:4px 0 2px;font-variant-numeric:tabular-nums;color:var(--v,inherit)}.sk-v small{font-size:13px;font-weight:700;color:var(--nw-muted);margin-inline-start:4px}
+.sk-l{font-size:12.5px;color:var(--nw-muted);line-height:1.6}.sk-l b{color:var(--nw-ink)}.sk-l .r{color:#dc2626;font-weight:800}.sk-l .y{color:#b45309;font-weight:800}.sk-l .g{color:#16a34a;font-weight:800}
+html[data-theme="dark"] .sk-l .r{color:#f87171}html[data-theme="dark"] .sk-l .y{color:#fbbf24}html[data-theme="dark"] .sk-l .g{color:#4ade80}
+.snap-2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+.sp{background:var(--nw-card);border-radius:14px;padding:12px 14px;box-shadow:var(--nw-shadow)}.sp h3{margin:0 0 8px;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}.sp h3 a{font-size:12px;color:var(--nw-muted);text-decoration:none;font-weight:700}
+.al{display:flex;align-items:center;gap:10px;padding:8px 4px;border-top:1px solid var(--nw-line);text-decoration:none;color:var(--nw-ink);font-size:13.5px}.al:first-of-type{border-top:0}
+.al i{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:var(--c)}.al span{flex:1;min-width:0}.al em{font-style:normal;color:var(--nw-muted);font-size:12px}.al:hover{background:var(--nw-soft,#eef2f8);border-radius:8px}
+.al-ok{color:#16a34a;font-weight:700;font-size:14px;padding:10px 4px}
+.gt{width:100%;border-collapse:collapse;font-size:13.5px}.gt th{text-align:start;font-size:12px;color:var(--nw-muted);font-weight:700;padding:4px}.gt td{padding:7px 4px;border-top:1px solid var(--nw-line)}.gt td:first-child{font-weight:800}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;background:var(--c)}
+.allp{margin-top:6px}.allp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;color:var(--nw-ink);background:var(--nw-card);border-radius:14px;padding:13px 16px;box-shadow:var(--nw-shadow)}
+.allp>summary::-webkit-details-marker{display:none}.allp>summary::after{content:"▾";margin-inline-start:auto;transition:transform .2s;color:var(--nw-muted)}.allp[open]>summary::after{transform:rotate(180deg)}.allp[open]>summary{margin-bottom:14px}
+.allp>summary small{font-weight:700;color:var(--nw-muted);font-size:12.5px}
+.sk-sk{background:var(--nw-card);border-radius:14px;height:112px;box-shadow:var(--nw-shadow);opacity:.6}
+@media (min-width:1300px){.snap-k{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:641px) and (max-width:1299px){.snap-k{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.snap-2{grid-template-columns:1fr}}
+@media (max-width:640px){body.has-snap .hero{padding:12px 14px;gap:0}body.has-snap .hero .shift-card,body.has-snap .hello-s .chip{display:none}body.has-snap .hello-s{margin-top:4px;font-size:12.5px}}
+@media (max-width:640px){.snap-k{grid-template-columns:1fr 1fr;gap:10px}a.sk{padding:10px 12px}.sk-v{font-size:24px}.sk-l{font-size:11.5px}.snap-bar{padding:10px 12px}.snap-bar b{font-size:15px}.hero .hello{font-size:20px}}
 </style>
 </head>
 <body>
@@ -189,11 +221,18 @@ a.card.csx .arrow{transform:rotate(-90deg)}
     </div>
   </section>
 
+  <section class="snap" id="snap" hidden aria-live="polite">
+    <div class="snap-bar lv-n" id="snap-bar"><span class="sb-i">⏳</span><span class="sb-t"><b data-ar="جاري تحميل وضع التشغيل..." data-en="Loading operations status...">جاري تحميل وضع التشغيل...</b></span></div>
+    <div class="snap-k" id="snap-k"><div class="sk-sk"></div><div class="sk-sk"></div><div class="sk-sk"></div><div class="sk-sk"></div><div class="sk-sk"></div><div class="sk-sk"></div></div>
+    <div class="snap-2" id="snap-2"></div>
+  </section>
+
   <div class="att" id="nw-att"></div>
   <div id="nw-task-alert"></div>
   <div id="nw-attbar"></div>
   <div id="nw-myperf"></div>
 
+  <details class="allp" id="allp" open><summary><span data-ar="كل البرامج" data-en="All programs">كل البرامج</span><small id="allp-n"></small></summary>
   <main class="groups">
   <section class="grp" data-grp="shift">
     <h2 class="grp-t"><span data-ar="الوردية" data-en="Shift">الوردية</span></h2>
@@ -403,6 +442,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
     </div>
   </section>
   </main>
+  </details>
 
   <div class="install-banner" id="install-banner">
     <p id="install-text" data-ar="ثبّت منصة إدارة العمليات كتطبيق على جوالك لفتحها بضغطة واحدة" data-en="Install Operations Management Platform as an app on your phone for one-tap access">ثبّت منصة إدارة العمليات كتطبيق على جوالك لفتحها بضغطة واحدة</p>
@@ -552,6 +592,7 @@ a.card.csx .arrow{transform:rotate(-90deg)}
 </script>
 <script src="tasks-alert.js"></script>
 <script src="my-perf.js?v=1224r"></script>
+<script src="snap.js?v=1230a"></script>
 <script>/* بطاقة «السائقين»: الأزرار الصغيرة تفتح كل قسم مباشرة (مهمة للجوال لأن القائمة الجانبية تظهر على الكمبيوتر بس) */
 document.addEventListener('click',function(e){ if(!e.target.closest) return;
   var c=e.target.closest('.csub[data-go]'); if(c){ e.preventDefault(); e.stopPropagation(); location.href=c.getAttribute('data-go'); return; }
