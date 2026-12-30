@@ -38,6 +38,7 @@
   var NW_IC = {
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     shift: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    fleet: '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M3 12h13M6 17v2M13 17v2M19 9h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-1M8 4h11a2 2 0 0 1 2 2v1"/>',
     support: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
     ops: '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>',
     tasks: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
@@ -645,6 +646,12 @@
     // إخفاء بطاقات الأدوات غير المسموحة (في الهب): <a data-tool="shift">
     document.querySelectorAll('[data-tool]').forEach(function (n) {
       if (n !== script && !can(user, n.getAttribute('data-tool'))) n.style.display = 'none';
+    });
+    // بطاقات تحتاج صلاحية إضافية: <a data-need="ops"> مركز التحكم · <a data-need="fleet"> إدارة الحافلات (نفس شروط القائمة الجانبية)
+    document.querySelectorAll('[data-need]').forEach(function (n) {
+      var k = n.getAttribute('data-need'), t = user.t || [], ok = isMgrU(user) ||
+        (k === 'ops' ? (user.r === 'غرفة العمليات' || t.indexOf('ops') > -1) : k === 'fleet' ? (t.indexOf('fleet') > -1 || !!(user.lv && user.lv.fleet)) : true);
+      if (!ok) n.style.display = 'none';
     });
     // بطاقات مخفية عن وظائف معيّنة: <a data-hide-roles="غرفة العمليات">
     document.querySelectorAll('[data-hide-roles]').forEach(function (n) {
