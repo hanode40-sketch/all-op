@@ -40,8 +40,13 @@
   }
 
   function tile(href,c,icon,title,val,unit,lines,vc){
-    return '<a class="sk" href="'+href+'" style="--c:'+c+(vc?';--v:'+vc:'')+'"><div class="sk-h">'+ic(icon)+esc(title)+'</div><div class="sk-v">'+val+(unit?'<small>'+esc(unit)+'</small>':'')+'</div><div class="sk-l">'+lines.filter(Boolean).join('<br>')+'</div></a>';
+    return '<a class="sk" href="'+href+'" style="--c:'+c+(vc?';--v:'+vc:'')+'"><div class="sk-top"><span class="sk-ic">'+(window.NWIcon?NWIcon(icon,22):'')+'</span><div class="sk-tt"><div class="sk-h">'+esc(title)+'</div><div class="sk-v">'+val+(unit?'<small>'+esc(unit)+'</small>':'')+'</div></div></div><div class="sk-l">'+lines.filter(Boolean).join('<br>')+'</div></a>';
   }
+  // 🍩 دائرة حالة الرحلات
+  function donut(t){ var P=[[t.wait,'#94a3b8',T('لم تبدأ','Not started')],[t.run,'#3b82f6',T('جارية','Running')],[t.done,'#22c55e',T('مكتملة','Done')]], tot=t.n||0, R=52, C=2*Math.PI*R, off=0;
+    var arcs=P.map(function(p){ var f=tot?p[0]/tot:0, a='<circle cx="70" cy="70" r="'+R+'" fill="none" stroke="'+p[1]+'" stroke-width="20" stroke-dasharray="'+(C*f).toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'" transform="rotate(-90 70 70)"/>'; off+=C*f; return f?a:''; }).join('');
+    return '<div class="sp sp-d"><h3>'+T('حالة الرحلات','Trip status')+'<a href="'+TRIP+'#ops">'+T('مركز التحكم','Control Center')+' ‹</a></h3><div class="dn"><svg viewBox="0 0 140 140" class="dn-s" role="img" aria-label="'+esc(T('رحلات اليوم ','Trips today ')+tot)+'"><circle cx="70" cy="70" r="'+R+'" fill="none" stroke="var(--nw-line,#e2e8f0)" stroke-width="20"/>'+arcs+'<text x="70" y="70" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">'+tot+'</text><text x="70" y="92" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65">'+esc(T('رحلة','trips'))+'</text></svg>'+
+      '<div class="dn-l">'+P.map(function(p){ return '<div><i style="background:'+p[1]+'"></i><span>'+esc(p[2])+'</span><b>'+p[0]+'</b></div>'; }).join('')+(t.ontime!=null?'<div class="dn-o '+(t.ontime>=90?'g':t.ontime>=75?'y':'r')+'">'+T('نسبة الالتزام بالمواعيد','On-time rate')+' <bdi dir="ltr">'+t.ontime+'%</bdi></div>':'')+'</div></div></div>'; }
 
   function render(){
     var box=$('snap'); if(!box||!D) return;
@@ -60,7 +65,7 @@
     // 1) رحلات اليوم
     if(t.done!=null) K.push(tile(TRIP+(ops?'#ops':''),'#0d9488','trip',T('رحلات اليوم',"Today's trips"),t.n,T('رحلة','trips'),[
       T('جارية ','Running ')+'<b>'+t.run+'</b> · '+T('مكتملة ','Done ')+'<b>'+t.done+'</b> · '+T('لم تبدأ ','Not started ')+'<b>'+t.wait+'</b>',
-      t.ontime!=null?'<span class="'+(t.ontime>=90?'g':t.ontime>=75?'y':'r')+'">'+T('نسبة الالتزام بالمواعيد ','On-time rate ')+'<bdi dir="ltr">'+t.ontime+'%</bdi></span>':'']));
+      t.ontime!=null&&!(t.n)?'<span class="'+(t.ontime>=90?'g':t.ontime>=75?'y':'r')+'">'+T('نسبة الالتزام بالمواعيد ','On-time rate ')+'<bdi dir="ltr">'+t.ontime+'%</bdi></span>':'']));
     else if(t.n!=null) K.push(tile(TRIP,'#0d9488','trip',T('رحلات اليوم',"Today's trips"),t.n,T('رحلة','trips'),[T('في ','In ')+'<b>'+t.duties+'</b>'+T(' واجب',' duties')]));
     // 2) مركز التحكم
     if(ops&&c) K.push(tile(TRIP+'#ops',c.urg?'#dc2626':c.sec?'#ca8a04':'#16a34a','ops',T('مركز التحكم CDC','Control Center (CDC)'),c.urg,T('تدخل فوري','immediate'),[
@@ -75,7 +80,7 @@
       T('بلاغات اليوم ','Today ')+'<b>'+s.today+'</b>'+(s.resp!=null?' · '+T('متوسط الاستجابة ','Avg response ')+'<b>'+mins(s.resp)+'</b>':''),
       s.nosup?'<span class="r">'+s.nosup+T(' بدون حافلة إسناد',' without a backup bus')+'</span>':(s.open?'':'<span class="g">'+T('لا توجد بلاغات أعطال مفتوحة','No open breakdown reports')+'</span>')],s.nosup?'#dc2626':''));
     // 5) السائقين
-    if(v.caps!=null) K.push(tile(hasDrv?'drivers.html':TRIP,'#0369a1','drivers',T('السائقين','Drivers'),v.caps,T('كابتن على رحلات اليوم','captains on today\'s trips'),[
+    if(v.caps!=null) K.push(tile(hasDrv?'drivers.html':TRIP,'#0369a1','drivers',T('السائقين','Drivers'),v.caps,T('كابتن','captains'),[T('على رحلات اليوم',"on today's trips"),
       (v.nodrv?'<span class="r">'+v.nodrv+T(' واجب بدون كابتن',' duties without a captain')+'</span>':'<span class="g">'+T('جميع المهام التشغيلية مغطاة بالسائقين','All operational duties are covered by drivers')+'</span>'),
       T('تبديلات ','Swaps ')+'<b>'+v.subs+'</b> · '+T('ملغاة ','Cancelled ')+'<b>'+v.canc+'</b>']));
     // 6) الوردية
@@ -84,33 +89,37 @@
       T('المسارات اليوم ','Routes today ')+'<b>'+v.sent+'/'+v.of+'</b> · '+(left>0?T('باقي ','')+mins(left)+T('',' left'):'')])); }
     $('snap-k').innerHTML=K.join('');
 
-    // يحتاج انتباهك الحين
+    // الحالات اللي تتطلب تدخلاً: رقم الرحلة · المشكلة · الكراج · المدة
     var A=[];
-    (d.alerts||[]).forEach(function(x){ var w=WHY[x.k]||['','']; A.push({c:x.lv==='u'?'#dc2626':'#ca8a04',h:TRIP+'#ops',t:'<b dir="ltr">'+esc(x.trip)+'</b> · '+esc(en()?w[1]:w[0])+(x.v?' · '+mins(x.v):''),m:(x.g?gName(x.g):'')+(x.y?T(' · من أمس',' · yesterday'):'')}); });
-    if(s&&s.ok) (s.items||[]).filter(function(x){return !x.sup}).forEach(function(x){ A.push({c:'#dc2626',h:TRIP+'#support',t:T('حافلة ','Bus ')+'<b dir="ltr">'+esc(x.bus)+'</b> · '+T('عطل بدون حافلة إسناد','breakdown without backup bus'),m:x.g?gName(x.g):''}); });
-    if(hasFl&&f) f.rows.filter(function(r){return r.cov==='def'}).forEach(function(r){ A.push({c:'#dc2626',h:TRIP+'#fleet',t:gName(r.g)+' · '+T('عجز ','short by ')+(-r.sp)+T(' حافلة',' buses'),m:T('الأسطول','Fleet')}); });
-    if(hasFl&&f) f.rows.filter(function(r){return r.cov==='part'||r.cov==='zero'}).forEach(function(r){ A.push({c:'#ca8a04',h:TRIP+'#fleet',t:gName(r.g)+' · '+T('الاحتياطي ','spare ')+Math.max(0,r.sp)+T(' من ',' of ')+r.res,m:T('الأسطول','Fleet')}); });
-    if(sh&&sh.route) A.push({c:sh.to-Date.now()<90*60e3?'#dc2626':'#ca8a04',h:TRIP,t:sh.route+T(' مسار باقي للإرسال',' routes left to send'),m:T('الوردية ','Shift ')+sh.name});
+    (d.alerts||[]).forEach(function(x){ var w=WHY[x.k]||['','']; A.push({c:x.lv==='u'?'#dc2626':'#ca8a04',h:TRIP+'#ops',id:x.trip,p:en()?w[1]:w[0],g:(x.g?gName(x.g):'')+(x.y?T(' · من أمس',' · yesterday'):''),dur:x.v?mins(x.v):''}); });
+    if(s&&s.ok) (s.items||[]).filter(function(x){return !x.sup}).forEach(function(x){ A.push({c:'#dc2626',h:TRIP+'#support',id:T('حافلة ','Bus ')+x.bus,p:T('🛠 عطل بدون حافلة إسناد','🛠 Breakdown without backup bus'),g:x.g?gName(x.g):'',dur:x.at?mins((Date.now()-Date.parse(String(x.at).replace(' ','T')))/60000):''}); });
+    if(hasFl&&f) f.rows.filter(function(r){return r.cov==='def'}).forEach(function(r){ A.push({c:'#dc2626',h:TRIP+'#fleet',id:T('الأسطول','Fleet'),p:T('🚌 عجز ','🚌 Short by ')+(-r.sp)+T(' حافلة',' buses'),g:gName(r.g),dur:''}); });
+    if(hasFl&&f) f.rows.filter(function(r){return r.cov==='part'||r.cov==='zero'}).forEach(function(r){ A.push({c:'#ca8a04',h:TRIP+'#fleet',id:T('الأسطول','Fleet'),p:T('🟡 الاحتياطي ','🟡 Spare ')+Math.max(0,r.sp)+T(' من ',' of ')+r.res,g:gName(r.g),dur:''}); });
+    if(sh&&sh.route) A.push({c:sh.to-Date.now()<90*60e3?'#dc2626':'#ca8a04',h:TRIP,id:T('الوردية ','Shift ')+sh.name,p:sh.route+T(' مسار باقي للإرسال',' routes left to send'),g:'',dur:sh.to>Date.now()?T('باقي ','')+mins((sh.to-Date.now())/60000)+T('',' left'):''});
     A.sort(function(a,b){ return (a.c==='#dc2626'?0:1)-(b.c==='#dc2626'?0:1); });
-    var more=A.length-6, AH='<div class="sp"><h3>'+T('الحالات التي تتطلب تدخلاً فوريًا','Cases requiring immediate action')+(more>0?'<a href="'+TRIP+(ops?'#ops':'')+'">'+T('عرض جميع الحالات','View all cases')+' ('+A.length+')</a>':'')+'</h3>'+
-      (A.length?A.slice(0,6).map(function(x){ return '<a class="al" href="'+x.h+'" style="--c:'+x.c+'"><i></i><span>'+x.t+'</span><em>'+esc(x.m)+'</em></a>'; }).join(''):'<div class="al-ok">✅ '+T('لا توجد حالات تتطلب تدخلاً فوريًا','No cases require immediate action')+'</div>')+'</div>';
+    var AH='<div class="sp sp-a"><h3><span>⚠️ '+T('الحالات التي تتطلب تدخلاً فوريًا','Cases requiring immediate action')+'</span>'+(A.length>6?'<a href="'+TRIP+(ops?'#ops':'')+'">'+T('عرض جميع الحالات','View all cases')+' ('+A.length+') ‹</a>':'')+'</h3>'+
+      (A.length?'<table class="at"><thead><tr><th>'+T('الرحلة','Trip')+'</th><th>'+T('المشكلة','Issue')+'</th><th>'+T('الكراج','Depot')+'</th><th>'+T('المدة','For')+'</th></tr></thead><tbody>'+
+        A.slice(0,6).map(function(x){ return '<tr data-href="'+x.h+'" tabindex="0" style="--c:'+x.c+'"><td><i class="dot"></i><b dir="ltr">'+esc(x.id)+'</b></td><td>'+esc(x.p)+'</td><td>'+esc(x.g||'—')+'</td><td>'+esc(x.dur||'—')+'</td></tr>'; }).join('')+'</tbody></table>'
+       :'<div class="al-ok">✅ '+T('لا توجد حالات تتطلب تدخلاً فوريًا','No cases require immediate action')+'</div>')+'</div>';
+    var DH=(t.done!=null&&t.n)?donut(t):'';
 
-    // الكراجات
+    // الحالة التشغيلية للكراجات: الرحلات · التدخل · الجاهز · المطلوب · الاحتياطي · صافي الفائض
     var G={}; (d.gars||[]).forEach(function(r){ G[r.g]={g:r.g,n:r.n,done:r.done,u:r.urg,s:r.sec}; });
-    if(hasFl&&f) f.rows.forEach(function(r){ var o=G[r.g]||(G[r.g]={g:r.g}); o.cov=r.cov; });
-    var GL=Object.keys(G).map(function(k){return G[k]}).filter(function(o){ return o.g&&o.g!=='—'&&(o.n||o.cov&&o.cov!=='none'); })
-      .filter(function(o){ return !d.gar||o.g===d.gar||!o.n; }).sort(function(a,b){ return (b.n||0)-(a.n||0); });
+    if(hasFl&&f) f.rows.forEach(function(r){ var o=G[r.g]||(G[r.g]={g:r.g}); o.cov=r.cov; o.ok=r.ok; o.dn=r.dn; o.res=r.res; o.diff=r.diff; });
+    var GL=Object.keys(G).map(function(k){return G[k]}).filter(function(o){ return o.g&&o.g!=='—'&&(o.n||o.ok||o.dn); }).sort(function(a,b){ return (b.dn||b.n||0)-(a.dn||a.n||0); });
     if(d.gar) GL=GL.filter(function(o){ return o.g===d.gar; });
-    var GH='';
-    if(GL.length>1||(GL.length&&(hasFl&&f))){
+    var GH='', FL=hasFl&&f, TR=!!d.gars;
+    if(GL.length&&(GL.length>1||FL)){
       var col=function(o){ return (o.u||o.cov==='def')?'#dc2626':(o.s||o.cov==='part'||o.cov==='zero')?'#ca8a04':'#16a34a'; };
-      GH='<div class="sp"><h3>'+T('الحالة التشغيلية للكراجات','Depot operational status')+'</h3><table class="gt"><thead><tr><th>'+T('الكراج','Depot')+'</th>'+(d.gars?'<th>'+T('الرحلات','Trips')+'</th><th>'+T('تدخل','Action')+'</th>':'')+(hasFl&&f?'<th>'+T('الاحتياطي','Spares')+'</th>':'')+'</tr></thead><tbody>'+
-        GL.map(function(o){ var cv=o.cov?COV[o.cov]:null;
-          return '<tr><td><span class="dot" style="--c:'+col(o)+'"></span>'+esc(gName(o.g))+'</td>'+(d.gars?'<td dir="ltr" style="text-align:start">'+(o.n?(o.done||0)+'/'+o.n:'—')+'</td><td>'+(o.u?'<b style="color:#dc2626">'+o.u+'</b>':'')+(o.u&&o.s?' · ':'')+(o.s?'<b style="color:#ca8a04">'+o.s+'</b>':'')+(!o.u&&!o.s?'<span style="color:var(--nw-muted)">0</span>':'')+'</td>':'')+
-            (hasFl&&f?'<td style="color:'+(cv?cv[2]:'inherit')+';font-weight:700">'+(cv?esc(en()?cv[1]:cv[0]):'—')+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div>';
+      var pill=function(v){ if(v==null) return '—'; var k=v>0?'p':v<0?'m':'z'; return '<span class="np '+k+'" dir="ltr">'+(v>0?'+':v<0?'−':'')+Math.abs(v)+'</span>'; };
+      GH='<div class="sp sp-g"><h3><span>🏢 '+T('الحالة التشغيلية للكراجات','Depot operational status')+'</span>'+(FL?'<a href="'+TRIP+'#fleet">'+T('التوازن التشغيلي','Fleet balance')+' ‹</a>':'')+'</h3><div class="gtw"><table class="gt"><thead><tr><th>'+T('الكراج','Depot')+'</th>'+
+        (TR?'<th>'+T('الرحلات المكتملة','Trips done')+'</th><th>'+T('تدخل','Action')+'</th>':'')+(FL?'<th>'+T('الجاهز','Ready')+'</th><th>'+T('المطلوب','Required')+'</th><th>'+T('الاحتياطي المطلوب','Spare required')+'</th><th>'+T('صافي الفائض','Net surplus')+'</th>':'')+'</tr></thead><tbody>'+
+        GL.map(function(o){ return '<tr><td><span class="dot" style="--c:'+col(o)+'"></span>'+esc(gName(o.g))+'</td>'+
+          (TR?'<td>'+(o.n?'<b>'+(o.done||0)+'</b>'+T(' من ',' of ')+o.n:'—')+'</td><td>'+(o.u?'<b class="cu">'+o.u+'</b>':'')+(o.u&&o.s?' · ':'')+(o.s?'<b class="cs">'+o.s+'</b>':'')+(!o.u&&!o.s?'<span class="c0">0</span>':'')+'</td>':'')+
+          (FL?'<td>'+(o.ok!=null?o.ok:'—')+'</td><td>'+(o.dn!=null?o.dn:'—')+'</td><td>'+(o.res==null?(o.ok!=null?'<span class="c0">'+T('الرصيد المتبقي','Remaining')+'</span>':'—'):o.res)+'</td><td>'+pill(o.diff)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div></div>';
     }
-    $('snap-2').innerHTML=AH+GH;
-    $('snap-2').style.gridTemplateColumns=GH?'':'1fr';
+    $('snap-2').innerHTML=AH+DH+GH;
+    $('snap-2').classList.toggle('nod',!DH);
   }
 
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify({u:user(),d:D})); }catch(_){} }
@@ -130,6 +139,8 @@
     if(d.err&&D&&D.trips){ return; }   // خطأ مؤقت: نخلي آخر نسخة
     D=d; if(!d.err) save(); render();
   });
+  document.addEventListener('click',function(e){ var tr=e.target.closest&&e.target.closest('tr[data-href]'); if(tr){ location.href=tr.getAttribute('data-href'); return; } });
+  document.addEventListener('keydown',function(e){ var tr=e.target.closest&&e.target.closest('tr[data-href]'); if(tr&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); location.href=tr.getAttribute('data-href'); } });
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-snapr]'); if(!b) return;
     b.disabled=true; b.textContent='⏳'; if(FR&&FR.contentWindow&&Date.now()-FR_AT<30*60e3) FR.contentWindow.postMessage({type:'nw-snap-req'},location.origin); else frame();
     setTimeout(function(){ b.disabled=false; },8000); });
