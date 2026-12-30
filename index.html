@@ -195,8 +195,8 @@ a.card.csx .arrow{transform:rotate(-90deg)}
   <div id="nw-myperf"></div>
 
   <main class="groups">
-  <section class="grp" data-grp="ops">
-    <h2 class="grp-t"><span data-ar="التشغيل اليومي" data-en="Daily operations">التشغيل اليومي</span></h2>
+  <section class="grp" data-grp="shift">
+    <h2 class="grp-t"><span data-ar="الوردية" data-en="Shift">الوردية</span></h2>
     <div class="cards">
     <a class="card" href="https://op.nwbus.sa/shift_handover/" data-tool="shift">
       <div class="icon icon-shift">🔄</div>
@@ -216,20 +216,25 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
     </a>
-    <a class="card" href="https://op.nwbus.sa/trip/" data-tool="trip">
-      <div class="icon icon-trip">🚌</div>
-      <div class="card-text">
-        <p class="card-title" data-ar="إدارة الرحلات" data-en="Trip Management">إدارة الرحلات</p>
-        <p class="card-sub" data-ar="لوحة الترحيل وإرسال الرحلة للكابتن" data-en="Dispatch board and trip sending">لوحة الترحيل وإرسال الرحلة للكابتن</p>
-      </div>
-      <div class="arrow">‹</div>
-      <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
-    </a>
+    </div>
+  </section>
+  <section class="grp" data-grp="trips">
+    <h2 class="grp-t"><span data-ar="الرحلات والحافلات" data-en="Trips & buses">الرحلات والحافلات</span></h2>
+    <div class="cards">
     <a class="card" href="https://op.nwbus.sa/trip/#ops" data-tool="trip" data-need="ops" data-ic="ops">
       <div class="icon icon-trip">🛰️</div>
       <div class="card-text">
         <p class="card-title" data-ar="مركز التحكم CDC" data-en="Operations Control Center CDC">مركز التحكم CDC</p>
         <p class="card-sub" data-ar="متابعة الرحلات والمحطات لحظياً" data-en="Live trip and stop tracking">متابعة الرحلات والمحطات لحظياً</p>
+      </div>
+      <div class="arrow">‹</div>
+      <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
+    </a>
+    <a class="card" href="https://op.nwbus.sa/trip/" data-tool="trip">
+      <div class="icon icon-trip">🚌</div>
+      <div class="card-text">
+        <p class="card-title" data-ar="إدارة الرحلات" data-en="Trip Management">إدارة الرحلات</p>
+        <p class="card-sub" data-ar="لوحة الترحيل وإرسال الرحلة للكابتن" data-en="Dispatch board and trip sending">لوحة الترحيل وإرسال الرحلة للكابتن</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
@@ -252,6 +257,11 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
     </a>
+    </div>
+  </section>
+  <section class="grp" data-grp="drivers">
+    <h2 class="grp-t"><span data-ar="السائقين" data-en="Drivers">السائقين</span></h2>
+    <div class="cards">
     <a class="card" href="drivers.html" data-tool="drivers">
       <div class="icon icon-drv">👨‍✈️</div>
       <div class="card-text">
@@ -276,11 +286,15 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
     </a>
-    </div>
-  </section>
-  <section class="grp" data-grp="safety">
-    <h2 class="grp-t"><span data-ar="التقارير والسلامة" data-en="Reports & safety">التقارير والسلامة</span></h2>
-    <div class="cards">
+    <a class="card" href="https://op.nwbus.sa/OP/" data-tool="evaluation">
+      <div class="icon icon-eval">📋</div>
+      <div class="card-text">
+        <p class="card-title" data-ar="تقييم أداء السائقين" data-en="Driver Performance Evaluation">تقييم أداء السائقين</p>
+        <p class="card-sub" data-ar="تقييم يومي للكابتن" data-en="Daily driver evaluation">تقييم يومي للكابتن</p>
+      </div>
+      <div class="arrow">‹</div>
+      <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
+    </a>
     <a class="card" href="https://op.nwbus.sa/violation/" data-tool="violation">
       <div class="icon icon-viol">📝</div>
       <div class="card-text">
@@ -299,6 +313,11 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
     </a>
+    </div>
+  </section>
+  <section class="grp" data-grp="safety">
+    <h2 class="grp-t"><span data-ar="السلامة" data-en="Safety">السلامة</span></h2>
+    <div class="cards">
     <a class="card" href="https://op.nwbus.sa/accident_report/" data-tool="accident">
       <div class="icon icon-acc">🚨</div>
       <div class="card-text">
@@ -308,19 +327,10 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
     </a>
-    <a class="card" href="https://op.nwbus.sa/OP/" data-tool="evaluation">
-      <div class="icon icon-eval">📋</div>
-      <div class="card-text">
-        <p class="card-title" data-ar="تقييم أداء السائقين" data-en="Driver Performance Evaluation">تقييم أداء السائقين</p>
-        <p class="card-sub" data-ar="تقييم يومي للكابتن" data-en="Daily driver evaluation">تقييم يومي للكابتن</p>
-      </div>
-      <div class="arrow">‹</div>
-      <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
-    </a>
     </div>
   </section>
-  <section class="grp" data-grp="mgmt">
-    <h2 class="grp-t"><span data-ar="الإدارة والمتابعة" data-en="Management">الإدارة والمتابعة</span></h2>
+  <section class="grp" data-grp="staff">
+    <h2 class="grp-t"><span data-ar="الموظفين" data-en="Staff">الموظفين</span></h2>
     <div class="cards">
     <a class="card" href="staff.html" data-tool="staff">
       <div class="icon icon-perf">🧑‍💼</div>
@@ -349,20 +359,25 @@ a.card.csx .arrow{transform:rotate(-90deg)}
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
     </a>
-    <a class="card" href="stats.html" data-tool="stats">
-      <div class="icon icon-stats">📈</div>
-      <div class="card-text">
-        <p class="card-title" data-ar="الإحصائيات التشغيلية" data-en="Operations Statistics">الإحصائيات التشغيلية</p>
-        <p class="card-sub" data-ar="أرقام ورسوم لكل الكراجات" data-en="Figures and charts by depot">أرقام ورسوم لكل الكراجات</p>
-      </div>
-      <div class="arrow">‹</div>
-      <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
-    </a>
+    </div>
+  </section>
+  <section class="grp" data-grp="mgmt">
+    <h2 class="grp-t"><span data-ar="التقارير والمؤشرات" data-en="Reports & KPIs">التقارير والمؤشرات</span></h2>
+    <div class="cards">
     <a class="card" href="reports.html" data-tool="reports">
       <div class="icon icon-kpi">📑</div>
       <div class="card-text">
         <p class="card-title" data-ar="التقارير" data-en="Reports">التقارير</p>
         <p class="card-sub" data-ar="تقارير التشغيل والحافلات والدوام" data-en="Operations, fleet and attendance">تقارير التشغيل والحافلات والدوام</p>
+      </div>
+      <div class="arrow">‹</div>
+      <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>
+    </a>
+    <a class="card" href="stats.html" data-tool="stats">
+      <div class="icon icon-stats">📈</div>
+      <div class="card-text">
+        <p class="card-title" data-ar="الإحصائيات التشغيلية" data-en="Operations Statistics">الإحصائيات التشغيلية</p>
+        <p class="card-sub" data-ar="أرقام ورسوم لكل الكراجات" data-en="Figures and charts by depot">أرقام ورسوم لكل الكراجات</p>
       </div>
       <div class="arrow">‹</div>
       <div class="open" data-ar="فتح البرنامج" data-en="Open">فتح البرنامج</div>

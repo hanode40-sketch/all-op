@@ -63,6 +63,8 @@
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     card: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/>',
+    plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
     inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
     attendance: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
@@ -366,48 +368,59 @@
 
   /* ================= القائمة الجانبية (الكمبيوتر فقط ≥ 1100px) ================= */
   var SIDE_KEY = 'nwSideMini';
+  // ترتيب القائمة حسب طبيعة الشغل · البرامج اللي لها سجل: سهم ▾ تحته «جديد» و«السجل» (بدل قسم السجلات المنفصل)
   var SIDE_ITEMS = [
     { ik: 'home', g: 0, t: '',            ic: '🏠', ar: 'الرئيسية',            en: 'Home',              url: HOME_URL },
-    { ik: 'shift', g: 1, t: 'shift',       ic: '🔄', ar: 'تسليم واستلام الوردية',       en: 'Shift Handover',    url: 'https://op.nwbus.sa/shift_handover/' },
+    // ١) الوردية
+    { ik: 'shift', g: 1, t: 'shift', lg: 1, ic: '🔄', ar: 'تسليم واستلام الوردية', en: 'Shift Handover', url: 'https://op.nwbus.sa/shift_handover/',
+      sub: [{ ik: 'plus', ar: 'تسليم جديد', en: 'New handover', url: 'https://op.nwbus.sa/shift_handover/', main: 1 },
+            { ik: 'folder', ar: 'سجل تسليم الورديات', en: 'Shift Handover Log', url: 'https://op.nwbus.sa/shift_handover/#log' }] },
     { ik: 'tasks', g: 1, t: 'tasks',       ic: '✅', ar: 'إدارة المهام',        en: 'Task Management',             url: 'https://op.nwbus.sa/tasks/' },
-    { ik: 'trip', g: 1, t: 'trip',        ic: '🚌', ar: 'إدارة الرحلات',       en: 'Trip Management',        url: 'https://op.nwbus.sa/trip/' },
-    { ik: 'ops', g: 1, t: 'trip', hash: '#ops', ops: 1, ic: '🛰️', ar: 'مركز التحكم CDC', en: 'Operations Control Center CDC', url: 'https://op.nwbus.sa/trip/#ops' },
-    { ik: 'fleet', g: 1, t: 'trip', hash: '#fleet', fleet: 1, ic: '🚍', ar: 'إدارة الحافلات', en: 'Fleet Management', url: 'https://op.nwbus.sa/trip/#fleet' },
-    { ik: 'support', g: 1, t: 'trip', hash: '#support', ic: '🛠️', ar: 'إدارة حافلات الإسناد', en: 'Replacement Bus Management', url: 'https://op.nwbus.sa/trip/#support' },
-    { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
+    // ٢) الرحلات والحافلات
+    { ik: 'ops', g: 2, t: 'trip', hash: '#ops', ops: 1, ic: '🛰️', ar: 'مركز التحكم CDC', en: 'Operations Control Center CDC', url: 'https://op.nwbus.sa/trip/#ops' },
+    { ik: 'trip', g: 2, t: 'trip',        ic: '🚌', ar: 'إدارة الرحلات',       en: 'Trip Management',        url: 'https://op.nwbus.sa/trip/' },
+    { ik: 'fleet', g: 2, t: 'trip', hash: '#fleet', fleet: 1, ic: '🚍', ar: 'إدارة الحافلات', en: 'Fleet Management', url: 'https://op.nwbus.sa/trip/#fleet' },
+    { ik: 'support', g: 2, t: 'trip', hash: '#support', lg: 1, ic: '🛠️', ar: 'إدارة حافلات الإسناد', en: 'Replacement Bus Management', url: 'https://op.nwbus.sa/trip/#support',
+      sub: [{ ik: 'support', ar: 'البلاغات المفتوحة', en: 'Open reports', url: 'https://op.nwbus.sa/trip/#support', main: 1 },
+            { ik: 'folder', ar: 'سجل حافلات الإسناد', en: 'Support Bus Log', url: 'https://op.nwbus.sa/trip/#log' }] },
+    // ٣) السائقين
+    { ik: 'drivers', g: 3, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
       sub: [{ ik: 'drivers', ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
             { ik: 'calendar', ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' },
             { ik: 'bell', ic: '✉️', ar: 'إشعارات السائقين', en: 'Driver Notifications', url: HOME_URL + 'drivers.html#msg' },
             { ik: 'inbox', ic: '📥', ar: 'طلبات السائقين', en: 'Driver Requests', url: HOME_URL + 'drvreq.html' },
             { ik: 'reports', ic: '📄', ar: 'التقرير الشهري', en: 'Monthly Report', url: HOME_URL + 'drivers.html#rpt' }] },
-    { ik: 'housing', g: 1, t: 'housing',     ic: '🏠', ar: 'إدارة سكن السائقين', en: 'Driver Accommodation Management',   url: HOME_URL + 'housing.html' },
-    { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة إدارية',  en: 'Administrative Violation Report',  url: 'https://op.nwbus.sa/violation/' },
-    { ik: 'fines', g: 2, t: '', ext: 1, noR: ['غرفة العمليات'], ic: '🚦', ar: 'إدارة المخالفات المرورية', en: 'Traffic Violation Management', url: 'https://op.nwbus.sa/fines/' },
-    { ik: 'accident', g: 2, t: 'accident',    ic: '🚨', ar: 'تقرير حادث',          en: 'Accident Report',   url: 'https://op.nwbus.sa/accident_report/' },
-    { ik: 'evaluation', g: 2, t: 'evaluation',  ic: '⭐', ar: 'تقييم أداء السائقين', en: 'Driver Performance Evaluation', url: 'https://op.nwbus.sa/OP/' },
-    // السجلات: نفس صلاحية البرنامج، وتفتح تبويب السجل مباشرة (#log)
-    { ik: 'logV', g: 4, t: 'violation',   log: 1, ic: '🗂️', ar: 'سجل المخالفات الإدارية',    en: 'Administrative Violation Log',     url: 'https://op.nwbus.sa/violation/#log' },
-    { ik: 'logA', g: 4, t: 'accident',    log: 1, ic: '📂', ar: 'سجل تقارير الحوادث', en: 'Accident Log',   url: 'https://op.nwbus.sa/accident_report/#log' },
-    { ik: 'logE', g: 4, t: 'evaluation',  log: 1, ic: '📋', ar: 'سجل التقييمات',  en: 'Evaluation Log',    url: 'https://op.nwbus.sa/OP/#log' },
-    { ik: 'logS', g: 4, t: 'trip',        log: 1, ic: '🛠️', ar: 'سجل حافلات الإسناد', en: 'Support Bus Log', url: 'https://op.nwbus.sa/trip/#log' },
-    { ik: 'logH', g: 4, t: 'shift',       log: 1, ic: '🔄', ar: 'سجل تسليم الورديات',      en: 'Shift Handover Log',       url: 'https://op.nwbus.sa/shift_handover/#log' },
-    { ik: 'staff', g: 3, t: 'staff', ic: '🧑‍💼', ar: 'تقييم أداء موظفي التشغيل', en: 'Operations Staff Evaluation', url: HOME_URL + 'staff.html' },
-    { ik: 'att', g: 3, t: 'staff', ic: '📸', ar: 'إدارة الحضور والانصراف', en: 'Attendance Management', url: HOME_URL + 'attendance.html' },
-    { ik: 'performance', g: 3, t: 'performance', ic: '📊', ar: 'نشاط الموظفين',       en: 'Staff Activity Monitoring', url: HOME_URL + 'performance.html' },
-    { ik: 'stats', g: 3, t: 'stats',       ic: '📈', ar: 'الإحصائيات التشغيلية',      en: 'Operations Statistics',   url: HOME_URL + 'stats.html' },
-    { ik: 'kpi', g: 3, t: 'kpi',         ic: '🎯', ar: 'مؤشرات الأداء التشغيلي',  en: 'Operational KPIs',  url: HOME_URL + 'kpi.html' },
-    // التقارير: للمدراء والإدارة فقط
-    { ik: 'reports', g: 3, t: 'reports', adm: 1, ic: '📑', ar: 'التقارير', en: 'Reports', url: HOME_URL + 'reports.html', grp: 1,
-      sub: [{ ic: '🚌', ar: 'إدارة الرحلات والترحيل', en: 'Trip Management & Dispatch', url: HOME_URL + 'reports.html#route', main: 1 },
-            { ic: '📍', ar: 'تسجيلات الكباتن', en: 'Captain Check-ins', url: HOME_URL + 'reports.html#capt' },
-            { ic: '🚦', ar: 'المخالفات المرورية', en: 'Traffic Violations', url: HOME_URL + 'reports.html#fines' },
-            { ic: '📸', ar: 'إثبات الدوام', en: 'Attendance', url: HOME_URL + 'reports.html#att' },
-            { ic: '🚍', ar: 'إدارة الحافلات', en: 'Fleet Management', url: HOME_URL + 'reports.html#fleet' }] },
-    { ik: 'review', g: 3, t: 'review',      ic: '🔎', ar: 'مراجعة جودة البيانات',     en: 'Data Quality Review',       url: HOME_URL + 'review.html' },
+    { ik: 'housing', g: 3, t: 'housing',     ic: '🏠', ar: 'إدارة سكن السائقين', en: 'Driver Accommodation Management',   url: HOME_URL + 'housing.html' },
+    { ik: 'evaluation', g: 3, t: 'evaluation', lg: 1, ic: '⭐', ar: 'تقييم أداء السائقين', en: 'Driver Performance Evaluation', url: 'https://op.nwbus.sa/OP/',
+      sub: [{ ik: 'plus', ar: 'تقييم جديد', en: 'New evaluation', url: 'https://op.nwbus.sa/OP/', main: 1 },
+            { ik: 'folder', ar: 'سجل التقييمات', en: 'Evaluation Log', url: 'https://op.nwbus.sa/OP/#log' }] },
+    { ik: 'violation', g: 3, t: 'violation', lg: 1, ic: '📝', ar: 'محضر مخالفة إدارية',  en: 'Administrative Violation Report',  url: 'https://op.nwbus.sa/violation/',
+      sub: [{ ik: 'plus', ar: 'محضر جديد', en: 'New report', url: 'https://op.nwbus.sa/violation/', main: 1 },
+            { ik: 'folder', ar: 'سجل المخالفات الإدارية', en: 'Administrative Violation Log', url: 'https://op.nwbus.sa/violation/#log' }] },
+    { ik: 'fines', g: 3, t: '', ext: 1, noR: ['غرفة العمليات'], ic: '🚦', ar: 'إدارة المخالفات المرورية', en: 'Traffic Violation Management', url: 'https://op.nwbus.sa/fines/' },
+    // ٤) السلامة
+    { ik: 'accident', g: 4, t: 'accident', lg: 1, ic: '🚨', ar: 'تقرير حادث',          en: 'Accident Report',   url: 'https://op.nwbus.sa/accident_report/',
+      sub: [{ ik: 'plus', ar: 'تقرير جديد', en: 'New report', url: 'https://op.nwbus.sa/accident_report/', main: 1 },
+            { ik: 'folder', ar: 'سجل تقارير الحوادث', en: 'Accident Log', url: 'https://op.nwbus.sa/accident_report/#log' }] },
+    // ٥) الموظفين
+    { ik: 'staff', g: 5, t: 'staff', ic: '🧑‍💼', ar: 'تقييم أداء موظفي التشغيل', en: 'Operations Staff Evaluation', url: HOME_URL + 'staff.html' },
+    { ik: 'attendance', g: 5, t: 'staff', ic: '📸', ar: 'إدارة الحضور والانصراف', en: 'Attendance Management', url: HOME_URL + 'attendance.html' },
+    { ik: 'performance', g: 5, t: 'performance', ic: '📊', ar: 'نشاط الموظفين',       en: 'Staff Activity Monitoring', url: HOME_URL + 'performance.html' },
+    // ٦) التقارير والمؤشرات — التقارير للمدراء والإدارة فقط
+    { ik: 'reports', g: 6, t: 'reports', adm: 1, ic: '📑', ar: 'التقارير', en: 'Reports', url: HOME_URL + 'reports.html', grp: 1,
+      sub: [{ ik: 'trip', ic: '🚌', ar: 'إدارة الرحلات والترحيل', en: 'Trip Management & Dispatch', url: HOME_URL + 'reports.html#route', main: 1 },
+            { ik: 'card', ic: '📍', ar: 'تسجيلات الكباتن', en: 'Captain Check-ins', url: HOME_URL + 'reports.html#capt' },
+            { ik: 'ops', ic: '🛰️', ar: 'مركز التحكم CDC', en: 'Control Center CDC', url: HOME_URL + 'reports.html#ops' },
+            { ik: 'fines', ic: '🚦', ar: 'المخالفات المرورية', en: 'Traffic Violations', url: HOME_URL + 'reports.html#fines' },
+            { ik: 'attendance', ic: '📸', ar: 'إثبات الدوام', en: 'Attendance', url: HOME_URL + 'reports.html#att' },
+            { ik: 'fleet', ic: '🚍', ar: 'إدارة الحافلات', en: 'Fleet Management', url: HOME_URL + 'reports.html#fleet' }] },
+    { ik: 'stats', g: 6, t: 'stats',       ic: '📈', ar: 'الإحصائيات التشغيلية',      en: 'Operations Statistics',   url: HOME_URL + 'stats.html' },
+    { ik: 'kpi', g: 6, t: 'kpi',         ic: '🎯', ar: 'مؤشرات الأداء التشغيلي',  en: 'Operational KPIs',  url: HOME_URL + 'kpi.html' },
+    { ik: 'review', g: 6, t: 'review',      ic: '🔎', ar: 'مراجعة جودة البيانات',     en: 'Data Quality Review',       url: HOME_URL + 'review.html' },
     // الإعدادات: للمدير فقط
-    { ik: 'settings', g: 5, t: '', adm: 1, ic: '⚙️', ar: 'الإعدادات',           en: 'Settings',          url: HOME_URL + 'settings.html' }
+    { ik: 'settings', g: 7, t: '', adm: 1, ic: '⚙️', ar: 'الإعدادات',           en: 'Settings',          url: HOME_URL + 'settings.html' }
   ];
-  var SIDE_GROUPS = [null, ['التشغيل اليومي', 'Daily operations'], ['التقارير والسلامة', 'Reports & safety'], ['الإدارة', 'Management'], ['السجلات', 'Records'], ['الإعدادات', 'Settings']];
+  var SIDE_GROUPS = [null, ['الوردية', 'Shift'], ['الرحلات والحافلات', 'Trips & buses'], ['السائقين', 'Drivers'], ['السلامة', 'Safety'], ['الموظفين', 'Staff'], ['التقارير والمؤشرات', 'Reports & KPIs'], ['الإعدادات', 'Settings']];
   var ROLE_EN = { 'مشرف الجودة': 'Quality Supervisor', 'مشرف التخطيط': 'Planning Supervisor', 'مشرف المخالفات المرورية': 'Traffic Violations Supervisor', 'مدير': 'Manager', 'مدير تنفيذي': 'Executive Manager', 'جودة': 'Quality', 'علاقات حكومية': 'Government Relations', 'مشرف': 'Supervisor', 'مرحّل': 'Dispatcher', 'مرحل': 'Dispatcher', 'موظف': 'Employee', 'غرفة العمليات': 'Operations Room (CDC)' };
   var sideCss =
     '.nws{display:none}' +
@@ -575,7 +588,7 @@
     document.body.appendChild(nav);
     var here = location.href.split('#')[0].split('?')[0];
     function isOn(it) {
-      if (TOOL) { var hs = location.hash; if (it.hash) return hs === it.hash; return it.t === TOOL && !!it.log === (hs === '#log') && !(it.t === 'trip' && (hs === '#support' || hs === '#ops' || hs === '#fleet')); }
+      if (TOOL) { var hs = location.hash; if (it.hash) return it.t === TOOL && (hs === it.hash || (!!it.lg && hs === '#log')); return it.t === TOOL && (!!it.lg || !!it.log === (hs === '#log')) && !(it.t === 'trip' && (hs === '#support' || hs === '#ops' || hs === '#fleet')); }
       if (it.adm) return /\/settings\.html$/.test(here);
       if (it.ext) return here.indexOf(it.url) === 0;
       if (!it.t) return /\/all-op\/(index\.html)?$/.test(here);
@@ -617,7 +630,7 @@
         '</b><small>' + esc(en ? (ROLE_EN[role] || ROLE_EN[user.r] || role) : role) + '</small></div><button class="nws-out" type="button">' + (en ? 'Sign out' : 'خروج') + '</button></div>';
       nav.innerHTML = h;
       nav.querySelectorAll('.nws-car,[data-grp]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var g = b.closest('.nws-grp');
-        if (root.classList.contains('nws-mini') && b.matches('[data-grp]')) { location.href = HOME_URL + 'drivers.html'; return; }   // القائمة مصغّرة: الأيقونة تفتح إدارة السائقين
+        if (root.classList.contains('nws-mini') && b.matches('[data-grp]')) { var f1 = g.querySelector('.nws-si'); location.href = f1 ? f1.href : HOME_URL; return; }   // القائمة مصغّرة: الأيقونة تفتح إدارة السائقين
         var o = !g.classList.contains('nws-op'); g.classList.toggle('nws-op', o);
         try { localStorage.setItem('nwSideSub_' + g.dataset.sk, o ? '1' : '0'); } catch (x) {} }; });
       var sq = nav.querySelector('.nws-search input'), nv = nav.querySelector('.nws-nav'), none = document.createElement('div');
