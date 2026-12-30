@@ -379,7 +379,7 @@
     // ٢) الرحلات والحافلات
     { ik: 'ops', g: 2, t: 'trip', hash: '#ops', ops: 1, ic: '🛰️', ar: 'مركز التحكم CDC', en: 'Operations Control Center CDC', url: 'https://op.nwbus.sa/trip/#ops' },
     { ik: 'trip', g: 2, t: 'trip',        ic: '🚌', ar: 'إدارة الرحلات',       en: 'Trip Management',        url: 'https://op.nwbus.sa/trip/' },
-    { ik: 'fleet', g: 2, t: 'trip', hash: '#fleet', fleet: 1, ic: '🚍', ar: 'إدارة الحافلات', en: 'Fleet Management', url: 'https://op.nwbus.sa/trip/#fleet' },
+    { ik: 'fleet', g: 2, t: 'trip', hash: '#fleet', fleet: 1, ic: '🚍', ar: 'إدارة الأسطول', en: 'Fleet Management', url: 'https://op.nwbus.sa/trip/#fleet' },
     { ik: 'support', g: 2, t: 'trip', hash: '#support', lg: 1, ic: '🛠️', ar: 'إدارة حافلات الإسناد', en: 'Replacement Bus Management', url: 'https://op.nwbus.sa/trip/#support',
       sub: [{ ik: 'support', ar: 'البلاغات المفتوحة', en: 'Open reports', url: 'https://op.nwbus.sa/trip/#support', main: 1 },
             { ik: 'folder', ar: 'سجل حافلات الإسناد', en: 'Support Bus Log', url: 'https://op.nwbus.sa/trip/#log' }] },
@@ -413,7 +413,7 @@
             { ik: 'ops', ic: '🛰️', ar: 'مركز التحكم CDC', en: 'Control Center CDC', url: HOME_URL + 'reports.html#ops' },
             { ik: 'fines', ic: '🚦', ar: 'المخالفات المرورية', en: 'Traffic Violations', url: HOME_URL + 'reports.html#fines' },
             { ik: 'attendance', ic: '📸', ar: 'إثبات الدوام', en: 'Attendance', url: HOME_URL + 'reports.html#att' },
-            { ik: 'fleet', ic: '🚍', ar: 'إدارة الحافلات', en: 'Fleet Management', url: HOME_URL + 'reports.html#fleet' }] },
+            { ik: 'fleet', ic: '🚍', ar: 'إدارة الأسطول', en: 'Fleet Management', url: HOME_URL + 'reports.html#fleet' }] },
     { ik: 'stats', g: 6, t: 'stats',       ic: '📈', ar: 'الإحصائيات التشغيلية',      en: 'Operations Statistics',   url: HOME_URL + 'stats.html' },
     { ik: 'kpi', g: 6, t: 'kpi',         ic: '🎯', ar: 'مؤشرات الأداء التشغيلي',  en: 'Operational KPIs',  url: HOME_URL + 'kpi.html' },
     { ik: 'review', g: 6, t: 'review',      ic: '🔎', ar: 'مراجعة جودة البيانات',     en: 'Data Quality Review',       url: HOME_URL + 'review.html' },
@@ -609,7 +609,7 @@
       SIDE_ITEMS.forEach(function (it) {
         if (it.t && !can(user, it.t)) return;
         if (it.ops && !(isMgrU(user) || user.r === 'غرفة العمليات' || ((user.t || []).indexOf('ops') > -1))) return;
-        if (it.fleet && !(isMgrU(user) || ((user.t || []).indexOf('fleet') > -1) || (user.lv && user.lv.fleet))) return;   // إدارة الحافلات: المدير ومن له صلاحية «إدارة الحافلات»   // مركز التحكم CDC: المدير ومن عنده الصلاحية
+        if (it.fleet && !(isMgrU(user) || ((user.t || []).indexOf('fleet') > -1) || (user.lv && user.lv.fleet))) return;   // إدارة الأسطول: المدير ومن له صلاحية «إدارة الأسطول»   // مركز التحكم CDC: المدير ومن عنده الصلاحية
         if (it.noR && it.noR.indexOf(user.r) > -1) return;   // مخفي عن وظائف معيّنة (مثلاً المخالفات المرورية عن مركز التحكم CDC)
         if (it.adm && user.r !== 'مدير' && user.r !== 'مدير تنفيذي') return;
         if (it.g !== lastG && SIDE_GROUPS[it.g]) h += '<div class="nws-g">' + SIDE_GROUPS[it.g][en ? 1 : 0] + '</div>';
@@ -676,7 +676,7 @@
     document.querySelectorAll('[data-tool]').forEach(function (n) {
       if (n !== script && !can(user, n.getAttribute('data-tool'))) n.style.display = 'none';
     });
-    // بطاقات تحتاج صلاحية إضافية: <a data-need="ops"> مركز التحكم · <a data-need="fleet"> إدارة الحافلات (نفس شروط القائمة الجانبية)
+    // بطاقات تحتاج صلاحية إضافية: <a data-need="ops"> مركز التحكم · <a data-need="fleet"> إدارة الأسطول (نفس شروط القائمة الجانبية)
     document.querySelectorAll('[data-need]').forEach(function (n) {
       var k = n.getAttribute('data-need'), t = user.t || [], ok = isMgrU(user) ||
         (k === 'ops' ? (user.r === 'غرفة العمليات' || t.indexOf('ops') > -1) : k === 'fleet' ? (t.indexOf('fleet') > -1 || !!(user.lv && user.lv.fleet)) : true);

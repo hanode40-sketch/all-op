@@ -1,7 +1,7 @@
 /* ترجمة إضافية لصفحة التقارير (كل التبويبات) */
 NWI18N.add({
 "🛰️ مركز التحكم CDC": "🛰️ Control Center CDC",
-"🚍 إدارة الحافلات": "🚍 Fleet Management",
+"🚍 إدارة الأسطول": "🚍 Fleet Management",
 "آخر": "Last",
 "آخر تحديث للبيانات": "Data last updated",
 "آخر تشغيل": "Last run",
@@ -21,7 +21,7 @@ NWI18N.add({
 "أيام فتح الرابط": "Days link opened",
 "إجمالي الحافلات": "Total buses",
 "إخفاء": "Hide",
-"إدارة الحافلات": "Fleet Management",
+"إدارة الأسطول": "Fleet Management",
 "إدارة المخالفات المرورية مباشرة": "Traffic Violation Management directly",
 "إصدار جدول الورديات حسب البصمة": "Issue shift schedule by fingerprint",
 "احتياط": "Spare",

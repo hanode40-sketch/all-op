@@ -36,7 +36,7 @@ NWI18N.add({
 "أي تعديل يطبّق خلال دقيقتين، وفتح البرنامج لأول مرة لمستخدم جديد يحتاج يسجل دخول من جديد": "Any change applies within two minutes; a new user opening the program for the first time needs to sign in again",
 "أي صلاحية تتطلب": "Any permission requires",
 "إثبات الحضور": "Attendance proof",
-"إدارة الحافلات": "Fleet Management",
+"إدارة الأسطول": "Fleet Management",
 "إدارة الرحلات": "Trip Management",
 "إدارة المهام": "Task Management",
 "إدارة سكن السائقين": "Driver Accommodation Management",
