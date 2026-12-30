@@ -27,7 +27,7 @@
     var c=d.cdc||{}, s=d.sup||{}, f=d.fleet&&!d.fleet.no?d.fleet:null, why=[];
     var shortG=f?f.rows.filter(function(r){return r.cov==='def'}):[], partG=f?f.rows.filter(function(r){return r.cov==='part'||r.cov==='zero'}):[];
     var red=(c.urg||0)>0||(s.nosup||0)>0||shortG.length>0||(f&&f.sur<0);
-    if(c.urg) why.push(c.urg+T(' رحلة تدخل فوري',' trips need immediate action'));
+    if(c.urg) why.push(c.urg+T(' حالة تتطلب تدخلاً فوريًا',' cases requiring immediate action'));
     if(s.nosup) why.push(s.nosup+T(' عطل بدون حافلة إسناد',' breakdowns without a backup bus'));
     shortG.forEach(function(r){ why.push(T('عجز حافلات في ','Bus shortage at ')+gName(r.g)); });
     var yel=!red&&((c.sec||0)>0||(s.open||0)>0||partG.length>0||(d.shift&&d.shift.route>0&&d.shift.to-Date.now()<90*60e3));
