@@ -63,6 +63,8 @@
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     card: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
     attendance: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
     reports: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-5M16 17v-2"/>',
     fines: '<rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/>',
@@ -373,11 +375,11 @@
     { ik: 'fleet', g: 1, t: 'trip', hash: '#fleet', fleet: 1, ic: '🚍', ar: 'إدارة الحافلات', en: 'Fleet Management', url: 'https://op.nwbus.sa/trip/#fleet' },
     { ik: 'support', g: 1, t: 'trip', hash: '#support', ic: '🛠️', ar: 'إدارة حافلات الإسناد', en: 'Replacement Bus Management', url: 'https://op.nwbus.sa/trip/#support' },
     { ik: 'drivers', g: 1, t: 'drivers',     ic: '👨‍✈️', ar: 'السائقين',     en: 'Drivers', url: HOME_URL + 'drivers.html', grp: 1,
-      sub: [{ ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
-            { ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' },
-            { ic: '✉️', ar: 'إشعارات السائقين', en: 'Driver Notifications', url: HOME_URL + 'drivers.html#msg' },
-            { ic: '📥', ar: 'طلبات السائقين', en: 'Driver Requests', url: HOME_URL + 'drvreq.html' },
-            { ic: '📄', ar: 'التقرير الشهري', en: 'Monthly Report', url: HOME_URL + 'drivers.html#rpt' }] },
+      sub: [{ ik: 'drivers', ic: '👨‍✈️', ar: 'إدارة السائقين', en: 'Drivers Management', url: HOME_URL + 'drivers.html', main: 1 },
+            { ik: 'calendar', ic: '🌴', ar: 'الإجازات والاستعداد', en: 'Leaves & Standby', url: HOME_URL + 'drivers.html#lv' },
+            { ik: 'bell', ic: '✉️', ar: 'إشعارات السائقين', en: 'Driver Notifications', url: HOME_URL + 'drivers.html#msg' },
+            { ik: 'inbox', ic: '📥', ar: 'طلبات السائقين', en: 'Driver Requests', url: HOME_URL + 'drvreq.html' },
+            { ik: 'reports', ic: '📄', ar: 'التقرير الشهري', en: 'Monthly Report', url: HOME_URL + 'drivers.html#rpt' }] },
     { ik: 'housing', g: 1, t: 'housing',     ic: '🏠', ar: 'إدارة سكن السائقين', en: 'Driver Accommodation Management',   url: HOME_URL + 'housing.html' },
     { ik: 'violation', g: 2, t: 'violation',   ic: '📝', ar: 'محضر مخالفة إدارية',  en: 'Administrative Violation Report',  url: 'https://op.nwbus.sa/violation/' },
     { ik: 'fines', g: 2, t: '', ext: 1, noR: ['غرفة العمليات'], ic: '🚦', ar: 'إدارة المخالفات المرورية', en: 'Traffic Violation Management', url: 'https://op.nwbus.sa/fines/' },
@@ -425,7 +427,11 @@
     '.nws-btn:hover{background:rgba(255,255,255,.14);color:#fff}' +
     'html.nws-mini .nws-top{flex-direction:column;padding:12px 10px 0}html.nws-mini .nws-btn .bt{display:none}' +
     '.nws-head{display:flex;align-items:center;gap:10px;padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.07)}' +
-    '.nws-logo{width:42px;height:42px;flex-shrink:0;border-radius:12px;background:linear-gradient(135deg,#f28c28,#e8611a);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px}' +
+    '.nws-logo{width:46px;height:46px;flex-shrink:0;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;padding:5px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 4px 14px rgba(242,140,40,.25)}.nws-logo img{width:100%;height:100%;object-fit:contain;display:block}' +
+    '.nws-search{position:relative;margin:12px 12px 2px}.nws-search input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:#e2e8f0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 12px;padding-inline-start:34px;outline:none}' +
+    '.nws-search input::placeholder{color:#6b7c97}.nws-search input:focus{border-color:#f97316;background:rgba(255,255,255,.09)}.nws-search svg{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:11px;color:#6b7c97;pointer-events:none}' +
+    '.nws-none{display:none;color:#6b7c97;font-size:12.5px;padding:14px 12px}html.nws-mini .nws-search{display:none}' +
+    '.nws-si .sic{display:flex;color:#7f93b3}.nws-si:hover .sic,.nws-si.on .sic{color:#f97316}' +
     '.nws-brand{flex:1;min-width:0}.nws-brand b{display:block;color:#fff;font-size:15px}.nws-brand small{color:#7f8ea8;font-size:12px}' +
     '.nws-tog{background:rgba(255,255,255,.06);border:0;color:#9fb0c9;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px;flex-shrink:0}' +
     '.nws-tog:hover{background:rgba(255,255,255,.12);color:#fff}' +
@@ -584,8 +590,8 @@
       var h = '<div class="nws-top"><button class="nws-btn nws-theme" type="button" title="' + (dark ? (en ? 'Light mode' : 'الوضع النهاري') : (en ? 'Dark mode' : 'الوضع الليلي')) + '">' +
         (dark ? '☀️' : '🌙') + '<span class="bt">' + (dark ? (en ? 'Light' : 'نهاري') : (en ? 'Dark' : 'ليلي')) + '</span></button>' +
         '<button class="nws-btn nws-lang" type="button" title="' + (en ? 'العربية' : 'English') + '">🌐<span class="bt">' + (en ? 'العربية' : 'English') + '</span></button></div>' +
-        '<div class="nws-head"><div class="nws-logo">NW</div><div class="nws-brand"><b>' + (en ? 'Operations Management Platform' : 'منصة إدارة العمليات') +
-        '</b><small>Northwest Bus</small></div><button class="nws-tog" type="button" title="' + (en ? 'Collapse' : 'تصغير') + '">☰</button></div><div class="nws-nav">';
+        '<div class="nws-head"><div class="nws-logo"><img src="' + HOME_URL + 'logo.png?v=1" alt="Northwest Bus"></div><div class="nws-brand"><b>' + (en ? 'Operations Management Platform' : 'منصة إدارة العمليات') +
+        '</b><small>' + (en ? 'Northwest Bus' : 'نورث ويست باص') + '</small></div><button class="nws-tog" type="button" title="' + (en ? 'Collapse' : 'تصغير') + '">☰</button></div><div class="nws-search">' + icon('search', 15) + '<input type="search" placeholder="' + (en ? 'Search programs…' : 'ابحث عن برنامج…') + '" aria-label="' + (en ? 'Search' : 'بحث') + '"></div><div class="nws-nav">';
       var lastG = -1;
       SIDE_ITEMS.forEach(function (it) {
         if (it.t && !can(user, it.t)) return;
@@ -601,7 +607,7 @@
           h += '<div class="nws-grp' + (op ? ' nws-op' : '') + '" data-sk="' + it.ik + '"><a class="nws-i' + (isOn(it) ? ' on' : '') + '" href="' + (it.grp ? '#' : it.url) + '"' + (it.grp ? ' data-grp="1"' : '') + ' title="' + esc(name) + '"><span class="ic">' + (icon(it.ik, 18) || it.ic) + '</span><span class="tx">' + esc(name) + '</span>' +
             '<button class="nws-car" type="button" title="' + (en ? 'More' : 'المزيد') + '">▾</button></a><div class="nws-sub">' +
             it.sub.map(function (x) { var hs = x.url.split('#')[1] || '', on = here.indexOf(x.url.split('#')[0]) === 0 && (hs ? location.hash === '#' + hs : !!x.main && !location.hash);
-              return '<a class="nws-si' + (on ? ' on' : '') + '" href="' + x.url + '"><span>' + x.ic + '</span>' + esc(en ? x.en : x.ar) + '</a>'; }).join('') + '</div></div>';
+              return '<a class="nws-si' + (on ? ' on' : '') + '" href="' + x.url + '"><span class="sic">' + (icon(x.ik, 15) || x.ic) + '</span>' + esc(en ? x.en : x.ar) + '</a>'; }).join('') + '</div></div>';
           return;
         }
         h += '<a class="nws-i' + (isOn(it) ? ' on' : '') + '" href="' + it.url + '" title="' + esc(name) + '"><span class="ic">' + (icon(it.ik, 18) || it.ic) + '</span><span class="tx">' + esc(name) + '</span></a>';
@@ -614,6 +620,14 @@
         if (root.classList.contains('nws-mini') && b.matches('[data-grp]')) { location.href = HOME_URL + 'drivers.html'; return; }   // القائمة مصغّرة: الأيقونة تفتح إدارة السائقين
         var o = !g.classList.contains('nws-op'); g.classList.toggle('nws-op', o);
         try { localStorage.setItem('nwSideSub_' + g.dataset.sk, o ? '1' : '0'); } catch (x) {} }; });
+      var sq = nav.querySelector('.nws-search input'), nv = nav.querySelector('.nws-nav'), none = document.createElement('div');
+      none.className = 'nws-none'; none.textContent = en ? 'No matching program' : 'ما فيه برنامج بهالاسم'; nv.appendChild(none);
+      sq.oninput = function () { var q = sq.value.trim().toLowerCase(), any = false;
+        nv.querySelectorAll('.nws-i,.nws-si').forEach(function (a) { var g = a.closest('.nws-grp'), t = a.textContent.toLowerCase(), ok = !q || t.indexOf(q) > -1;
+          if (a.classList.contains('nws-i') && g) ok = ok || [].some.call(g.querySelectorAll('.nws-si'), function (x) { return x.textContent.toLowerCase().indexOf(q) > -1; });
+          a.style.display = ok ? '' : 'none'; if (ok) any = true; if (q && g && ok) g.classList.add('nws-op'); });
+        nv.querySelectorAll('.nws-g').forEach(function (h) { h.style.display = q ? 'none' : ''; }); none.style.display = any ? 'none' : 'block'; };
+      sq.onkeydown = function (e) { if (e.key === 'Enter') { var f = [].find.call(nv.querySelectorAll('.nws-si,.nws-i'), function (a) { return a.style.display !== 'none' && a.getAttribute('href') && a.getAttribute('href') !== '#'; }); if (f) location.href = f.href; } if (e.key === 'Escape') { sq.value = ''; sq.oninput(); } };
       nav.querySelector('.nws-out').onclick = function () { if (confirm(en ? 'Sign out?' : 'تسجيل الخروج؟')) logout(); };
       nav.querySelector('.nws-theme').onclick = function () { toggleTheme(); setTimeout(render, 30); };
       nav.querySelector('.nws-lang').onclick = function () { toggleLang(); setTimeout(render, 60); };
