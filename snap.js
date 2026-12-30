@@ -105,7 +105,7 @@
 
     // الحالة التشغيلية للكراجات: الرحلات · التدخل · الجاهز · المطلوب · الاحتياطي · صافي الفائض
     var G={}; (d.gars||[]).forEach(function(r){ G[r.g]={g:r.g,n:r.n,done:r.done,u:r.urg,s:r.sec}; });
-    if(hasFl&&f) f.rows.forEach(function(r){ var o=G[r.g]||(G[r.g]={g:r.g}); o.cov=r.cov; o.ok=r.ok; o.dn=r.dn; o.res=r.res; o.diff=r.diff; });
+    if(hasFl&&f) f.rows.forEach(function(r){ var o=G[r.g]||(G[r.g]={g:r.g}); o.cov=r.cov; o.ok=r.ok; o.out=r.out; o.dn=r.dn; o.res=r.res; o.diff=r.diff; });
     var GL=Object.keys(G).map(function(k){return G[k]}).filter(function(o){ return o.g&&o.g!=='—'&&(o.n||o.ok||o.dn); }).sort(function(a,b){ return (b.dn||b.n||0)-(a.dn||a.n||0); });
     if(d.gar) GL=GL.filter(function(o){ return o.g===d.gar; });
     var GH='', FL=hasFl&&f, TR=!!d.gars;
@@ -113,10 +113,10 @@
       var col=function(o){ return (o.u||o.cov==='def')?'#dc2626':(o.s||o.cov==='part'||o.cov==='zero')?'#ca8a04':'#16a34a'; };
       var pill=function(v){ if(v==null) return '—'; var k=v>0?'p':v<0?'m':'z'; return '<span class="np '+k+'" dir="ltr">'+(v>0?'+':v<0?'−':'')+Math.abs(v)+'</span>'; };
       GH='<div class="sp sp-g"><h3><span>🏢 '+T('الحالة التشغيلية للكراجات','Depot operational status')+'</span>'+(FL?'<a href="'+TRIP+'#fleet">'+T('التوازن التشغيلي','Fleet balance')+' ‹</a>':'')+'</h3><div class="gtw"><table class="gt"><thead><tr><th>'+T('الكراج','Depot')+'</th>'+
-        (TR?'<th>'+T('الرحلات المكتملة','Trips done')+'</th><th>'+T('تدخل','Action')+'</th>':'')+(FL?'<th>'+T('الجاهز','Ready')+'</th><th>'+T('المطلوب','Required')+'</th><th>'+T('الاحتياطي المطلوب','Spare required')+'</th><th>'+T('صافي الفائض','Net surplus')+'</th>':'')+'</tr></thead><tbody>'+
+        (TR?'<th>'+T('الرحلات المكتملة','Trips done')+'</th>':'')+(FL?'<th>'+T('الجاهز','Ready')+'</th><th>'+T('غير جاهز','Not ready')+'</th><th>'+T('المطلوب','Required')+'</th><th>'+T('الاحتياطي المطلوب','Spare required')+'</th><th>'+T('صافي الفائض','Net surplus')+'</th>':'')+'</tr></thead><tbody>'+
         GL.map(function(o){ return '<tr><td><span class="dot" style="--c:'+col(o)+'"></span>'+esc(gName(o.g))+'</td>'+
-          (TR?'<td>'+(o.n?'<b>'+(o.done||0)+'</b>'+T(' من ',' of ')+o.n:'—')+'</td><td>'+(o.u?'<b class="cu">'+o.u+'</b>':'')+(o.u&&o.s?' · ':'')+(o.s?'<b class="cs">'+o.s+'</b>':'')+(!o.u&&!o.s?'<span class="c0">0</span>':'')+'</td>':'')+
-          (FL?'<td>'+(o.ok!=null?o.ok:'—')+'</td><td>'+(o.dn!=null?o.dn:'—')+'</td><td>'+(o.res==null?(o.ok!=null?'<b>'+Math.max(0,o.ok-(o.dn||0))+'</b> <span class="c0">'+T('المتواجد في الكراج','at the depot')+'</span>':'—'):o.res)+'</td><td>'+pill(o.diff)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div></div>';
+          (TR?'<td>'+(o.n?'<b>'+(o.done||0)+'</b>'+T(' من ',' of ')+o.n:'—')+'</td>':'')+
+          (FL?'<td>'+(o.ok!=null?o.ok:'—')+'</td><td>'+(o.out?'<b class="cu">'+o.out+'</b>':'<span class="c0">'+(o.out===0?0:'—')+'</span>')+'</td><td>'+(o.dn!=null?o.dn:'—')+'</td><td>'+(o.res==null?(o.ok!=null?'<b>'+Math.max(0,o.ok-(o.dn||0))+'</b> <span class="c0">'+T('المتواجد في الكراج','at the depot')+'</span>':'—'):o.res)+'</td><td>'+pill(o.diff)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div></div>';
     }
     $('snap-2').innerHTML=AH+DH+GH;
     $('snap-2').classList.toggle('nod',!DH);
