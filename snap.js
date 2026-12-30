@@ -137,8 +137,9 @@
   function start(){
     if(started) return; var A=window.NWAuth; if(!A||!A.can) return;
     started=true;
-    var hasTrip=vis('a.card[data-tool="trip"]'), det=$('allp');
-    if(!hasTrip){ if(det) det.open=true; return; }   // ما عنده إدارة الرحلات: الرئيسية تبقى البرامج زي ما هي
+    var hasTrip=vis('a.card[data-tool="trip"]'), det=$('allp'), disp=String(A.role||'').replace(/\u0651/g,'').trim()==='مرحل';
+    if(!hasTrip||disp){   // المرحّل: الرئيسية تعرض برامجه بس (بدون لوحة التشغيل)
+ if(det) det.open=true; return; }   // ما عنده إدارة الرحلات: الرئيسية تبقى البرامج زي ما هي
     $('snap').hidden=false; document.body.classList.add('has-snap');
     var op=null; try{ op=localStorage.getItem('nwAllProgOpen'); }catch(_){}
     if(det){ det.open=op==='1'; det.addEventListener('toggle',function(){ try{ localStorage.setItem('nwAllProgOpen',det.open?'1':'0'); }catch(_){} }); }
