@@ -116,7 +116,7 @@
         (TR?'<th>'+T('الرحلات المكتملة','Trips done')+'</th><th>'+T('تدخل','Action')+'</th>':'')+(FL?'<th>'+T('الجاهز','Ready')+'</th><th>'+T('المطلوب','Required')+'</th><th>'+T('الاحتياطي المطلوب','Spare required')+'</th><th>'+T('صافي الفائض','Net surplus')+'</th>':'')+'</tr></thead><tbody>'+
         GL.map(function(o){ return '<tr><td><span class="dot" style="--c:'+col(o)+'"></span>'+esc(gName(o.g))+'</td>'+
           (TR?'<td>'+(o.n?'<b>'+(o.done||0)+'</b>'+T(' من ',' of ')+o.n:'—')+'</td><td>'+(o.u?'<b class="cu">'+o.u+'</b>':'')+(o.u&&o.s?' · ':'')+(o.s?'<b class="cs">'+o.s+'</b>':'')+(!o.u&&!o.s?'<span class="c0">0</span>':'')+'</td>':'')+
-          (FL?'<td>'+(o.ok!=null?o.ok:'—')+'</td><td>'+(o.dn!=null?o.dn:'—')+'</td><td>'+(o.res==null?(o.ok!=null?'<span class="c0">'+T('الرصيد المتبقي','Remaining')+'</span>':'—'):o.res)+'</td><td>'+pill(o.diff)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div></div>';
+          (FL?'<td>'+(o.ok!=null?o.ok:'—')+'</td><td>'+(o.dn!=null?o.dn:'—')+'</td><td>'+(o.res==null?(o.ok!=null?'<b>'+Math.max(0,o.ok-(o.dn||0))+'</b> <span class="c0">'+T('المتواجد في الكراج','at the depot')+'</span>':'—'):o.res)+'</td><td>'+pill(o.diff)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div></div>';
     }
     $('snap-2').innerHTML=AH+DH+GH;
     $('snap-2').classList.toggle('nod',!DH);
