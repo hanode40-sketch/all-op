@@ -396,7 +396,8 @@
       sub: [{ ic: '🚌', ar: 'إدارة الرحلات والترحيل', en: 'Trip Management & Dispatch', url: HOME_URL + 'reports.html#route', main: 1 },
             { ic: '📍', ar: 'تسجيلات الكباتن', en: 'Captain Check-ins', url: HOME_URL + 'reports.html#capt' },
             { ic: '🚦', ar: 'المخالفات المرورية', en: 'Traffic Violations', url: HOME_URL + 'reports.html#fines' },
-            { ic: '📸', ar: 'إثبات الدوام', en: 'Attendance', url: HOME_URL + 'reports.html#att' }] },
+            { ic: '📸', ar: 'إثبات الدوام', en: 'Attendance', url: HOME_URL + 'reports.html#att' },
+            { ic: '🚍', ar: 'إدارة الحافلات', en: 'Fleet Management', url: HOME_URL + 'reports.html#fleet' }] },
     { ik: 'review', g: 3, t: 'review',      ic: '🔎', ar: 'مراجعة جودة البيانات',     en: 'Data Quality Review',       url: HOME_URL + 'review.html' },
     // الإعدادات: للمدير فقط
     { ik: 'settings', g: 5, t: '', adm: 1, ic: '⚙️', ar: 'الإعدادات',           en: 'Settings',          url: HOME_URL + 'settings.html' }

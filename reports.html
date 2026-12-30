@@ -77,6 +77,7 @@
     <button class="tab" data-r="ops">🛰️ مركز التحكم CDC</button>
     <button class="tab" data-r="fines">🚦 المخالفات المرورية</button>
     <button class="tab" data-r="att">📸 إثبات الدوام</button>
+    <button class="tab" data-r="fleet">🚍 إدارة الحافلات</button>
   </nav>
   <div class="filters">
     <label>من<input type="date" id="fFrom"></label>
@@ -96,7 +97,7 @@
   const FINES_API='https://script.google.com/macros/s/AKfycbyhMGws-oWKytVX3_tG_C9SsEwvf6cyLzCJmuiRpm4OyCS3xYcoFmjFfxuRcOrNDTmxfw/exec';
   const pad=n=>String(n).padStart(2,'0'), ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const pct=(a,b)=>b?Math.round(a*1000/b)/10:0, nf=n=>Number(n||0).toLocaleString('en-US');
-  let R=(location.hash||'#route').slice(1); if(!['route','capt','ops','fines','att'].includes(R)) R='route';
+  let R=(location.hash||'#route').slice(1); if(!['route','capt','ops','fines','att','fleet'].includes(R)) R='route';
   const now=new Date(), EN=()=>window.NWI18N&&NWI18N.lang&&NWI18N.lang()==='en';
   const paintDt=()=>{ $('rDt').setAttribute('data-noi18n',''); $('rDt').textContent=EN()?now.toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'}):now.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'})+' · '+now.toLocaleDateString('ar-SA',{year:'numeric',month:'2-digit',day:'2-digit'}); };
   paintDt(); window.addEventListener('storage',e=>{ if(e.key==='hubLang') setTimeout(paintDt,50); }); window.addEventListener('nwlang',paintDt);
@@ -109,7 +110,7 @@
   $('go').onclick=()=>{ document.querySelectorAll('.q').forEach(x=>x.classList.remove('on')); load(); };
   $('print').onclick=()=>window.print();
   $('tabs').onclick=e=>{ const b=e.target.closest('[data-r]'); if(b){ R=b.dataset.r; history.replaceState(null,'','#'+R); load(); } };
-  window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h&&h!==R&&['route','capt','ops','fines','att'].includes(h)){ R=h; load(); } });
+  window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h&&h!==R&&['route','capt','ops','fines','att','fleet'].includes(h)){ R=h; load(); } });
 
   const kpi=(v,l,c,ic,sub)=>`<div class="kpi" style="background:${c}"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}<i>${ic}</i></div>`;
   const bar=(p,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%;background:${c}"></i></div>`;
@@ -167,6 +168,7 @@
       let h='';
       if(R==='fines') h=await rFines(from,to);
       else if(R==='ops') h=await rOps(from,to);
+      else if(R==='fleet') h=await rFleet(from,to);
       else { const j=await NWAuth.call('rptGet',{kind:R,from,to}); if(!j||!j.ok) throw new Error(j&&j.error==='FORBIDDEN'?'التقارير للمدراء والإدارة فقط':j&&j.error==='RANGE'?'الفترة طويلة — أقصى شي 3 شهور':(j&&j.error)||'خطأ');
         h=R==='route'?rRoute(j):R==='capt'?await rCapt(j):rAtt(j); h+=`<div class="note">آخر تحديث للبيانات: ${esc(j.at)} (تتحدث كل 10 دقائق)</div>`; }
       if(my===SEQ){ $('out').innerHTML=h; jumpBar(); }
@@ -248,6 +250,48 @@
     const B={}; const bb=k=>B[k]=B[k]||{by:k,st:0,iss:0,tr:0};
     S.forEach(x=>{ if(x.by) bb(x.by).st++; }); I.forEach(x=>{ if(x.by) bb(x.by).iss++; }); TR.forEach(x=>{ if(x.by) bb(x.by).tr++; });
     h+=table('ob','حسب الموظف','مين سجّل في مركز التحكم',[['الموظف',r=>r.by],['محطات',r=>r.st,1],['أعطال',r=>r.iss,1],['بيانات رحلات',r=>r.tr,1],['المجموع',r=>r.st+r.iss+r.tr,1]],Object.values(B).sort((a,b)=>(b.st+b.iss+b.tr)-(a.st+a.iss+a.tr)));
+    return h;
+  }
+
+  /* ---- إدارة الحافلات (حالة الأسطول + التشغيل اليومي + الأعطال + الحافلة المقترحة) ---- */
+  const FL_NUMS='4001 4002 4003 4004 4005 4006 4007 4008 4009 4010 4011 4012 4013 4014 4015 4101 4102 4103 4104 4105 4106 4107 4108 4109 4110 4111 4112 4113 4114 4115 4116 4117 4118 4119 4120 4121 4122 4123 4124 4125 4126 4127 4128 4129 4130 4131 4132 4133 4134 4135 4136 4137 4138 4139 4140 4141 4142 4143 4144 4145 4146 4147 4148 4149 4150 4151 4152 4153 4154 4155 4156 4157 4158 4201 4202 4203 4204 4205 4206 4207 4208 4209 4210 4211 4212 4213 4214 4215 4216 4217 4218 4219 4220 4221 4222 4223 4224 4225 4226 4227 4228 4229 4230 4231 4232 4233 4234 4235 4236 4237 4238 4239 4240 4241 4242 4243 4244 4245 4246 4247 4248 4249 4250 4301 4302 4303 4304 4305 4306 4307 4308 4309 4310 4311 4312 4313 4314 4315 4316 4317 4318 4319 4320 4321 4322 4323 4324 4325 4326 4327 4328 4329 4330'.split(' '), flCat=b=>/^40/.test(b)?'VIP':/^41/.test(b)?'Standard':'Wheelchair';
+  const FL_OUT=['صيانة','حادث','خارج الخدمة','تخزين','عرض ومناسبات'], flOk=st=>!st||st==='شغالة'||st==='احتياط';
+  async function rFleet(from,to){
+    const err=j=>j&&j.error==='FORBIDDEN'?'تقرير الحافلات لمن عنده صلاحية «إدارة الحافلات»':j&&/UNKNOWN_ACTION/.test(j.error||'')?'السيرفر يحتاج التحديث (Code.gs و Fleet.gs)':(j&&j.error)||'خطأ في الاتصال';
+    const [f,sp,sr]=await Promise.all([NWAuth.call('fleetGet',{}).catch(()=>null),NWAuth.call('supportRange',{from,to}).catch(()=>null),NWAuth.call('fleetSugRep',{from,to}).catch(()=>null)]);
+    if(!f||!f.ok) throw new Error(err(f));
+    const S=f.status||{}, U=f.usage||{}, B=FL_NUMS.map(b=>({b,c:flCat(b),s:S[b]||{},u:U[b]||null}));
+    const ready=B.filter(x=>flOk(x.s.st)), out=B.filter(x=>!flOk(x.s.st));
+    const DD=Object.keys(f.days||{}).filter(d=>d>=from&&d<=to).sort(), dv=DD.map(d=>f.days[d]), avg=dv.length?Math.round(dv.reduce((a,x)=>a+x,0)/dv.length):0;
+    const BR=(sp&&sp.ok&&sp.items)||[], SG=(sr&&sr.ok)?sr.rows:null, sOk=SG?SG.filter(x=>x.bus===x.sug).length:0;
+    const cut=Object.keys(f.days||{}).sort()[0];
+    let h=`<div class="kpis">${kpi(nf(B.length),'إجمالي الحافلات','var(--c3)','🚍','VIP '+B.filter(x=>x.c==='VIP').length+' · Standard '+B.filter(x=>x.c==='Standard').length+' · Wheelchair '+B.filter(x=>x.c==='Wheelchair').length)}
+      ${kpi(pct(ready.length,B.length)+'%','الجاهزية (الحين)','var(--c2)','✅',nf(ready.length)+' جاهزة · '+nf(out.length)+' خارج التشغيل')}
+      ${kpi(dv.length?nf(avg):'—','متوسط التشغيل اليومي','var(--c4)','📅',dv.length?'الأعلى '+Math.max(...dv)+' · الأقل '+Math.min(...dv)+' · '+dv.length+' يوم':'ما فيه بيانات تشغيل في الفترة')}
+      ${kpi(nf(BR.length),'أعطال (حافلات إسناد)','var(--c1)','🛠',nf(new Set(BR.map(x=>x.brokenBus).filter(Boolean)).size)+' حافلة تعطلت')}
+      ${kpi(SG?pct(sOk,SG.length)+'%':'—','اعتماد الحافلة المقترحة','#7c3aed','💡',SG?nf(sOk)+' من '+nf(SG.length)+' واجب':'السيرفر يحتاج التحديث')}</div>
+      <div class="note">الجاهزية والحالات = الوضع الحالي في «إدارة الحافلات» (مو حسب الفترة) · التشغيل اليومي = عدد الحافلات بدون تكرار اللي انعيّنت كل يوم (متوفر لآخر 30 يوم${cut&&from<cut?' — الفترة اللي قبل '+esc(cut)+' ما تظهر':''}).</div>`;
+    h+=table('fd','التشغيل اليومي','كم حافلة اشتغلت كل يوم',[['التاريخ',r=>r.d],['اليوم',r=>['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][new Date(r.d+'T12:00:00').getDay()]],['حافلات اشتغلت',r=>r.n,1],['الفرق عن المتوسط',r=>r.n-avg,1,r=>{ const v=r.n-avg; return v>0?'<b style="color:#2563eb">+'+v+'</b>':v<0?'<b style="color:#dc2626">'+v+'</b>':'0'; }]],DD.map(d=>({d,n:f.days[d]})).reverse());
+    const cats=['VIP','Standard','Wheelchair'], stL=['شغالة','احتياط',''].concat(FL_OUT);
+    h+=`<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">`+
+      table('fs','حسب الحالة','',[['الحالة',r=>r.st||'بدون حالة'],...cats.map(c=>[c,r=>r[c],1]),['المجموع',r=>r.n,1]],stL.map(st=>{ const L=B.filter(x=>(x.s.st||'')===st), o={st,n:L.length}; cats.forEach(c=>o[c]=L.filter(x=>x.c===c).length); return o; }).filter(o=>o.n))+
+      table('fg','حسب الكراج المسجّل','',[['الكراج',r=>r.g],['الحافلات',r=>r.n,1],['جاهزة',r=>r.ok,1],['خارج التشغيل',r=>r.n-r.ok,1],['منقولة له 🔁',r=>r.mv,1]],(()=>{ const G={}; B.forEach(x=>{ const g=x.s.gar||'بدون كراج', o=G[g]=G[g]||{g,n:0,ok:0,mv:0}; o.n++; if(flOk(x.s.st)) o.ok++; }); B.forEach(x=>{ if(x.s.mv){ const o=G[x.s.mv]=G[x.s.mv]||{g:x.s.mv,n:0,ok:0,mv:0}; o.mv++; } }); return Object.values(G).sort((a,b)=>b.n-a.n); })())+`</div>`;
+    h+=table('fo','الحافلات خارج التشغيل','الوضع الحالي',[['الحافلة',r=>r.b],['الفئة',r=>r.c],['الكراج',r=>r.s.gar||''],['الحالة',r=>r.s.st],['الملاحظة',r=>r.s.note||''],['آخر تشغيل',r=>r.u&&r.u.last||''],['عدّلها',r=>r.s.by||''],['الوقت',r=>r.s.at||'']],out.sort((a,b)=>FL_OUT.indexOf(a.s.st)-FL_OUT.indexOf(b.s.st)||a.b.localeCompare(b.b)));
+    const cnt=(L,fn)=>{ const o={}; L.forEach(x=>{ const k=fn(x)||'—'; o[k]=(o[k]||0)+1; }); return Object.keys(o).map(k=>({k,n:o[k]})).sort((a,b)=>b.n-a.n); };
+    h+=`<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">`+
+      table('fb','الحافلات الأكثر أعطالاً','خلال الفترة',[['الحافلة',r=>r.k],['الفئة',r=>r.k==='—'?'':flCat(r.k)],['عدد الأعطال',r=>r.n,1]],cnt(BR,x=>String(x.brokenBus||'').replace(/\D/g,'')),{f:['المتكررة بس',r=>r.n>1]})+
+      table('fr','أسباب الأعطال','خلال الفترة',[['السبب',r=>r.k],['العدد',r=>r.n,1]],cnt(BR,x=>x.reason))+`</div>`;
+    h+=table('fu','استخدام الحافلات','آخر 30 يوم',[['الحافلة',r=>r.b],['الفئة',r=>r.c],['الكراج',r=>r.s.gar||''],['الحالة',r=>r.s.st||'بدون حالة'],['أيام التشغيل',r=>r.u?r.u.n:0,1],['آخر تشغيل',r=>r.u&&r.u.last||''],['آخر واجب',r=>r.u&&r.u.duty||'']],
+      B.slice().sort((a,b)=>(a.u?a.u.n:0)-(b.u?b.u.n:0)||a.b.localeCompare(b.b)),{f:['الجاهزة اللي ما اشتغلت',r=>flOk(r.s.st)&&!(r.u&&r.u.n)]});
+    const MV=B.filter(x=>x.s.mv);
+    if(MV.length) h+=table('fm','الحافلات المنقولة بين الكراجات 🔁','آخر نقل مسجّل لكل حافلة',[['الحافلة',r=>r.b],['الفئة',r=>r.c],['الكراج المسجّل',r=>r.s.gar||''],['نُقلت إلى',r=>r.s.mv],['وقت النقل',r=>r.s.mvAt||''],['آخر تشغيل',r=>r.u&&r.u.last||'']],MV.sort((a,b)=>String(b.s.mvAt).localeCompare(String(a.s.mvAt))));
+    if(SG){ const NO=SG.filter(x=>x.bus!==x.sug), BY={}; SG.forEach(x=>{ const o=BY[x.by||'—']=BY[x.by||'—']||{by:x.by||'—',n:0,ok:0}; o.n++; if(x.bus===x.sug) o.ok++; });
+      h+=`<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">`+
+        table('fsb','اعتماد الحافلة المقترحة حسب المرحّل','',[['سكّنها',r=>r.by],['لها اقتراح',r=>r.n,1],['اعتمد',r=>r.ok,1],['النسبة',r=>pct(r.ok,r.n),1,r=>pill(pct(r.ok,r.n),80,50)]],Object.values(BY).sort((a,b)=>b.n-a.n))+
+        table('fsr','أسباب عدم اعتماد المقترحة','',[['السبب',r=>r.k],['العدد',r=>r.n,1]],cnt(NO,x=>x.note||'بدون سبب'))+`</div>`;
+      h+=table('fsn','الواجبات اللي ما اعتُمدت فيها الحافلة المقترحة','',[['التاريخ',r=>r.d],['الواجب',r=>r.duty],['المقترحة',r=>r.sug,1],['انسكنت',r=>r.bus||'شالها',1],['السبب',r=>r.note||'بدون سبب',0,r=>r.note?esc(r.note):'<b style="color:#dc2626">بدون سبب</b>'],['سكّنها',r=>r.by||''],['الوقت',r=>r.at||'']],
+        NO.sort((a,b)=>(b.d+b.at).localeCompare(a.d+a.at)),{f:['بدون سبب بس',r=>!r.note]}); }
+    else h+=`<div class="msg">💡 تقرير اعتماد الحافلة المقترحة يحتاج تحديث السيرفر (Code.gs و Fleet.gs).</div>`;
     return h;
   }
 
