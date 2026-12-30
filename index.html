@@ -254,6 +254,7 @@ html[data-theme="dark"] .np.p{color:#4ade80;background:#0f2e1c;border-color:#166
   <div id="nw-myperf"></div>
 
   <details class="allp" id="allp" open><summary><span data-ar="كل البرامج" data-en="All programs">كل البرامج</span><small id="allp-n"></small></summary>
+  <script>/* نطوي البرامج من أول لحظة لو الجهاز يعرض «وضع التشغيل» (بدون ما تطلع وتختفي) */try{var _d=document.getElementById('allp');if(localStorage.getItem('nwHomeSnap')==='1'&&localStorage.getItem('nwAllProgOpen')!=='1'){_d.open=false;document.getElementById('snap').hidden=false;}}catch(e){}</script>
   <main class="groups">
   <section class="grp" data-grp="shift">
     <h2 class="grp-t"><span data-ar="الوردية" data-en="Shift">الوردية</span></h2>
@@ -613,7 +614,7 @@ html[data-theme="dark"] .np.p{color:#4ade80;background:#0f2e1c;border-color:#166
 </script>
 <script src="tasks-alert.js"></script>
 <script src="my-perf.js?v=1224r"></script>
-<script src="snap.js?v=1231c"></script>
+<script src="snap.js?v=1231d"></script>
 <script>/* بطاقة «السائقين»: الأزرار الصغيرة تفتح كل قسم مباشرة (مهمة للجوال لأن القائمة الجانبية تظهر على الكمبيوتر بس) */
 document.addEventListener('click',function(e){ if(!e.target.closest) return;
   var c=e.target.closest('.csub[data-go]'); if(c){ e.preventDefault(); e.stopPropagation(); location.href=c.getAttribute('data-go'); return; }

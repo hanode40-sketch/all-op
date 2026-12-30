@@ -150,8 +150,9 @@
     started=true;
     var hasTrip=vis('a.card[data-tool="trip"]'), det=$('allp'), disp=String(A.role||'').replace(/\u0651/g,'').trim()==='مرحل';
     if(!hasTrip||disp){   // المرحّل: الرئيسية تعرض برامجه بس (بدون لوحة التشغيل)
+      try{ localStorage.setItem('nwHomeSnap','0'); }catch(_){} $('snap').hidden=true;
  if(det) det.open=true; return; }   // ما عنده إدارة الرحلات: الرئيسية تبقى البرامج زي ما هي
-    $('snap').hidden=false; document.body.classList.add('has-snap');
+    $('snap').hidden=false; document.body.classList.add('has-snap'); try{ localStorage.setItem('nwHomeSnap','1'); }catch(_){}
     var op=null; try{ op=localStorage.getItem('nwAllProgOpen'); }catch(_){}
     if(det){ det.open=op==='1'; det.addEventListener('toggle',function(){ try{ localStorage.setItem('nwAllProgOpen',det.open?'1':'0'); }catch(_){} }); }
     D=load(); if(D) render();
