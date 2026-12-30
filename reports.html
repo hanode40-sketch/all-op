@@ -314,7 +314,7 @@
     if(SG){ const NO=SG.filter(x=>x.bus!==x.sug), BY={}; SG.forEach(x=>{ const o=BY[x.by||'—']=BY[x.by||'—']||{by:x.by||'—',n:0,ok:0}; o.n++; if(x.bus===x.sug) o.ok++; });
       h+=`<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">`+
         table('fsb','اعتماد الحافلة المقترحة حسب المرحّل','',[['سكّنها',r=>r.by],['لها اقتراح',r=>r.n,1],['اعتمد',r=>r.ok,1],['النسبة',r=>pct(r.ok,r.n),1,r=>pill(pct(r.ok,r.n),80,50)]],Object.values(BY).sort((a,b)=>b.n-a.n))+
-        table('fsr','أسباب عدم اعتماد المقترحة','',[['السبب',r=>r.k],['العدد',r=>r.n,1]],cnt(NO,x=>x.note||'بدون سبب'))+`</div>`;
+        table('fsr','أسباب عدم اعتماد المقترحة','',[['السبب',r=>r.k],['العدد',r=>r.n,1]],cnt(NO,x=>(x.note||'بدون سبب').split(' — ')[0]))+`</div>`;
       h+=table('fsn','الواجبات اللي ما اعتُمدت فيها الحافلة المقترحة','',[['التاريخ',r=>r.d],['الواجب',r=>r.duty],['المقترحة',r=>r.sug,1],['انسكنت',r=>r.bus||'شالها',1],['السبب',r=>r.note||'بدون سبب',0,r=>r.note?esc(r.note):'<b style="color:#dc2626">بدون سبب</b>'],['سكّنها',r=>r.by||''],['الوقت',r=>r.at||'']],
         NO.sort((a,b)=>(b.d+b.at).localeCompare(a.d+a.at)),{f:['بدون سبب بس',r=>!r.note]}); }
     else h+=`<div class="msg">💡 تقرير اعتماد الحافلة المقترحة يحتاج تحديث السيرفر (Code.gs و Fleet.gs).</div>`;
