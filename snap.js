@@ -17,8 +17,8 @@
   function hm(t){ var d=new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
   function user(){ var A=window.NWAuth||{}; return String(A.user||A.u||A.name||''); }
 
-  var WHY={hard:['🔧 عطل أو حادث','🔧 Breakdown or accident'],open:['📲 الكابتن ما فتح رابط الرحلة',"📲 Captain hasn't opened the trip link"],
-    dep:['🚩 ما تحركت من المحطة الأولى','🚩 Not departed from the first stop'],arr:['🏁 فات موعد الوصول للمحطة الأخيرة','🏁 Final arrival overdue'],
+  var WHY={hard:['🔧 عطل أو حادث','🔧 Breakdown or accident'],open:['📲 لم يفتح السائق رابط الرحلة',"📲 Driver hasn't opened the trip link"],
+    dep:['🚩 لم تُسجَّل مغادرة محطة الانطلاق','🚩 Departure from origin not recorded'],arr:['🏁 تجاوز موعد الوصول المجدول للمحطة النهائية','🏁 Scheduled arrival at final stop exceeded'],
     cap:['🚨 بلاغ من الكابتن','🚨 Captain report'],iss:['⚠️ بلاغ مفتوح','⚠️ Open issue'],mid:['📍 متأخرة عن محطة وسطية','📍 Late at a middle stop'],
     late:['⏱ متأخرة','⏱ Running late'],early:['↩️ غادر قبل الموعد','↩️ Left before schedule']};
   var COV={def:['🔴 عجز','🔴 Shortage','#dc2626'],none:['⚪ لا يوجد احتياطي مطلوب','⚪ No spare needed','#94a3b8'],zero:['🟠 دون احتياطي','🟠 No spare','#ea580c'],part:['🟡 غير مكتمل','🟡 Incomplete','#ca8a04'],ok:['🟢 مكتمل','🟢 Complete','#16a34a']};
@@ -31,7 +31,7 @@
     if(s.nosup) why.push(s.nosup+T(' عطل بدون حافلة إسناد',' breakdowns without a backup bus'));
     shortG.forEach(function(r){ why.push(T('عجز حافلات في ','Bus shortage at ')+gName(r.g)); });
     var yel=!red&&((c.sec||0)>0||(s.open||0)>0||partG.length>0||(d.shift&&d.shift.route>0&&d.shift.to-Date.now()<90*60e3));
-    if(c.sec) why.push(c.sec+T(' تدخل ثانوي',' secondary interventions'));
+    if(c.sec) why.push(c.sec+T(' حالة تتطلب المتابعة',' cases requiring follow-up'));
     if(s.open&&!s.nosup) why.push(s.open+T(' بلاغ إسناد مفتوح',' open backup reports'));
     partG.forEach(function(r){ why.push(T('الاحتياطي غير مكتمل في ','Incomplete spares at ')+gName(r.g)); });
     if(d.shift&&d.shift.route>0&&d.shift.to-Date.now()<90*60e3) why.push(d.shift.route+T(' مسار باقي قبل نهاية الوردية',' routes left before shift end'));
@@ -47,7 +47,7 @@
     var box=$('snap'); if(!box||!D) return;
     var d=D, L=level(d), hasOps=vis('a.card[data-need="ops"]'), hasFl=vis('a.card[data-need="fleet"]'), hasDrv=vis('a.card[data-tool="drivers"]');
     if(d.err&&!d.trips){ $('snap-bar').className='snap-bar lv-n'; $('snap-bar').innerHTML='<span class="sb-i">⚠️</span><span class="sb-t"><b>'+T('تعذّر تحميل وضع التشغيل','Could not load operations status')+'</b><small>'+esc(d.err)+'</small></span><span class="sb-u"><button type="button" data-snapr>'+T('🔄 إعادة المحاولة','🔄 Retry')+'</button></span>'; return; }
-    var ICO={r:'🔴',y:'🟡',g:'🟢',n:'⚪'}, TTL={r:T('التشغيل يحتاج تدخل','Operations need action'),y:T('التشغيل يحتاج متابعة','Operations need follow-up'),g:T('التشغيل مستقر','Operations are stable'),n:T('وضع التشغيل','Operations status')};
+    var ICO={r:'🔴',y:'🟡',g:'🟢',n:'⚪'}, TTL={r:T('التشغيل يتطلب تدخلاً عاجلاً','Operations require urgent action'),y:T('التشغيل يحتاج متابعة','Operations need follow-up'),g:T('التشغيل مستقر','Operations are stable'),n:T('وضع التشغيل','Operations status')};
     var scope=d.gar?gName(d.gar):(d.lim&&d.lim.length?d.lim.map(gName).join(T('، ',', ')):T('كل الكراجات','All depots'));
     var sub=L.why.length?L.why.slice(0,3).join(' · '):(L.k==='g'?T('ما فيه شي يحتاج تدخل الحين','Nothing needs action right now'):'');
     var stale=Date.now()-d.at>3*60e3;
@@ -60,12 +60,12 @@
     // 1) رحلات اليوم
     if(t.done!=null) K.push(tile(TRIP+(ops?'#ops':''),'#0d9488','trip',T('رحلات اليوم',"Today's trips"),t.n,T('رحلة','trips'),[
       T('جارية ','Running ')+'<b>'+t.run+'</b> · '+T('مكتملة ','Done ')+'<b>'+t.done+'</b> · '+T('لم تبدأ ','Not started ')+'<b>'+t.wait+'</b>',
-      t.ontime!=null?'<span class="'+(t.ontime>=90?'g':t.ontime>=75?'y':'r')+'">'+T('الالتزام بالموعد ','On-time ')+'<bdi dir="ltr">'+t.ontime+'%</bdi></span>':'']));
+      t.ontime!=null?'<span class="'+(t.ontime>=90?'g':t.ontime>=75?'y':'r')+'">'+T('نسبة الالتزام بالمواعيد ','On-time rate ')+'<bdi dir="ltr">'+t.ontime+'%</bdi></span>':'']));
     else if(t.n!=null) K.push(tile(TRIP,'#0d9488','trip',T('رحلات اليوم',"Today's trips"),t.n,T('رحلة','trips'),[T('في ','In ')+'<b>'+t.duties+'</b>'+T(' واجب',' duties')]));
     // 2) مركز التحكم
     if(ops&&c) K.push(tile(TRIP+'#ops',c.urg?'#dc2626':c.sec?'#ca8a04':'#16a34a','ops',T('مركز التحكم CDC','Control Center (CDC)'),c.urg,T('تدخل فوري','immediate'),[
       c.urg?T('مغادرة ','Departure ')+'<b>'+c.dep+'</b> · '+T('وصول ','Arrival ')+'<b>'+c.arr+'</b> · '+T('عطل ','Breakdown ')+'<b>'+c.hard+'</b>':'<span class="g">'+T('ما فيه تدخل فوري','No immediate actions')+'</span>',
-      '<span class="'+(c.sec?'y':'')+'">'+T('تدخل ثانوي ','Secondary ')+c.sec+'</span>'+(c.rev?' · '+T('تحتاج مراجعة ','To review ')+c.rev:'')+(c.cap?' · <span class="r">'+T('بلاغات ','Reports ')+c.cap+'</span>':'')],c.urg?'#dc2626':''));
+      '<span class="'+(c.sec?'y':'')+'">'+T('حالات تتطلب المتابعة ','Follow-up cases ')+c.sec+'</span>'+(c.rev?' · '+T('حالات قيد المراجعة ','Under review ')+c.rev:'')+(c.cap?' · <span class="r">'+T('بلاغات ','Reports ')+c.cap+'</span>':'')],c.urg?'#dc2626':''));
     // 3) الأسطول
     if(hasFl&&f){ var rd=f.tot?Math.round(f.ok/f.tot*100):0; K.push(tile(TRIP+'#fleet',rd>=90?'#16a34a':rd>=80?'#ca8a04':'#dc2626','fleet',T('الأسطول','Fleet'),rd+'%',T('جاهزية','ready'),[
       '<b>'+f.ok+'</b>'+T(' جاهزة · ',' ready · ')+'<b>'+f.stop+'</b>'+T(' غير متاحة',' unavailable'),
@@ -73,10 +73,10 @@
     // 4) حافلات الإسناد
     if(s&&s.ok) K.push(tile(TRIP+'#support',s.nosup?'#dc2626':s.open?'#ca8a04':'#16a34a','support',T('حافلات الإسناد','Backup buses'),s.open,T('مفتوح','open'),[
       T('بلاغات اليوم ','Today ')+'<b>'+s.today+'</b>'+(s.resp!=null?' · '+T('متوسط الاستجابة ','Avg response ')+'<b>'+mins(s.resp)+'</b>':''),
-      s.nosup?'<span class="r">'+s.nosup+T(' بدون حافلة إسناد',' without a backup bus')+'</span>':(s.open?'':'<span class="g">'+T('ما فيه أعطال مفتوحة','No open breakdowns')+'</span>')],s.nosup?'#dc2626':''));
+      s.nosup?'<span class="r">'+s.nosup+T(' بدون حافلة إسناد',' without a backup bus')+'</span>':(s.open?'':'<span class="g">'+T('لا توجد بلاغات أعطال مفتوحة','No open breakdown reports')+'</span>')],s.nosup?'#dc2626':''));
     // 5) السائقين
     if(v.caps!=null) K.push(tile(hasDrv?'drivers.html':TRIP,'#0369a1','drivers',T('السائقين','Drivers'),v.caps,T('كابتن على رحلات اليوم','captains on today\'s trips'),[
-      (v.nodrv?'<span class="r">'+v.nodrv+T(' واجب بدون كابتن',' duties without a captain')+'</span>':'<span class="g">'+T('كل الواجبات لها كابتن','All duties have a captain')+'</span>'),
+      (v.nodrv?'<span class="r">'+v.nodrv+T(' واجب بدون كابتن',' duties without a captain')+'</span>':'<span class="g">'+T('جميع المهام التشغيلية مغطاة بالسائقين','All operational duties are covered by drivers')+'</span>'),
       T('تبديلات ','Swaps ')+'<b>'+v.subs+'</b> · '+T('ملغاة ','Cancelled ')+'<b>'+v.canc+'</b>']));
     // 6) الوردية
     if(sh){ var left=(sh.to-Date.now())/60000; K.push(tile(TRIP,'#d97706','shift',T('الوردية ','Shift ')+sh.name,(sh.route+sh.bus)||'✓',(sh.route+sh.bus)?T('مهمة باقية','tasks left'):T('مهام الوردية مكتملة','shift tasks done'),[
@@ -92,8 +92,8 @@
     if(hasFl&&f) f.rows.filter(function(r){return r.cov==='part'||r.cov==='zero'}).forEach(function(r){ A.push({c:'#ca8a04',h:TRIP+'#fleet',t:gName(r.g)+' · '+T('الاحتياطي ','spare ')+Math.max(0,r.sp)+T(' من ',' of ')+r.res,m:T('الأسطول','Fleet')}); });
     if(sh&&sh.route) A.push({c:sh.to-Date.now()<90*60e3?'#dc2626':'#ca8a04',h:TRIP,t:sh.route+T(' مسار باقي للإرسال',' routes left to send'),m:T('الوردية ','Shift ')+sh.name});
     A.sort(function(a,b){ return (a.c==='#dc2626'?0:1)-(b.c==='#dc2626'?0:1); });
-    var more=A.length-6, AH='<div class="sp"><h3>'+T('يحتاج انتباهك الحين','Needs your attention now')+(more>0?'<a href="'+TRIP+(ops?'#ops':'')+'">+'+more+T(' أكثر',' more')+'</a>':'')+'</h3>'+
-      (A.length?A.slice(0,6).map(function(x){ return '<a class="al" href="'+x.h+'" style="--c:'+x.c+'"><i></i><span>'+x.t+'</span><em>'+esc(x.m)+'</em></a>'; }).join(''):'<div class="al-ok">✅ '+T('ما فيه شي يحتاج انتباهك الحين','Nothing needs your attention right now')+'</div>')+'</div>';
+    var more=A.length-6, AH='<div class="sp"><h3>'+T('الحالات التي تتطلب تدخلاً فوريًا','Cases requiring immediate action')+(more>0?'<a href="'+TRIP+(ops?'#ops':'')+'">'+T('عرض جميع الحالات','View all cases')+' ('+A.length+')</a>':'')+'</h3>'+
+      (A.length?A.slice(0,6).map(function(x){ return '<a class="al" href="'+x.h+'" style="--c:'+x.c+'"><i></i><span>'+x.t+'</span><em>'+esc(x.m)+'</em></a>'; }).join(''):'<div class="al-ok">✅ '+T('لا توجد حالات تتطلب تدخلاً فوريًا','No cases require immediate action')+'</div>')+'</div>';
 
     // الكراجات
     var G={}; (d.gars||[]).forEach(function(r){ G[r.g]={g:r.g,n:r.n,done:r.done,u:r.urg,s:r.sec}; });
@@ -104,7 +104,7 @@
     var GH='';
     if(GL.length>1||(GL.length&&(hasFl&&f))){
       var col=function(o){ return (o.u||o.cov==='def')?'#dc2626':(o.s||o.cov==='part'||o.cov==='zero')?'#ca8a04':'#16a34a'; };
-      GH='<div class="sp"><h3>'+T('الكراجات','Depots')+'</h3><table class="gt"><thead><tr><th>'+T('الكراج','Depot')+'</th>'+(d.gars?'<th>'+T('الرحلات','Trips')+'</th><th>'+T('تدخل','Action')+'</th>':'')+(hasFl&&f?'<th>'+T('الاحتياطي','Spares')+'</th>':'')+'</tr></thead><tbody>'+
+      GH='<div class="sp"><h3>'+T('الحالة التشغيلية للكراجات','Depot operational status')+'</h3><table class="gt"><thead><tr><th>'+T('الكراج','Depot')+'</th>'+(d.gars?'<th>'+T('الرحلات','Trips')+'</th><th>'+T('تدخل','Action')+'</th>':'')+(hasFl&&f?'<th>'+T('الاحتياطي','Spares')+'</th>':'')+'</tr></thead><tbody>'+
         GL.map(function(o){ var cv=o.cov?COV[o.cov]:null;
           return '<tr><td><span class="dot" style="--c:'+col(o)+'"></span>'+esc(gName(o.g))+'</td>'+(d.gars?'<td dir="ltr" style="text-align:start">'+(o.n?(o.done||0)+'/'+o.n:'—')+'</td><td>'+(o.u?'<b style="color:#dc2626">'+o.u+'</b>':'')+(o.u&&o.s?' · ':'')+(o.s?'<b style="color:#ca8a04">'+o.s+'</b>':'')+(!o.u&&!o.s?'<span style="color:var(--nw-muted)">0</span>':'')+'</td>':'')+
             (hasFl&&f?'<td style="color:'+(cv?cv[2]:'inherit')+';font-weight:700">'+(cv?esc(en()?cv[1]:cv[0]):'—')+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div>';
