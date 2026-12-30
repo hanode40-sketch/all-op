@@ -63,7 +63,24 @@
   .panel h2 .q{font-size:12px;padding:4px 10px}
   .jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;position:sticky;top:0;z-index:5;background:#eef1f5;padding:6px 0} html[data-theme=dark] .jump{background:#0b1220}
   .jump a{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
-  .panel{scroll-margin-top:56px}
+.panel{scroll-margin-top:56px}
+  .emptys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+  .emptys span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .top h1{display:flex;align-items:center;gap:8px}
+  /* الجوال: تبويبات وأزرار تتمرر بالعرض، مؤشرات بعمودين، فلتر مختصر */
+  @media(max-width:640px){
+    body{padding:10px 10px 50px}
+    .top{padding:10px 12px;margin-bottom:10px} .top h1{font-size:18px} .top .dt{font-size:11.5px}
+    .tabs,.jump,#quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:-10px;padding-inline:10px}
+    .tabs::-webkit-scrollbar,.jump::-webkit-scrollbar,#quick::-webkit-scrollbar{display:none}
+    .tab{white-space:nowrap;font-size:13px;padding:8px 13px;flex-shrink:0}
+    .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px} .filters label{min-width:0} .filters input{width:100%;font-size:13px;padding:7px 8px}
+    #quick{grid-column:1/-1;margin-inline:0;padding-inline:0;flex-wrap:nowrap!important} .q{white-space:nowrap;flex-shrink:0;font-size:12.5px;padding:6px 11px}
+    #go,#print{width:100%}
+    .kpis{grid-template-columns:1fr 1fr;gap:8px} .kpi{padding:12px;min-height:0} .kpi b{font-size:24px;margin-bottom:3px} .kpi span{font-size:12.5px;line-height:1.35;display:block} .kpi small{font-size:11px} .kpi i{display:none}
+    .jump a{white-space:nowrap;flex-shrink:0}
+    .panel{padding:12px;border-radius:10px} .panel h2{font-size:15px}
+  }
   @media print{.tw tr.more{display:table-row!important} .tmore,.jump{display:none!important}
   .tabs,.filters,.btn,.nws{display:none!important} body{background:#fff;padding:0} .panel,.top{border:0}}
 </style>
@@ -128,10 +145,18 @@
     tb.querySelector('tbody').innerHTML=tBody(T); const t=tMore(T,p.classList.contains('all')); b.textContent=t; b.style.display=t?'':'none'; }
   function table(id,title,sub,cols,rows,opt){
     const T=window.__T=window.__T||{}; T[id]={title,cols,rows,f:opt&&opt.f,on:false}; const m=tMore(T[id],false);
+    if(!rows.length) return `<div class="panel empty" data-empty="1"><h2>${title} <small>— ما فيه بيانات في هالفترة</small></h2></div>`;   // جدول فاضي = سطر واحد بس (ينجمع آخر التقرير)
     return `<div class="panel" id="p_${id}"><h2>${title}${sub?` <small>${sub}</small>`:''}${opt&&opt.f?`<button class="q" data-tf="${id}">${opt.f[0]}</button>`:''}<button class="btn light" data-xl="${id}">⬇️ Excel</button></h2>
       <div class="tw"><table data-t="${id}"><thead><tr>${cols.map((c,i)=>`<th class="${c[2]?'n':''}" data-s="${i}">${c[0]}</th>`).join('')}</tr></thead>
       <tbody>${tBody(T[id])}</tbody></table></div><button class="tmore" data-tm="${id}"${m?'':' style="display:none"'}>${m}</button></div>`;
   }
+  // الأقسام الفاضية تنجمع في سطر واحد آخر التقرير بدل جداول فاضية بعناوينها
+  function tidy(){ const E=[...document.querySelectorAll('#out .panel[data-empty]')]; if(!E.length) return;
+    E.forEach(p=>{ const g=p.parentNode; p.remove(); if(g&&g.classList&&g.classList.contains('grid2')&&!g.children.length) g.remove(); });
+    document.querySelectorAll('#out .grid2').forEach(g=>{ if(g.children.length===1) g.style.gridTemplateColumns='1fr'; });
+    const d=document.createElement('div'); d.className='emptys';
+    d.innerHTML='<b>ما فيه بيانات في هالفترة:</b> '+E.map(p=>'<span>'+esc((p.querySelector('h2').childNodes[0].textContent||'').trim())+'</span>').join('');
+    document.getElementById('out').appendChild(d); }
   // أزرار التنقل فوق: لكل قسم في التقرير
   function jumpBar(){ const P=[...document.querySelectorAll('#out .panel[id]')]; if(P.length<3) return;
     const j=document.createElement('div'); j.className='jump';
@@ -171,7 +196,7 @@
       else if(R==='fleet') h=await rFleet(from,to);
       else { const j=await NWAuth.call('rptGet',{kind:R,from,to}); if(!j||!j.ok) throw new Error(j&&j.error==='FORBIDDEN'?'التقارير للمدراء والإدارة فقط':j&&j.error==='RANGE'?'الفترة طويلة — أقصى شي 3 شهور':(j&&j.error)||'خطأ');
         h=R==='route'?rRoute(j):R==='capt'?await rCapt(j):rAtt(j); h+=`<div class="note">آخر تحديث للبيانات: ${esc(j.at)} (تتحدث كل 10 دقائق)</div>`; }
-      if(my===SEQ){ $('out').innerHTML=h; jumpBar(); }
+      if(my===SEQ){ $('out').innerHTML=h; tidy(); jumpBar(); }
     }catch(e){ if(my===SEQ) $('out').innerHTML=`<div class="msg err">⚠️ ${esc(e.message||e)}</div>`; }
   }
 
@@ -271,7 +296,7 @@
       ${kpi(nf(BR.length),'أعطال (حافلات إسناد)','var(--c1)','🛠',nf(new Set(BR.map(x=>x.brokenBus).filter(Boolean)).size)+' حافلة تعطلت')}
       ${kpi(SG?pct(sOk,SG.length)+'%':'—','اعتماد الحافلة المقترحة','#7c3aed','💡',SG?nf(sOk)+' من '+nf(SG.length)+' واجب':'السيرفر يحتاج التحديث')}</div>
       <div class="note">الجاهزية والحالات = الوضع الحالي في «إدارة الحافلات» (مو حسب الفترة) · التشغيل اليومي = عدد الحافلات بدون تكرار اللي انعيّنت كل يوم (متوفر لآخر 30 يوم${cut&&from<cut?' — الفترة اللي قبل '+esc(cut)+' ما تظهر':''}).</div>`;
-    h+=table('fd','التشغيل اليومي','كم حافلة اشتغلت كل يوم',[['التاريخ',r=>r.d],['اليوم',r=>['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][new Date(r.d+'T12:00:00').getDay()]],['حافلات اشتغلت',r=>r.n,1,r=>r.d===TD?r.n+' <small style="color:var(--muted)">(اليوم — قيد التعيين)</small>':String(r.n)],['الفرق عن المتوسط',r=>r.d===TD?'':r.n-avg,1,r=>{ if(r.d===TD) return '—'; const v=r.n-avg; return v>0?'<b style="color:#2563eb">+'+v+'</b>':v<0?'<b style="color:#dc2626">'+v+'</b>':'0'; }]],DD.map(d=>({d,n:f.days[d]})).reverse());
+    h+=table('fd','التشغيل اليومي','كم حافلة اشتغلت كل يوم',[['التاريخ',r=>r.d],['اليوم',r=>['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][new Date(r.d+'T12:00:00').getDay()]],['حافلات اشتغلت',r=>r.n,1,r=>r.d===TD?r.n+' <small style="color:var(--muted)">(اليوم — قيد التعيين)</small>':String(r.n)],['الفرق عن المتوسط',r=>r.d===TD?'':r.n-avg,1,r=>{ if(r.d===TD) return '—'; const v=r.n-avg; return v>0?'<b dir="ltr" style="color:#2563eb">+'+v+'</b>':v<0?'<b dir="ltr" style="color:#dc2626">'+v+'</b>':'0'; }]],DD.map(d=>({d,n:f.days[d]})).reverse());
     const cats=['VIP','Standard','Wheelchair'], stL=['شغالة','احتياط',''].concat(FL_OUT);
     h+=`<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">`+
       table('fs','حسب الحالة','',[['الحالة',r=>r.st||'بدون حالة'],...cats.map(c=>[c,r=>r[c],1]),['المجموع',r=>r.n,1]],stL.map(st=>{ const L=B.filter(x=>(x.s.st||'')===st), o={st,n:L.length}; cats.forEach(c=>o[c]=L.filter(x=>x.c===c).length); return o; }).filter(o=>o.n))+
