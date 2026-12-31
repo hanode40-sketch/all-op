@@ -543,6 +543,7 @@
         '<button class="nwum-i" type="button" data-um="lang">🌐 ' + (en ? 'Language' : 'اللغة') + '<span class="v">' + (en ? 'English' : 'العربية') + ' ⇄ ' + (en ? 'العربية' : 'English') + '</span></button>' +
         '<button class="nwum-i" type="button" data-um="theme">' + (dark ? '🌙' : '☀️') + ' ' + (en ? 'Appearance' : 'الوضع') + '<span class="v">' + (dark ? (en ? 'Dark' : 'ليلي') : (en ? 'Light' : 'نهاري')) + ' ⇄ ' + (dark ? (en ? 'Light' : 'نهاري') : (en ? 'Dark' : 'ليلي')) + '</span></button>' +
         (user.r === 'مدير' || user.r === 'مدير تنفيذي' ? '<a class="nwum-i" href="' + HOME_URL + 'settings.html">⚙️ ' + (en ? 'Settings' : 'الإعدادات') + '</a>' : '') +
+        '<a class="nwum-i" data-faq="1" href="' + HOME_URL + 'faq.html' + (faqSec() ? '#' + faqSec() : '') + '">❓ ' + (en ? 'FAQ' : 'الأسئلة الشائعة') + '</a>' +
         (attRole() ? '<button class="nwum-i" type="button" data-um="lvreq">🌴 ' + (en ? 'Request leave' : 'طلب إجازة') + '</button>' : '') +
         (ATT_ST === 'in' ? '<button class="nwum-i" type="button" data-um="attreq">📝 ' + (en ? 'Request early leave' : 'طلب استئذان') + '</button><button class="nwum-i" type="button" data-um="attout">📸 ' + (en ? 'Check-out proof (end of shift)' : 'إثبات الخروج (نهاية الدوام)') + '</button>' : '') +
         '<div class="nwum-sep"></div><button class="nwum-i out" type="button" data-um="out">🚪 ' + (en ? 'Sign out' : 'تسجيل الخروج') + '</button></div>';
