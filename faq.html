@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>try{var t=localStorage.getItem('nwTheme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script src="https://op.nwbus.sa/all-op/auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#13274f">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>الأسئلة الشائعة · منصة إدارة العمليات</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--nw-bg,#eef2f8);color:var(--nw-ink,#0f172a);font-family:var(--nw-font,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif);-webkit-font-smoothing:antialiased;padding:20px 14px 60px}
+  .top{position:sticky;top:0;z-index:50;margin:-20px -14px 16px;padding:14px 18px 12px;border-radius:0 0 16px 16px;background:var(--nw-hero,#13274f);color:#fff;box-shadow:0 8px 24px rgba(19,39,79,.18)}
+  .top h1{margin:0;font-size:22px}
+  .top .en{font-size:13px;opacity:.8;margin-top:3px}
+  .wrap{max-width:980px;margin:0 auto}
+  .sbar{display:flex;gap:8px;align-items:center;background:var(--nw-card,#fff);border:1px solid var(--nw-line,#e5e7eb);border-radius:14px;padding:6px 12px;margin-bottom:12px;box-shadow:var(--nw-shadow,0 1px 2px rgba(15,23,42,.06))}
+  .sbar input{flex:1;font:inherit;font-size:15px;border:0;outline:0;background:transparent;color:var(--nw-ink);padding:8px 2px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .chip{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--nw-line,#e5e7eb);background:var(--nw-card,#fff);color:var(--nw-ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .chip.on{background:var(--nw-navy,#13274f);color:#fff;border-color:transparent}
+  html[data-theme="dark"] .chip.on{background:#2c5cc5}
+  .sec{background:var(--nw-card,#fff);border:1px solid var(--nw-line,#e5e7eb);border-radius:16px;box-shadow:var(--nw-shadow,0 1px 2px rgba(15,23,42,.06));padding:6px 16px 10px;margin-bottom:14px;scroll-margin-top:90px}
+  .sec h2{font-size:17px;margin:10px 0 2px;display:flex;align-items:center;gap:8px}
+  .sec .who{font-size:12.5px;color:var(--nw-muted,#64748b);font-weight:700;margin-bottom:6px}
+  .sec.hit{outline:3px solid #f59e0b;outline-offset:2px}
+  details{border-top:1px solid var(--nw-line,#e5e7eb)}
+  details:first-of-type{border-top:0}
+  summary{cursor:pointer;list-style:none;padding:12px 2px;font-weight:800;font-size:14.5px;display:flex;gap:8px;align-items:flex-start}
+  summary::-webkit-details-marker{display:none}
+  summary:before{content:'＋';color:var(--nw-muted,#64748b);font-weight:900;flex:none;width:16px}
+  details[open] summary:before{content:'－'}
+  .a{padding:0 26px 14px;font-size:14px;line-height:1.95;color:var(--nw-ink)}
+  .a b{color:inherit}
+  .a .tip{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--nw-soft,#f1f5f9);font-size:13px;color:var(--nw-muted,#475569)}
+  mark{background:#fde68a;color:inherit;border-radius:3px}
+  .none{display:none;text-align:center;padding:30px;color:var(--nw-muted,#64748b);font-weight:700}
+  .foot{font-size:13px;color:var(--nw-muted,#64748b);text-align:center;margin-top:18px;line-height:1.9}
+  .foot a{color:inherit}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><h1 id="tt"></h1><div class="en" id="ts"></div></div></div>
+<div class="wrap" data-noi18n>
+  <div class="sbar">🔎<input id="q" type="search" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <div class="none" id="none"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var A = window.NWAuth, U = (A && A.user) || {}, R = U.r || '';
+var mgr = R === 'مدير' || R === 'مدير تنفيذي';
+var T = U.t || [];
+var can = function (t) { return !!(A && A.can && A.can(t)); };
+var VIS = {
+  all: function () { return true; },
+  trip: function () { return can('trip'); },
+  ops: function () { return mgr || R === 'غرفة العمليات' || T.indexOf('ops') > -1; },
+  fleet: function () { return mgr || T.indexOf('fleet') > -1 || !!(U.lv && U.lv.fleet); },
+  fines: function () { return R !== 'غرفة العمليات'; },
+  shift: function () { return can('shift'); },
+  tasks: function () { return can('tasks'); },
+  drivers: function () { return can('drivers'); },
+  mgr: function () { return mgr; }
+};
+// [id, أيقونة, [عنوان ع, en], [لمين ع, en], صلاحية, [[سؤال ع, en, جواب ع, en], ...]]
+var S = [
+ ['general','🧭',['عام','General'],['لكل الموظفين','All staff'],'all',[
+  ['ليش ما أشوف برنامج معيّن في القائمة؟','Why can\'t I see a certain program in the menu?',
+   'القائمة تعرض البرامج اللي عندك صلاحيتها بس. لو تحتاج برنامج، اطلب من مديرك يعطيك الصلاحية من <b>الإعدادات</b>.',
+   'The menu shows only the programs you have access to. If you need one, ask your manager to grant it from <b>Settings</b>.'],
+  ['وش يعني «👁 صلاحية عرض فقط»؟','What does "👁 View only" mean?',
+   'تقدر تشوف البيانات بس، وأزرار التسجيل والتعديل والحذف مخفية. لو شغلك يحتاج تسجيل، كلّم مديرك يرفع صلاحيتك إلى «تسجيل».',
+   'You can see the data, but the save, edit and delete buttons are hidden. If your work needs saving, ask your manager to raise it to "Record".'],
+  ['ليش طلعني النظام وطلب أسجّل دخول من جديد؟','Why did the system sign me out?',
+   'الدخول ينتهي بعد فترة بدون استخدام، أو لما تنتهي مدة الجلسة. سجّل دخولك مرة ثانية وترجع لنفس الصفحة.',
+   'Your session ends after a period of inactivity or when it expires. Sign in again and you return to the same page.'],
+  ['كيف أثبت دوامي؟','How do I prove my attendance?',
+   'لو مفعّل لك إثبات الدوام: أول ما تفتح المنصة في بداية الوردية تطلع شاشة <b>إثبات الدوام</b>. صوّر جهاز البصمة بعد ما تبصم، وبعدها تنفتح لك البرامج. والوقت ينسجل من السيرفر، مو من جوالك.<span class="tip">لو دخلت بدون إثبات (وضع المراجعة)، هذا الدخول ما ينحسب لك دوام ويظهر للمدير إنك دخلت للمراجعة.</span>',
+   'If attendance proof is enabled for you, the <b>Attendance</b> screen appears when you open the platform at the start of your shift. Photograph the fingerprint device after you check in, and the programs open. The time is recorded by the server, not your phone.<span class="tip">If you enter without proof (review mode), it does not count as attendance and your manager sees you entered for review.</span>'],
+  ['نسيت أسجّل إثبات الخروج، وش أسوي؟','I forgot to record my check-out. What do I do?',
+   'سجّل <b>إثبات الخروج</b> من قائمة المستخدم أو من تنبيه الصفحة الرئيسية وقت ما تتذكر، وبلّغ مديرك بوقت خروجك الفعلي. تنبيه الرئيسية يصير برتقالي بعد 8 ساعات وأحمر بعد 12 ساعة.',
+   'Record <b>Check-out</b> from the user menu or the home page alert as soon as you remember, and tell your manager your actual time. The alert turns orange after 8 hours and red after 12.'],
+  ['كيف أطلب إجازة؟','How do I request leave?',
+   'من الصفحة الرئيسية، صندوق <b>«إجازاتي»</b> ← <b>طلب إجازة</b>. اختر النوع والتواريخ. الإجازة المرضية تحتاج تقرير طبي، والتعويضية تكون داخل نفس السنة وفي حدود رصيدك. الرد يطلع لك في الرئيسية.',
+   'From the home page, the <b>"My leaves"</b> box → <b>Request leave</b>. Choose the type and dates. Sick leave needs a medical report, and compensatory leave must be within the same year and your balance. The reply appears on the home page.'],
+  ['كيف أغيّر اللغة أو أشغّل الوضع الليلي؟','How do I change the language or turn on dark mode?',
+   'من أعلى القائمة الجانبية: 🌐 للغة، و🌙 للوضع الليلي. اختيارك يتحفظ في جهازك.',
+   'From the top of the side menu: 🌐 for language and 🌙 for dark mode. Your choice is saved on your device.'],
+  ['الأرقام عندي غير اللي عند زميلي؟','My numbers differ from my colleague\'s?',
+   'حدّث الصفحة. بعض الصفحات تحفظ نسخة مؤقتة عشان تفتح بسرعة، وبعضها تعرض كراجات الموظف بس (حسب الكراجات المسجّلة لك).',
+   'Refresh the page. Some pages keep a temporary copy so they open fast, and some show only your assigned garages.']
+ ]],
+ ['route','🚌',['لوحة الترحيل','Dispatch board'],['المرحّلين','Dispatchers'],'trip',[
+  ['وش يعني «المطلوب منك الحين»؟','What does "Your task now" mean?',
+   'هو ملخّص شغلك في الوردية: كم واجب باقي تسكّن له حافلة وترسل جدوله، أو كم واجب باقي ترسل له المسار. ابدأ بالأقرب خروجاً من الكراج.',
+   'It summarises your shift work: how many duties still need a bus and their schedule sent, or how many still need the route sent. Start with the earliest departure.'],
+  ['كيف أرسل المسار للكابتن؟','How do I send the route to the captain?',
+   'اضغط <b>📤 أرسل المسار</b> في الواجب. تنفتح نافذة فيها رقم الواتساب، تأكد من الرقم أو عدّله، وبعدين <b>تأكيد وإرسال</b>. واتساب ينفتح والرسالة جاهزة، وأنت اللي تضغط إرسال.',
+   'Press <b>📤 Send route</b> on the duty. A window shows the WhatsApp number; check or edit it, then <b>Confirm & send</b>. WhatsApp opens with the message ready, and you press send.'],
+  ['تغيّر شي في الرحلة بعد ما أرسلت، وش أسوي؟','Something changed after I sent it. What now?',
+   'اضغط <b>↻</b> (إعادة إرسال المسار) جنب الواجب، عشان يوصل الكابتن الجدول الجديد.',
+   'Press <b>↻</b> (resend route) next to the duty so the captain gets the updated schedule.'],
+  ['وش هي «الحافلة المقترحة»؟','What is the "suggested bus"?',
+   'حافلة جاهزة باتت في نفس المدينة، ووصلت قبل موعد الخروج بـ 5 ساعات على الأقل. النظام يقترحها لكل الكراجات ما عدا الشميسي.',
+   'A ready bus that stayed overnight in the same city and arrived at least 5 hours before departure. It is suggested for all garages except Al Shumaisi.'],
+  ['ما اعتمدت الحافلة المقترحة، وش أكتب؟','I didn\'t use the suggested bus. What do I enter?',
+   'اختر السبب: عطل، حادث، في الصيانة أو الفحص، مو موجودة في الكراج، ما وصلت أو تأخرت، طلب غرفة العمليات، أو سبب آخر. اختيار «عطل» أو «حادث» يغيّر حالة الحافلة تلقائياً، فاختره بس لو صحيح.',
+   'Pick the reason: fault, accident, in maintenance or inspection, not at the garage, did not arrive or late, operations request, or other. "Fault" or "Accident" changes the bus status automatically, so choose them only if true.'],
+  ['أحتاج حافلة «تخزين»، ينفع؟','Can I use a storage bus?',
+   'إيه لو فيه عجز. سجّلها على الرحلة عادي، وتنحسب تشغيل مؤقت لين ترجع الشميسي، وبعدها ترجع تخزين لحالها.',
+   'Yes, if there is a shortage. Assign it normally; it counts as temporary operation until it returns to Al Shumaisi, then goes back to storage by itself.']
+ ]],
+ ['ops','🛰️',['مركز التحكم CDC','Control Center CDC'],['غرفة العمليات','Operations room'],'ops',[
+  ['وش الفرق بين أقسام الحالات؟','What is the difference between the case groups?',
+   '<b>🔴 حالات تتطلب المتابعة:</b> شي يصير الحين ويحتاج اتصال: الرحلة ما غادرت محطة الانطلاق، أو تجاوزت موعد الوصول للمحطة النهائية، أو عطل وحادث. تطلع بعد 10 دقائق تأخير.<br><b>🟠 حالات قيد المراجعة:</b> تسجيل ناقص أو مشكوك فيه، مثل كابتن ضغط وهو بعيد عن المحطة أكثر من 500 م. مو مستعجلة، تتصحح من آفاقي.',
+   '<b>🔴 Cases requiring follow-up:</b> something happening now that needs a call: the trip has not left the first stop, has passed the scheduled arrival at the last stop, or a fault or accident. Shown after 10 minutes of delay.<br><b>🟠 Cases under review:</b> a missing or doubtful record, such as a captain pressing more than 500 m from the stop. Not urgent; corrected from Afaqi.'],
+  ['كيف أراجع محطة «قيد المراجعة»؟','How do I review a stop "under review"?',
+   'اضغط <b>🔎 تحقق</b>، وشيك على مسار الحافلة في آفاقي. لو الحافلة توقفت في المحطة اكتب الأوقات، ولو ما توقفت سجّلها ما توقفت.',
+   'Press <b>🔎 Verify</b> and check the bus track in Afaqi. If it stopped, enter the times; if not, record that it did not stop.'],
+  ['الكابتن ما فتح رابط الرحلة، وش أسوي؟','The captain hasn\'t opened the trip link. What do I do?',
+   'اتصل فيه وتأكد إن الرابط وصله. لو ما وصله، المرحّل يعيد إرساله من لوحة الترحيل (<b>↻</b>). ولا تفتح رابط الكابتن من جهازك، لأنه ينحسب فتح ويخرّب الإحصائيات.',
+   'Call the captain and make sure the link arrived. If not, the dispatcher resends it from the dispatch board (<b>↻</b>). Don\'t open the captain\'s link yourself; it counts as an open and skews the statistics.'],
+  ['ليش تطلع رحلات عليها «🌙 من أمس»؟','Why do some trips show "🌙 from yesterday"?',
+   'رحلات طلعت أمس وما خلصت للحين (مثل رحلات الليل الطويلة). تنعرض مع رحلات اليوم عشان تتابعها، لكنها تنحسب على تاريخ أمس.',
+   'Trips that started yesterday and are still running (like long night trips). They appear with today\'s trips for follow-up, but count on yesterday\'s date.'],
+  ['الكابتن رفع بلاغ «🚨 عندي مشكلة»، وش أسوي؟','The captain reported "🚨 I have a problem". What now?',
+   'البلاغ يطلع لك مع تنبيه صوتي. تواصل مع الكابتن، ولو تحتاج الكراج اضغط <b>📤 إرسال البلاغ للكراج</b> عشان تنفتح رسالة واتساب جاهزة. لو الحافلة تعطّلت وتحتاج بديل، افتح بلاغ في حافلات الإسناد.',
+   'The report appears with a sound alert. Contact the captain; if the garage is needed press <b>📤 Send report to garage</b> to open a ready WhatsApp message. If the bus broke down and needs a replacement, open a support bus report.']
+ ]],
+ ['support','🛠️',['حافلات الإسناد','Replacement buses'],['العمليات والمشرفين','Operations & supervisors'],'trip',[
+  ['كيف أفتح بلاغ عطل؟','How do I open a breakdown report?',
+   'من <b>إدارة حافلات الإسناد</b> اختر الرحلة والحافلة المتعطلة والسبب، وبعدين تابع الخطوات: تم التعيين ← خرجت ← وصلت الموقع ← تم نقل الركاب.',
+   'From <b>Replacement Bus Management</b>, choose the trip, the broken bus and the reason, then follow the steps: assigned → left → arrived on site → passengers transferred.'],
+  ['متى أغلق البلاغ؟','When do I close the report?',
+   'لما يتحدد مصير الحافلة المتعطلة: أُصلحت، أو سُحبت، أو رجعت للكراج، أو تم التبديل بحافلة الإسناد.',
+   'When the broken bus\'s outcome is known: repaired, towed, returned to the garage, or swapped with the support bus.'],
+  ['ليش تغيّر كراج الحافلتين بعد التبديل؟','Why did both buses change garage after a swap?',
+   'لما تختار «تم التبديل»، حافلة الإسناد تكمّل مكان المتعطلة، فكل حافلة تاخذ كراج الثانية. كذا رصيد الكراجين ما ينقص.',
+   'With "Swapped", the support bus takes the broken bus\'s place, so each bus takes the other\'s garage. This keeps both garages\' balance correct.']
+ ]],
+ ['fleet','🚍',['إدارة الأسطول','Fleet management'],['المشرفين والمدراء','Supervisors & managers'],'fleet',[
+  ['وش يعني «رصيد المبيت»؟','What is the "overnight balance"?',
+   'عدد الحافلات اللي بتبات في كل كراج بعد رحلات اليوم. الشارة جنب الحافلة توضّح من وين عرف النظام مكانها (أمس، الكراج، نقل، إسناد، تخزين…).',
+   'The number of buses staying overnight at each garage after today\'s trips. The badge next to each bus shows how the system knows its location (yesterday, garage, transfer, support, storage…).'],
+  ['كيف ينحسب الفائض أو العجز؟','How is surplus or shortage calculated?',
+   'الفائض = رصيد المبيت − احتياج الرحلات − الاحتياطي المطلوب. والكراج الرئيسي (الشميسي) كل الحافلات المتواجدة فيه بعد الرحلات تنحسب احتياطي.',
+   'Surplus = overnight balance − trip needs − required spare. At the main garage (Al Shumaisi), every bus there after the trips counts as spare.'],
+  ['وش يعني «📦 تخزين مؤقت»؟','What does "📦 Temporary storage" mean?',
+   'حافلة تخزين استُخدمت مؤقتاً بسبب عجز. تنحسب تشغيل لين ترجع الشميسي، وبعدها ترجع تخزين.',
+   'A storage bus used temporarily due to a shortage. It counts as operating until it returns to Al Shumaisi, then goes back to storage.'],
+  ['كيف أقارن رصيد اليوم بيوم سابق؟','How do I compare today with a previous day?',
+   'من قسم <b>«📅 التغيّر في رصيد المبيت مقارنة بيوم سابق»</b> اختر اليوم، ويطلع لك الفرق لكل كراج والحافلات اللي دخلت أو طلعت.',
+   'In <b>"📅 Change in overnight balance vs a previous day"</b>, pick the day to see the difference per garage and which buses came in or left.']
+ ]],
+ ['fines','🚦',['المخالفات المرورية','Traffic violations'],['موظف المخالفات والمدراء','Violations staff & managers'],'fines',[
+  ['كيف أضيف مخالفات جديدة؟','How do I add new violations?',
+   'من <b>استيراد مخالفات من Excel</b> (للمدير). النظام يعرض المقبول والمكرر قبل ما تعتمد الاستيراد.',
+   'Use <b>Import violations from Excel</b> (managers). The system shows accepted and duplicate rows before you approve the import.'],
+  ['المخالفة على سائق غلط، كيف أحوّلها؟','The violation is on the wrong driver. How do I transfer it?',
+   'افتح المخالفة واضغط <b>⇄ طلب تحويل لسائق آخر</b>، اكتب السبب وبيانات السائق الصحيح، وبعدها ينعتمد الطلب. المخالفة تنتقل للسائق الجديد ويبقى مكتوب إنها محوّلة من السائق الأول.',
+   'Open the violation and press <b>⇄ Request transfer to another driver</b>, enter the reason and the correct driver, then the request is approved. It moves to the new driver and keeps a note of who it came from.'],
+  ['السائق اعترض، وش يصير؟','The driver objected. What happens?',
+   'الاعتراض يطلع في <b>اعتراضات السائقين</b>. راجعه: لو صحيح وفيه متسبب ثاني، اقبله مع التحويل للسائق الصحيح. ولو مو صحيح، ارفضه وتبقى المخالفة على السائق.',
+   'It appears under <b>Driver objections</b>. If valid and someone else is responsible, accept it with a transfer to the right driver; otherwise reject it and it stays on the driver.'],
+  ['متى أرسل المخالفة للسائق؟','When do I send the violation to the driver?',
+   'بعد ما تتأكد إن المخالفة على السائق الصحيح. الإرسال عبر واتساب برابط يقرّ فيه السائق أو يعترض قبل نهاية المهلة.',
+   'After you confirm it is on the right driver. It is sent by WhatsApp with a link where the driver accepts or objects before the deadline.']
+ ]],
+ ['shift','🔄',['تسليم واستلام الوردية','Shift handover'],['المرحّلين والمشرفين','Dispatchers & supervisors'],'shift',[
+  ['كيف أسلّم الوردية؟','How do I hand over the shift?',
+   'افتح <b>تسليم جديد</b>، عبّي حالة الكراج والحافلات والملاحظات المهمة للوردية الجاية، واحفظ. التسليم يتحفظ في <b>سجل تسليم الورديات</b>.',
+   'Open <b>New handover</b>, fill in the garage and bus status and key notes for the next shift, and save. It is kept in the <b>Shift Handover Log</b>.']
+ ]],
+ ['tasks','✅',['إدارة المهام','Task management'],['المشرفين والمرحّلين','Supervisors & dispatchers'],'tasks',[
+  ['كيف أتابع مهامي؟','How do I follow my tasks?',
+   'المهام المسندة لك تطلع في <b>إدارة المهام</b>. حدّث حالتها أول بأول، عشان المشرف يعرف وين وصلت.',
+   'Tasks assigned to you appear in <b>Task Management</b>. Update their status as you go so your supervisor knows where things stand.']
+ ]],
+ ['drivers','👨‍✈️',['السائقين','Drivers'],['المشرفين والمدراء','Supervisors & managers'],'drivers',[
+  ['وين ألقى طلبات السائقين؟','Where are the drivers\' requests?',
+   'من <b>السائقين ← طلبات السائقين</b>: طلبات الإجازة والشكاوي والاقتراحات اللي يرسلها السائق من صفحة «رحلاتي».',
+   'Under <b>Drivers → Driver Requests</b>: leave requests, complaints and suggestions sent from the driver\'s "My trips" page.'],
+  ['كيف أشوف السائقين في إجازة أو استعداد؟','How do I see drivers on leave or standby?',
+   'من <b>السائقين ← الإجازات والاستعداد</b>.',
+   'Under <b>Drivers → Leaves & Standby</b>.']
+ ]],
+ ['home','📊',['الرئيسية والتقارير','Home & reports'],['المدراء','Managers'],'mgr',[
+  ['من وين تجي أرقام الصفحة الرئيسية؟','Where do the home page numbers come from?',
+   'من نفس حسابات مركز التحكم وإدارة الأسطول. تتحدث كل ما فتحت الرئيسية، وتنحفظ نسخة مؤقتة عشان تفتح بسرعة.',
+   'From the same calculations as the Control Center and Fleet Management. They refresh whenever you open the home page, with a temporary copy so it opens fast.'],
+  ['ليش المرحّل ما يشوف ملخّص التشغيل في الرئيسية؟','Why don\'t dispatchers see the operations summary?',
+   'الملخّص للمدراء والعمليات. المرحّل يشوف البرامج اللي يشتغل عليها مباشرة.',
+   'The summary is for managers and operations. Dispatchers see the programs they work on directly.']
+ ]],
+ ['settings','⚙️',['الصلاحيات والإعدادات','Permissions & settings'],['المدراء','Managers'],'mgr',[
+  ['كيف أعطي موظف صلاحية برنامج؟','How do I give a staff member access to a program?',
+   'من <b>الإعدادات</b> اختر الموظف، وحدد مستوى كل برنامج، واحفظ. التغيير يطبّق عليه من دخوله الجاي.',
+   'From <b>Settings</b>, choose the staff member, set the level for each program, and save. It applies from their next sign-in.'],
+  ['وش الفرق بين «عرض» و«تسجيل» و«كامل»؟','What is the difference between "View", "Record" and "Full"?',
+   '<b>عرض:</b> يشوف بس. <b>تسجيل:</b> يشوف ويسجّل ويعدّل. <b>كامل:</b> مثل التسجيل، ويقدر يحذف كمان.',
+   '<b>View:</b> see only. <b>Record:</b> see, save and edit. <b>Full:</b> same as Record, plus delete.']
+ ]]
+];
+var en = function () { try { return localStorage.getItem('hubLang') === 'en'; } catch (e) { return false; } };
+var $ = function (id) { return document.getElementById(id); };
+var CUR = '';
+var norm = function (s) { return String(s || '').replace(/<[^>]+>/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْـ]/g, '').toLowerCase(); };
+function render() {
+  var E = en(), q = norm($('q').value.trim()), any = false;
+  document.documentElement.setAttribute('dir', E ? 'ltr' : 'rtl');
+  document.documentElement.setAttribute('lang', E ? 'en' : 'ar');
+  document.title = E ? 'FAQ · Operations Management Platform' : 'الأسئلة الشائعة · منصة إدارة العمليات';
+  $('tt').textContent = E ? '❓ Frequently asked questions' : '❓ الأسئلة الشائعة';
+  $('ts').textContent = E ? 'Short answers for each program, based on your access' : 'أجوبة مختصرة لكل برنامج، حسب صلاحياتك';
+  $('q').placeholder = E ? 'Search questions…' : 'ابحث في الأسئلة…';
+  var V = S.filter(function (s) { return VIS[s[4]](); });
+  $('chips').innerHTML = '<button class="chip' + (CUR ? '' : ' on') + '" data-s="">' + (E ? 'All' : 'الكل') + '</button>' +
+    V.map(function (s) { return '<button class="chip' + (CUR === s[0] ? ' on' : '') + '" data-s="' + s[0] + '">' + s[1] + ' ' + s[2][E ? 1 : 0] + '</button>'; }).join('');
+  $('list').innerHTML = V.filter(function (s) { return !CUR || CUR === s[0]; }).map(function (s) {
+    var it = s[5].filter(function (x) { return !q || norm(x[0] + ' ' + x[2] + ' ' + x[1] + ' ' + x[3]).indexOf(q) > -1; });
+    if (!it.length) return '';
+    any = true;
+    return '<section class="sec" id="' + s[0] + '"><h2>' + s[1] + ' ' + s[2][E ? 1 : 0] + '</h2><div class="who">' + (E ? 'For: ' : 'لمين: ') + s[3][E ? 1 : 0] + '</div>' +
+      it.map(function (x) { return '<details' + (q ? ' open' : '') + '><summary>' + (E ? x[1] : x[0]) + '</summary><div class="a">' + (E ? x[3] : x[2]) + '</div></details>'; }).join('') + '</section>';
+  }).join('');
+  $('none').style.display = any ? 'none' : 'block';
+  $('none').textContent = E ? 'No matching question. Ask your supervisor or the operations room.' : 'ما لقينا سؤال بهالكلمة. اسأل مشرفك أو غرفة العمليات.';
+  $('foot').innerHTML = E ? 'Didn\'t find your answer? Ask your supervisor or the operations room, and we\'ll add the question here.' : 'ما لقيت جوابك؟ اسأل مشرفك أو غرفة العمليات، ونضيف السؤال هنا.';
+}
+$('chips').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b) return; CUR = b.getAttribute('data-s'); history.replaceState(null, '', CUR ? '#' + CUR : location.pathname); render(); window.scrollTo(0, 0); });
+$('q').addEventListener('input', render);
+window.addEventListener('storage', function (e) { if (!e || e.key === 'hubLang') render(); });
+function fromHash() { var h = location.hash.slice(1); CUR = S.some(function (s) { return s[0] === h && VIS[s[4]](); }) ? h : ''; render(); }
+window.addEventListener('hashchange', fromHash);
+fromHash();
+})();
+</script>
+</body>
+</html>

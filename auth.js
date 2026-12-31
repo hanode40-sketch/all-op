@@ -369,6 +369,19 @@
   /* ================= القائمة الجانبية (الكمبيوتر فقط ≥ 1100px) ================= */
   var SIDE_KEY = 'nwSideMini';
   // ترتيب القائمة حسب طبيعة الشغل · البرامج اللي لها سجل: سهم ▾ تحته «جديد» و«السجل» (بدل قسم السجلات المنفصل)
+  /** قسم الأسئلة الشائعة المناسب للصفحة الحالية */
+  function faqSec() {
+    var p = location.pathname, h = location.hash;
+    if (/\/trip\//.test(p)) return h === '#ops' ? 'ops' : h === '#fleet' ? 'fleet' : (h === '#support' || h === '#log') ? 'support' : 'route';
+    if (/\/fines\//.test(p)) return 'fines';
+    if (/\/shift_handover\//.test(p)) return 'shift';
+    if (/\/tasks\//.test(p)) return 'tasks';
+    if (/drivers\.html|drvreq\.html/.test(p)) return 'drivers';
+    if (/settings\.html/.test(p)) return 'settings';
+    if (/reports\.html/.test(p)) return 'home';
+    if (/attendance\.html/.test(p)) return 'general';
+    return '';
+  }
   var SIDE_ITEMS = [
     { ik: 'home', g: 0, t: '',            ic: '🏠', ar: 'الرئيسية',            en: 'Home',              url: HOME_URL },
     // ١) الوردية
@@ -418,9 +431,11 @@
     { ik: 'kpi', g: 6, t: 'kpi',         ic: '🎯', ar: 'مؤشرات الأداء التشغيلي',  en: 'Operational KPIs',  url: HOME_URL + 'kpi.html' },
     { ik: 'review', g: 6, t: 'review',      ic: '🔎', ar: 'مراجعة جودة البيانات',     en: 'Data Quality Review',       url: HOME_URL + 'review.html' },
     // الإعدادات: للمدير فقط
-    { ik: 'settings', g: 7, t: '', adm: 1, ic: '⚙️', ar: 'الإعدادات',           en: 'Settings',          url: HOME_URL + 'settings.html' }
+    { ik: 'settings', g: 7, t: '', adm: 1, ic: '⚙️', ar: 'الإعدادات',           en: 'Settings',          url: HOME_URL + 'settings.html' },
+    // المساعدة: الأسئلة الشائعة — تفتح على قسم البرنامج اللي أنت فيه
+    { ik: 'help', g: 8, t: '', faq: 1, ic: '❓', ar: 'الأسئلة الشائعة', en: 'FAQ', url: HOME_URL + 'faq.html' }
   ];
-  var SIDE_GROUPS = [null, ['الوردية', 'Shift'], ['الرحلات والحافلات', 'Trips & buses'], ['السائقين', 'Drivers'], ['السلامة', 'Safety'], ['الموظفين', 'Staff'], ['التقارير والمؤشرات', 'Reports & KPIs'], ['الإعدادات', 'Settings']];
+  var SIDE_GROUPS = [null, ['الوردية', 'Shift'], ['الرحلات والحافلات', 'Trips & buses'], ['السائقين', 'Drivers'], ['السلامة', 'Safety'], ['الموظفين', 'Staff'], ['التقارير والمؤشرات', 'Reports & KPIs'], ['الإعدادات', 'Settings'], ['المساعدة', 'Help']];
   var ROLE_EN = { 'مشرف الجودة': 'Quality Supervisor', 'مشرف التخطيط': 'Planning Supervisor', 'مشرف المخالفات المرورية': 'Traffic Violations Supervisor', 'مدير': 'Manager', 'مدير تنفيذي': 'Executive Manager', 'جودة': 'Quality', 'علاقات حكومية': 'Government Relations', 'مشرف': 'Supervisor', 'مرحّل': 'Dispatcher', 'مرحل': 'Dispatcher', 'موظف': 'Employee', 'غرفة العمليات': 'Operations Room (CDC)' };
   var sideCss =
     '.nws{display:none}' +
@@ -623,12 +638,13 @@
               return '<a class="nws-si' + (on ? ' on' : '') + '" href="' + x.url + '"><span class="sic">' + (icon(x.ik, 15) || x.ic) + '</span>' + esc(en ? x.en : x.ar) + '</a>'; }).join('') + '</div></div>';
           return;
         }
-        h += '<a class="nws-i' + (isOn(it) ? ' on' : '') + '" href="' + it.url + '" title="' + esc(name) + '"><span class="ic">' + (icon(it.ik, 18) || it.ic) + '</span><span class="tx">' + esc(name) + '</span></a>';
+        h += '<a class="nws-i' + (isOn(it) ? ' on' : '') + '" href="' + it.url + '"' + (it.faq ? ' data-faq="1"' : '') + ' title="' + esc(name) + '"><span class="ic">' + (icon(it.ik, 18) || it.ic) + '</span><span class="tx">' + esc(name) + '</span></a>';
       });
       var nm = String(user.n || ''), role = user.rt || user.r || '';
       h += '</div><div class="nws-foot"><div class="nws-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</div><div class="nws-u"><b dir="auto" title="' + esc(nm) + '">' + esc(nm) +
         '</b><small>' + esc(en ? (ROLE_EN[role] || ROLE_EN[user.r] || role) : role) + '</small></div><button class="nws-out" type="button">' + (en ? 'Sign out' : 'خروج') + '</button></div>';
       nav.innerHTML = h;
+      nav.querySelectorAll('[data-faq]').forEach(function (a) { a.onclick = function () { var sec = faqSec(); if (sec) a.href = HOME_URL + 'faq.html#' + sec; }; });
       nav.querySelectorAll('.nws-car,[data-grp]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var g = b.closest('.nws-grp');
         if (root.classList.contains('nws-mini') && b.matches('[data-grp]')) { var f1 = g.querySelector('.nws-si'); location.href = f1 ? f1.href : HOME_URL; return; }   // القائمة مصغّرة: الأيقونة تفتح إدارة السائقين
         var o = !g.classList.contains('nws-op'); g.classList.toggle('nws-op', o);
