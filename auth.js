@@ -272,6 +272,16 @@
     logout: logout
   };
   window.NWAuth = api;
+  // صلاحية «إدارة الأسطول» بدون «إدارة الرحلات»: صفحة الرحلات تنفتح على الأسطول بس (#fleet) ولا تطلع منه
+  function hasFleet(u) { return !!u && (((u.t || []).indexOf('fleet') > -1) || !!(u.lv && u.lv.fleet)); }
+  var FLEET_ONLY = TOOL === 'trip' && !!user && !can(user, 'trip') && hasFleet(user);
+  api.fleetOnly = FLEET_ONLY;
+  if (FLEET_ONLY) {
+    var toFleet = function () { if (location.hash !== '#fleet') { history.replaceState(null, '', location.pathname + location.search + '#fleet'); window.dispatchEvent(new HashChangeEvent('hashchange')); } };
+    if (location.hash !== '#fleet') history.replaceState(null, '', location.pathname + location.search + '#fleet');
+    window.addEventListener('hashchange', function () { if (location.hash !== '#fleet') setTimeout(toFleet, 0); });
+    document.documentElement.classList.add('nw-fleet-only');
+  }
 
   /* ---------- الواجهة ---------- */
 
@@ -512,7 +522,6 @@
     '[dir="rtl"] .nwum-q,.nwum[dir="rtl"] .nwum-q{padding:4px 4px 4px 12px}' +
     '.nwum-q .qi{width:30px;height:30px;border-radius:50%;background:#f97316;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;line-height:1}' +
     '.nwum-q:hover{box-shadow:0 0 0 3px rgba(249,115,22,.25)}' +
-    '.nwh .nwum-q{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#fff}' +
     '@media (max-width:640px){.nwum-q .qt{display:none}.nwum-q,[dir="rtl"] .nwum-q,.nwum[dir="rtl"] .nwum-q{padding:3px}.nwum-q .qi{width:34px;height:34px;font-size:20px}}' +
     '.nwum{display:flex;align-items:center;gap:8px;position:relative;flex-shrink:0;font:14px/1.35 var(--nw-font,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif)}' +
     '@media screen and (min-width:1100px){html.nws-on.nws-um .nws-top,html.nws-on.nws-um .nws-foot{display:none}}' +
@@ -630,7 +639,7 @@
         '</b><small>' + (en ? 'Northwest Bus' : 'نورث ويست باص') + '</small></div><button class="nws-tog" type="button" title="' + (en ? 'Collapse' : 'تصغير') + '">☰</button></div><div class="nws-search">' + icon('search', 15) + '<input type="search" placeholder="' + (en ? 'Search programs…' : 'ابحث عن برنامج…') + '" aria-label="' + (en ? 'Search' : 'بحث') + '"></div><div class="nws-nav">';
       var lastG = -1;
       SIDE_ITEMS.forEach(function (it) {
-        if (it.t && !can(user, it.t)) return;
+        if (it.t && !can(user, it.t) && !(it.fleet && hasFleet(user))) return;
         if (it.ops && !(isMgrU(user) || user.r === 'غرفة العمليات' || ((user.t || []).indexOf('ops') > -1))) return;
         if (it.fleet && !(isMgrU(user) || ((user.t || []).indexOf('fleet') > -1) || (user.lv && user.lv.fleet))) return;   // إدارة الأسطول: المدير ومن له صلاحية «إدارة الأسطول»   // مركز التحكم CDC: المدير ومن عنده الصلاحية
         if (it.noR && it.noR.indexOf(user.r) > -1) return;   // مخفي عن وظائف معيّنة (مثلاً المخالفات المرورية عن مركز التحكم CDC)
@@ -687,7 +696,7 @@
     var style = el('style'); style.textContent = css;
     document.head.appendChild(style);
 
-    if (TOOL && !can(user, TOOL)) {
+    if (TOOL && !can(user, TOOL) && !FLEET_ONLY) {
       document.body.innerHTML =
         '<div class="nwa-deny"><div><div style="font-size:48px">🔒</div>' +
         '<h2 style="margin:8px 0">ليس لديك صلاحية لهذا البرنامج</h2>' +
