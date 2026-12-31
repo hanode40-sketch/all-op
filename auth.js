@@ -508,7 +508,13 @@
      تنحط في الشريط العلوي (الصفحة الرئيسية #nw-top-menu أو شريط البرنامج)، وتشيل الأزرار والاسم من القائمة الجانبية */
   var UM = null;
   var umCss =
-    '.nwum{display:block;position:relative;flex-shrink:0;font:14px/1.35 var(--nw-font,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif)}' +
+    '.nwum-q{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:800;font-size:13.5px;background:var(--nw-card,#fff);color:var(--nw-ink,#0f1e3d);border:1px solid var(--nw-line,#dbe3ef);border-radius:999px;padding:4px 12px 4px 4px;flex-shrink:0}' +
+    '[dir="rtl"] .nwum-q,.nwum[dir="rtl"] .nwum-q{padding:4px 4px 4px 12px}' +
+    '.nwum-q .qi{width:30px;height:30px;border-radius:50%;background:#f97316;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;line-height:1}' +
+    '.nwum-q:hover{box-shadow:0 0 0 3px rgba(249,115,22,.25)}' +
+    '.nwh .nwum-q{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#fff}' +
+    '@media (max-width:640px){.nwum-q .qt{display:none}.nwum-q,[dir="rtl"] .nwum-q,.nwum[dir="rtl"] .nwum-q{padding:3px}.nwum-q .qi{width:34px;height:34px;font-size:20px}}' +
+    '.nwum{display:flex;align-items:center;gap:8px;position:relative;flex-shrink:0;font:14px/1.35 var(--nw-font,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif)}' +
     '@media screen and (min-width:1100px){html.nws-on.nws-um .nws-top,html.nws-on.nws-um .nws-foot{display:none}}' +
     'html.nws-um .nwa-bar,html.nws-um #nw-user-slot,html.nws-um .top>.lang-bar{display:none!important}' +
     '@media (max-width:640px){html.nws-um .nwh-back,html.nws-um .nwum-host>.back{display:none!important}.nwum .nwum-n,.nwum .nwum-c{display:none}.nwum .nwum-b,[dir="rtl"] .nwum-b,.nwum[dir="rtl"] .nwum-b{padding:3px}.nwum-av{width:34px;height:34px}.nwum-m{min-width:220px;max-width:calc(100vw - 24px)}}' +
@@ -536,7 +542,8 @@
       var en = false; try { en = localStorage.getItem('hubLang') === 'en'; } catch (e) {}
       var dark = themeNow() === 'dark', nm = String(user.n || ''), role = user.rt || user.r || '', rl = esc(en ? (ROLE_EN[role] || ROLE_EN[user.r] || role) : role), open = UM.classList.contains('open');
       UM.setAttribute('dir', en ? 'ltr' : 'rtl');
-      UM.innerHTML = '<button class="nwum-b" type="button" aria-haspopup="true"><span class="nwum-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</span>' +
+      UM.innerHTML = '<a class="nwum-q" data-faq="1" href="' + HOME_URL + 'faq.html' + (faqSec() ? '#' + faqSec() : '') + '" title="' + (en ? 'Frequently asked questions' : 'الأسئلة الشائعة') + '"><span class="qi">?</span><span class="qt">' + (en ? 'Help' : 'مساعدة') + '</span></a>' +
+        '<button class="nwum-b" type="button" aria-haspopup="true"><span class="nwum-av">' + esc(nm.trim().charAt(0).toUpperCase() || '؟') + '</span>' +
         '<span class="nwum-n"><b dir="auto">' + esc(nm) + '</b><small>' + rl + '</small></span><span class="nwum-c">▾</span></button>' +
         '<div class="nwum-m" role="menu"><div class="nwum-h"><b dir="auto">' + esc(nm) + '</b><small>' + rl + (user.u ? ' · ' + esc(user.u) : '') + '</small></div>' +
         (TOOL || !/\/all-op\/(index\.html)?$/.test(location.pathname) ? '<a class="nwum-i" href="' + HOME_URL + '">🏠 ' + (en ? 'Operations Management Platform' : 'منصة إدارة العمليات') + '</a>' : '') +
