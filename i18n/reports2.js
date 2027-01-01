@@ -17,10 +17,8 @@ NWI18N.add({
   'راجع الاستخدام': 'Review usage',
   'راجع الأسباب': 'Review reasons',
   'راجع الأعطال': 'Review breakdowns',
-  'بدون سبب': 'no reason',
   'مكرر ما انحسب': 'repeats not counted',
   'بدون كراج': 'No garage',
-  'من': 'of',
 
   '📥 Excel كامل': '📥 Full Excel', 'Excel كامل': 'Full Excel', 'كل جداول التقرير في ملف واحد — كل جدول في ورقة': 'All report tables in one file — one sheet per table',
 "🛰️ مركز التحكم CDC": "🛰️ Control Center CDC",
