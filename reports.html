@@ -23,7 +23,8 @@
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
   .top h1{margin:0;font-size:20px;color:var(--navy)} html[data-theme=dark] .top h1{color:#93c5fd}
   .top .dt{font-size:13px;color:var(--muted)}
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:0;z-index:7;background:#eef1f5;padding:8px 0;box-shadow:0 6px 10px -8px rgba(15,23,42,.25)} html[data-theme=dark] .tabs{background:#0b1220}
+  @media print{.tabs{position:static;box-shadow:none}}
   .tab{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
   .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
@@ -77,7 +78,7 @@
   .panel h2{cursor:pointer;user-select:none} .panel h2::before{content:'▾';font-size:12px;color:var(--muted);transition:transform .15s}
   .panel.closed h2::before{transform:rotate(90deg)} .panel.closed .tw,.panel.closed .tmore,.panel.closed .note{display:none} .panel.closed h2{margin:0}
   .panel h2 .q{font-size:12px;padding:4px 10px}
-  .jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;position:sticky;top:0;z-index:5;background:#eef1f5;padding:6px 0} html[data-theme=dark] .jump{background:#0b1220}
+  .jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;position:sticky;top:var(--tabsH,0px);z-index:5;background:#eef1f5;padding:6px 0} html[data-theme=dark] .jump{background:#0b1220}
   .jump a{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
 .panel{scroll-margin-top:56px}
   .emptys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px}
@@ -131,6 +132,7 @@
   const FINES_API='https://script.google.com/macros/s/AKfycbyhMGws-oWKytVX3_tG_C9SsEwvf6cyLzCJmuiRpm4OyCS3xYcoFmjFfxuRcOrNDTmxfw/exec';
   const pad=n=>String(n).padStart(2,'0'), ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const pct=(a,b)=>b?Math.round(a*1000/b)/10:0, nf=n=>Number(n||0).toLocaleString('en-US');
+  { const tb=document.getElementById('tabs'), st=()=>document.documentElement.style.setProperty('--tabsH',(tb?tb.offsetHeight:0)+'px'); st(); if(window.ResizeObserver&&tb) new ResizeObserver(st).observe(tb); }   // صف التبويبات ثابت فوق، وأزرار الأقسام تثبت تحته
   let R=(location.hash||'#route').slice(1); if(!['route','capt','ops','fines','att','fleet'].includes(R)) R='route';
   const now=new Date(), EN=()=>window.NWI18N&&NWI18N.lang&&NWI18N.lang()==='en';
   const paintDt=()=>{ $('rDt').setAttribute('data-noi18n',''); $('rDt').textContent=EN()?now.toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'}):now.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'})+' · '+now.toLocaleDateString('ar-SA',{year:'numeric',month:'2-digit',day:'2-digit'}); };
