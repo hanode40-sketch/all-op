@@ -142,7 +142,10 @@
     var f = window[k]; if (!f) return;
     window[k] = function (m) { var a = [].slice.call(arguments); if (LANG === 'en') a[0] = tr(m); return f.apply(window, a); };
   });
-  window.addEventListener('storage', function (e) { if (e.key === KEY) { var l = e.newValue === 'en' ? 'en' : 'ar'; if (l !== LANG) { LANG = l; apply(); } } });
+  // تغيير اللغة من تبويب ثاني: التبويبات المخفية تأجّل الترجمة لين تنفتح (كانت كل التبويبات تترجم بنفس اللحظة ← تعليق)
+  var PEND = false;
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { var l = e.newValue === 'en' ? 'en' : 'ar'; if (l !== LANG) { LANG = l; if (document.hidden) PEND = true; else apply(); } } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && PEND) { PEND = false; apply(); } });
 
   window.NWI18N = {
     add: function (dict, rx) { for (var k in dict) DICT[k.trim()] = dict[k]; (rx || []).forEach(function (r) { RX.push(r); }); build(); if (document.body && LANG === 'en') apply(); },
