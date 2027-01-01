@@ -7,7 +7,7 @@
 <script src="https://op.nwbus.sa/all-op/i18n.js" data-nobtn></script>
 <script src="https://op.nwbus.sa/all-op/i18n/common.js"></script>
 <script src="i18n/reports.js"></script>
-<script src="i18n/reports2.js?v=1"></script>
+<script src="i18n/reports2.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2c4a7a">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -181,28 +181,31 @@
   });
   // 📥 Excel كامل: ورقة «الملخص» (المؤشرات) + ورقة لكل جدول ظاهر في التقرير — كل الصفوف
   async function loadXL(){ if(!window.XLSX){ await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }).catch(()=>{}); } return !!window.XLSX; }
+  // لغة الملف = لغة المنصة (عربي / English) — الترجمة من نفس قاموس الصفحة
+  const XEN=()=>!!(window.NWI18N&&NWI18N.lang&&NWI18N.lang()==='en'), XL=(a,e)=>XEN()?e:a;
+  const XT=v=>{ if(v==null) return ''; if(typeof v!=='string'||!XEN()) return v; const x=v.replace(/<[^>]+>/g,'').trim(); return /[\u0600-\u06FF]/.test(x)?NWI18N.t(x):x; };
   function fitCols(aoa){ const w=[]; aoa.forEach(r=>r.forEach((v,i)=>{ const n=String(v==null?'':v).length; w[i]=Math.min(60,Math.max(w[i]||8,n+2)); })); return w.map(x=>({wch:x})); }
   async function exportAll(btn){ const ids=[...document.querySelectorAll('#out table[data-t]')].map(t=>t.dataset.t).filter(id=>window.__T&&window.__T[id]);
-    if(!ids.length) return alert('ما فيه جداول في التقرير — اضغط «عرض» أول.');
-    const t0=btn.textContent; btn.disabled=true; btn.textContent='⏳ جاري تجهيز الملف...';
+    if(!ids.length) return alert(XL('ما فيه جداول في التقرير — اضغط «عرض» أول.','No tables in the report — press "Show" first.'));
+    const t0=btn.textContent; btn.disabled=true; btn.textContent=XL('⏳ جاري تجهيز الملف...','⏳ Preparing file...');
     try{ if(!(await loadXL())) throw new Error('ما قدرنا نحمّل مكتبة Excel — تأكد من النت');
-      const tab=((document.querySelector('.tab.on')||{}).textContent||'تقرير').replace(/[^\p{L}\p{N} ]/gu,'').trim()||'تقرير', f=$('fFrom').value, t=$('fTo').value;
-      const wb=XLSX.utils.book_new(), used=new Set(), nm=x=>{ let b=String(x).replace(/[\[\]:*?\/\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,28)||'ورقة', n=b, i=2; while(used.has(n)) n=b.slice(0,25)+' '+(i++); used.add(n); return n; };
-      const S=[['تقرير '+tab],['الفترة',f+' إلى '+t],['تاريخ الإصدار',new Date().toLocaleString('en-GB')],['بواسطة',(window.NWAuth&&NWAuth.name)||''],[],['المؤشر','القيمة','تفاصيل']];
+      const tab=((document.querySelector('.tab.on')||{}).textContent||XL('تقرير','Report')).replace(/[^\p{L}\p{N} ]/gu,'').trim()||XL('تقرير','Report'), f=$('fFrom').value, t=$('fTo').value, RTL=!XEN();
+      const wb=XLSX.utils.book_new(), used=new Set(), nm=x=>{ let b=String(XT(x)).replace(/[\[\]:*?\/\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,28)||'ورقة', n=b, i=2; while(used.has(n)) n=b.slice(0,25)+' '+(i++); used.add(n); return n; }, RP=XL('تقرير ','Report - ');
+      const S=[[RP+tab],[XL('الفترة','Period'),f+XL(' إلى ',' to ')+t],[XL('تاريخ الإصدار','Issued'),new Date().toLocaleString('en-GB')],[XL('بواسطة','By'),(window.NWAuth&&NWAuth.name)||''],[],[XL('المؤشر','Indicator'),XL('القيمة','Value'),XL('تفاصيل','Details')]];
       document.querySelectorAll('#out .kpi').forEach(k=>{ const g=s=>{ const e=k.querySelector(s); return e?e.textContent.trim():''; }; S.push([g('span'),g('b'),g('small')]); });
-      S.push([],['الأوراق في الملف','عدد الصفوف']); ids.forEach(id=>S.push([window.__T[id].title.replace(/<[^>]+>/g,'').trim(),window.__T[id].rows.length]));
-      const ws0=XLSX.utils.aoa_to_sheet(S); ws0['!views']=[{RTL:true}]; ws0['!cols']=fitCols(S); XLSX.utils.book_append_sheet(wb,ws0,nm('الملخص'));
-      ids.forEach(id=>{ const T=window.__T[id], aoa=[T.cols.map(c=>String(c[0]).replace(/<[^>]+>/g,'').trim())].concat(T.rows.map(r=>T.cols.map(c=>{ const v=c[1](r); return v==null?'':v; })));
-        const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!views']=[{RTL:true}]; ws['!cols']=fitCols(aoa); ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,aoa.length-1),c:Math.max(0,aoa[0].length-1)}})};
+      S.push([],[XL('الأوراق في الملف','Sheets in this file'),XL('عدد الصفوف','Rows')]); ids.forEach(id=>S.push([XT(window.__T[id].title),window.__T[id].rows.length]));
+      const ws0=XLSX.utils.aoa_to_sheet(S); ws0['!views']=[{RTL}]; ws0['!cols']=fitCols(S); XLSX.utils.book_append_sheet(wb,ws0,nm(XL('الملخص','Summary')));
+      ids.forEach(id=>{ const T=window.__T[id], aoa=[T.cols.map(c=>XT(String(c[0])))].concat(T.rows.map(r=>T.cols.map(c=>XT(c[1](r)))));
+        const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!views']=[{RTL}]; ws['!cols']=fitCols(aoa); ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,aoa.length-1),c:Math.max(0,aoa[0].length-1)}})};
         XLSX.utils.book_append_sheet(wb,ws,nm(T.title.replace(/<[^>]+>/g,''))); });
-      XLSX.writeFile(wb,('تقرير '+tab).replace(/\s+/g,'_')+'_'+f+'_'+t+'.xlsx');
-      btn.textContent='✅ نزل الملف ('+(ids.length+1)+' ورقة)'; setTimeout(()=>{ btn.textContent=t0; btn.disabled=false; },3500);
-    }catch(e){ btn.textContent=t0; btn.disabled=false; alert('⚠️ ما قدرنا نطلع الملف: '+(e&&e.message||e)); } }
+      XLSX.writeFile(wb,(RP+tab).replace(/[\s-]+/g,'_')+'_'+f+'_'+t+'.xlsx');
+      btn.textContent=XL('✅ نزل الملف (','✅ Downloaded (')+(ids.length+1)+XL(' ورقة)',' sheets)'); setTimeout(()=>{ btn.textContent=t0; btn.disabled=false; },3500);
+    }catch(e){ btn.textContent=t0; btn.disabled=false; alert(XL('⚠️ ما قدرنا نطلع الملف: ','⚠️ Could not create the file: ')+(e&&e.message||e)); } }
   document.getElementById('xlAll').addEventListener('click',e=>exportAll(e.currentTarget));
   async function exportXl(id){ const T=window.__T[id]; if(!T) return;
     if(!window.XLSX){ await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }).catch(()=>{}); }
-    const aoa=[T.cols.map(c=>c[0])].concat(T.rows.map(r=>T.cols.map(c=>c[1](r))));
-    if(window.XLSX){ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!views']=[{RTL:true}]; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'تقرير'); XLSX.writeFile(wb,T.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim()+'_'+$('fFrom').value+'_'+$('fTo').value+'.xlsx'); }
+    const aoa=[T.cols.map(c=>XT(String(c[0])))].concat(T.rows.map(r=>T.cols.map(c=>XT(c[1](r)))));
+    if(window.XLSX){ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!views']=[{RTL:!XEN()}]; ws['!cols']=fitCols(aoa); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,XL('تقرير','Report')); XLSX.writeFile(wb,XT(T.title).replace(/[^\p{L}\p{N} _-]/gu,'').trim()+'_'+$('fFrom').value+'_'+$('fTo').value+'.xlsx'); }
     else { const csv='\ufeff'+aoa.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=T.title+'.csv'; a.click(); }
   }
   const days=(o)=>Object.keys(o||{}).sort();

@@ -1,5 +1,6 @@
 /* ترجمة إضافية لصفحة التقارير (كل التبويبات) */
 NWI18N.add({
+  '📥 Excel كامل': '📥 Full Excel', 'Excel كامل': 'Full Excel', 'كل جداول التقرير في ملف واحد — كل جدول في ورقة': 'All report tables in one file — one sheet per table',
 "🛰️ مركز التحكم CDC": "🛰️ Control Center CDC",
 "🚍 إدارة الأسطول": "🚍 Fleet Management",
 "آخر": "Last",
