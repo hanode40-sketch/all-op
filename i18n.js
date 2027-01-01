@@ -95,8 +95,10 @@
     } finally { BUSY = false; mo && mo.takeRecords(); }
   }
   var mo = null, pend = [], timer = 0;
+  var FLN = 0, FLT = 0;
   function flush() {
     timer = 0; var list = pend; pend = [];
+    var nw = Date.now(); if (nw - FLT > 1000) { FLT = nw; FLN = 0; } if (++FLN > 40) return;   // حماية من حلقة ترجمة لا نهائية مع مترجم ثاني في الصفحة (تعليق)
     if (LANG !== 'en' && !list.some(function (n) { return TXT.has(n); })) return;
     BUSY = true;
     try { list.forEach(function (n) { if (n.isConnected !== false) walk(n); }); } finally { BUSY = false; mo.takeRecords(); }
@@ -144,7 +146,8 @@
   });
   // تغيير اللغة من تبويب ثاني: التبويبات المخفية تأجّل الترجمة لين تنفتح (كانت كل التبويبات تترجم بنفس اللحظة ← تعليق)
   var PEND = false;
-  window.addEventListener('storage', function (e) { if (e.key === KEY) { var l = e.newValue === 'en' ? 'en' : 'ar'; if (l !== LANG) { LANG = l; if (document.hidden) PEND = true; else apply(); } } });
+  var SNAPF = /[?&]snap=1/.test(location.search) && window.parent !== window;   // الإطار المخفي للرئيسية: ما يتبع تغيير اللغة
+  window.addEventListener('storage', function (e) { if (e.key === KEY && !SNAPF) { var l = e.newValue === 'en' ? 'en' : 'ar'; if (l !== LANG) { LANG = l; if (document.hidden) PEND = true; else apply(); } } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && PEND) { PEND = false; apply(); } });
 
   window.NWI18N = {
