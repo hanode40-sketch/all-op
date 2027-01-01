@@ -5,7 +5,7 @@
   var $=function(i){return document.getElementById(i)};
   var TRIP='https://op.nwbus.sa/trip/';
   var G_EN={'الشميسي':'Al-Shumaisi','الرياض':'Riyadh','المدينة':'Madinah','تبوك':'Tabuk','حائل':'Hail','خميس مشيط':'Khamis Mushait','جازان':'Jazan','البشائر':'Al-Bashayer','بريدة':'Buraydah','الغربية':'Western'};
-  var D=null, FR=null, FR_AT=0, KEY='nwSnap1', started=false;
+  var D=null, FR=null, FR_AT=0, FR_KILL=0, KEY='nwSnap1', started=false;
   function en(){ return document.documentElement.lang==='en'; }
   function T(a,e){ return en()?e:a; }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
@@ -126,7 +126,7 @@
   function load(){ try{ var c=JSON.parse(localStorage.getItem(KEY)||'null'); if(c&&c.d&&c.u===user()&&new Date(c.d.at).toDateString()===new Date().toDateString()) return c.d; }catch(_){} return null; }
 
   function frame(){
-    if(FR) FR.remove();
+    clearTimeout(FR_KILL); if(FR) FR.remove();
     FR=document.createElement('iframe'); FR_AT=Date.now();
     FR.src=TRIP+'?snap=1&v='+Math.floor(Date.now()/36e5);
     FR.setAttribute('aria-hidden','true'); FR.tabIndex=-1; FR.title='snap';
@@ -138,11 +138,13 @@
     var d=e.data.d; if(!d) return;
     if(d.err&&D&&D.trips){ return; }   // خطأ مؤقت: نخلي آخر نسخة
     D=d; if(!d.err) save(); render();
+    // اللقطة كاملة (الرحلات + الأسطول) ← نشيل الإطار المخفي بعد لحظات: كان يبقى شغّال ويثقّل الصفحة (تعليق في الأجهزة الضعيفة)
+    if(!d.err&&d.trips&&d.fleet){ clearTimeout(FR_KILL); FR_KILL=setTimeout(function(){ if(FR){ FR.remove(); FR=null; } },4000); }
   });
   document.addEventListener('click',function(e){ var tr=e.target.closest&&e.target.closest('tr[data-href]'); if(tr){ location.href=tr.getAttribute('data-href'); return; } });
   document.addEventListener('keydown',function(e){ var tr=e.target.closest&&e.target.closest('tr[data-href]'); if(tr&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); location.href=tr.getAttribute('data-href'); } });
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-snapr]'); if(!b) return;
-    b.disabled=true; b.textContent='⏳'; if(FR&&FR.contentWindow&&Date.now()-FR_AT<30*60e3) FR.contentWindow.postMessage({type:'nw-snap-req'},location.origin); else frame();
+    b.disabled=true; b.textContent='⏳'; if(FR&&FR.contentWindow&&Date.now()-FR_AT<30*60e3) FR.contentWindow.postMessage({type:'nw-snap-req'},location.origin); else frame();   // بعد ما ينشال الإطار: يفتح من جديد
     setTimeout(function(){ b.disabled=false; },8000); });
 
   function start(){
@@ -157,7 +159,7 @@
     if(det){ det.open=op==='1'; det.addEventListener('toggle',function(){ try{ localStorage.setItem('nwAllProgOpen',det.open?'1':'0'); }catch(_){} }); }
     D=load(); if(D) render();
     frame();
-    setInterval(function(){ if(document.visibilityState==='visible'&&(Date.now()-FR_AT>30*60e3||(D&&new Date(D.at).toDateString()!==new Date().toDateString()))) frame(); else render(); },60e3);
+    setInterval(function(){ if(document.visibilityState==='visible'&&(Date.now()-FR_AT>5*60e3||(D&&new Date(D.at).toDateString()!==new Date().toDateString()))) frame(); else render(); },60e3);
   }
   function cnt(){ var n=[].filter.call(document.querySelectorAll('main.groups a.card'),function(a){return a.style.display!=='none'}).length, el=$('allp-n'); if(el) el.textContent=n?'('+n+')':''; }
   var tries=0, tm=setInterval(function(){ cnt(); if(document.readyState==='complete'&&window.NWAuth&&NWAuth.can){ start(); } if(started||++tries>60){ clearInterval(tm); cnt(); } },300);
