@@ -7,7 +7,7 @@
 <script src="https://op.nwbus.sa/all-op/i18n.js" data-nobtn></script>
 <script src="https://op.nwbus.sa/all-op/i18n/common.js"></script>
 <script src="i18n/reports.js"></script>
-<script src="i18n/reports2.js?v=2"></script>
+<script src="i18n/reports2.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2c4a7a">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -40,6 +40,21 @@
   .kpi small{display:block;font-size:12px;opacity:.85;margin-top:4px}
   .kpi i{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);font-size:54px;opacity:.18;font-style:normal}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;min-width:0}
+  .dash{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-bottom:14px}
+  .dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+  .dcard[data-j]{cursor:pointer} .dcard[data-j]:hover{border-color:#60a5fa}
+  .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px} .dh b{font-size:16px} .dh small{color:var(--muted);font-size:12.5px}
+  .dsvg{width:100%;height:auto;display:block} .dsvg .gl{stroke:var(--line);stroke-width:1} .dsvg .ax{fill:var(--muted);font-size:12px} .dsvg .vl{fill:#60a5fa;font-size:13px;font-weight:700}
+  .drow{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+  .dbar{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;border:1px solid var(--line)} .dbar i{display:block;height:100%;border-radius:999px;background:#fb923c;margin-inline-start:auto}
+  .dv{color:#fb923c;text-align:center}
+  .dtop{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px;font-size:15px} .dpct{color:#fb923c;font-size:22px}
+  .dstk{height:14px;border-radius:999px;background:#64748b;overflow:hidden} .dstk i{display:block;height:100%;background:#fb923c;border-radius:999px}
+  .drest{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;color:var(--muted)} .drest b{color:var(--ink)}
+  .dfol{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer;font-size:14.5px}
+  .dfol:last-child{border-bottom:0} .dfol small{color:#60a5fa;white-space:nowrap} .dfol:hover small{text-decoration:underline}
+  .dnone{color:var(--muted);text-align:center;padding:22px 0}
+  @media (max-width:900px){.dash{grid-template-columns:1fr}} @media print{.dash{grid-template-columns:1fr 1fr}.dcard{break-inside:avoid}}
   .panel h2{margin:0 0 10px;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   html[data-theme=dark] .panel h2{color:#93c5fd}
   .panel h2 small{font-size:12px;color:var(--muted);font-weight:500}
@@ -306,6 +321,32 @@
   /* ---- إدارة الأسطول (حالة الأسطول + التشغيل اليومي + الأعطال + الحافلة المقترحة) ---- */
   const FL_NUMS='4001 4002 4003 4004 4005 4006 4007 4008 4009 4010 4011 4012 4013 4014 4015 4101 4102 4103 4104 4105 4106 4107 4108 4109 4110 4111 4112 4113 4114 4115 4116 4117 4118 4119 4120 4121 4122 4123 4124 4125 4126 4127 4128 4129 4130 4131 4132 4133 4134 4135 4136 4137 4138 4139 4140 4141 4142 4143 4144 4145 4146 4147 4148 4149 4150 4151 4152 4153 4154 4155 4156 4157 4158 4201 4202 4203 4204 4205 4206 4207 4208 4209 4210 4211 4212 4213 4214 4215 4216 4217 4218 4219 4220 4221 4222 4223 4224 4225 4226 4227 4228 4229 4230 4231 4232 4233 4234 4235 4236 4237 4238 4239 4240 4241 4242 4243 4244 4245 4246 4247 4248 4249 4250 4301 4302 4303 4304 4305 4306 4307 4308 4309 4310 4311 4312 4313 4314 4315 4316 4317 4318 4319 4320 4321 4322 4323 4324 4325 4326 4327 4328 4329 4330'.split(' '), flCat=b=>/^40/.test(b)?'VIP':/^41/.test(b)?'Standard':'Wheelchair';
   const FL_OUT=['صيانة','حادث','خارج الخدمة','تخزين','عرض ومناسبات'], flOk=st=>!st||st==='شغالة'||st==='احتياط';
+  /* 📊 داشبورد إدارة الأسطول (رسوم بدون مكتبات) — الضغط على أي عنصر ينزل للجدول */
+  function flDash({B,out,DD,TD,f,SG,BR}){
+    const card=(t,sub,body,j)=>`<div class="dcard"${j?` data-j="${j}" role="link" tabindex="0"`:''}><div class="dh"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>${body}</div>`;
+    // 1) عدد الحافلات المشغّلة يومياً (الأيام المكتملة)
+    const P=DD.filter(d=>d!==TD).map(d=>({d,n:f.days[d]})); let line='<div class="dnone">ما فيه أيام مكتملة في الفترة</div>';
+    if(P.length){ const W=600,H=190,px=36,py=28, mn=Math.min(...P.map(p=>p.n)), mx=Math.max(...P.map(p=>p.n)), lo=Math.max(0,mn-2), hi=mx+2, X=i=>P.length===1?W/2:px+i*(W-2*px)/(P.length-1), Y=v=>H-py-(v-lo)/(hi-lo||1)*(H-2*py);
+      const step=P.length>14?Math.ceil(P.length/10):1, grid=[lo,Math.round((lo+hi)/2),hi];
+      line=`<svg viewBox="0 0 ${W} ${H+18}" class="dsvg" role="img" aria-label="daily">${grid.map(v=>`<line x1="${px}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${px-8}" y="${Y(v)+4}" class="ax" text-anchor="end">${v}</text>`).join('')}
+        <polyline fill="none" stroke="#60a5fa" stroke-width="3" stroke-linejoin="round" points="${P.map((p,i)=>X(i)+','+Y(p.n)).join(' ')}"/>
+        ${P.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.n)}" r="5" fill="#93c5fd" stroke="#2563eb" stroke-width="1.5"><title>${p.d}: ${p.n}</title></circle>${i%step===0||i===P.length-1?`<text x="${X(i)}" y="${Y(p.n)-11}" class="vl" text-anchor="middle">${p.n}</text><text x="${X(i)}" y="${H+10}" class="ax" text-anchor="middle">${p.d.slice(8,10)}/${p.d.slice(5,7)}</text>`:''}`).join('')}</svg>`; }
+    // 2) أسباب الخروج من التشغيل (الحين)
+    const RS={}; out.forEach(x=>{ const k=x.s.st||'—'; RS[k]=(RS[k]||0)+1; }); const RL=Object.keys(RS).map(k=>({k,n:RS[k]})).sort((a,b)=>b.n-a.n), rmx=Math.max(1,...RL.map(r=>r.n));
+    const bars=RL.length?RL.map(r=>`<div class="drow"><span class="dk">${esc(r.k)}</span><span class="dbar"><i style="width:${Math.max(6,r.n/rmx*100)}%"></i></span><b class="dv">${r.n}</b></div>`).join(''):'<div class="dnone">كل الحافلات في التشغيل 👍</div>';
+    // 3) خارج التشغيل حسب الكراج المسجّل
+    const GS={}; out.forEach(x=>{ const g=x.s.gar||'بدون كراج'; GS[g]=(GS[g]||0)+1; }); const GL=Object.keys(GS).map(g=>({g,n:GS[g]})).sort((a,b)=>b.n-a.n);
+    const top=GL[0], gp=top?Math.round(top.n/out.length*1000)/10:0;
+    const gar=top?`<div class="dtop"><span><b>${esc(top.g)}</b> &nbsp;${top.n} من ${out.length}</span><b class="dpct">${gp}%</b></div><div class="dstk"><i style="width:${gp}%"></i></div>
+      <div class="drest">${GL.slice(1).map(x=>`<span>${esc(x.g)} <b>${x.n}</b></span>`).join('')}</div>`:'<div class="dnone">ما فيه حافلات خارج التشغيل</div>';
+    // 4) ما يحتاج متابعة
+    const old=d=>{ const t=Date.parse(String(d||'').replace(' ','T')); return !isNaN(t)&&Date.now()-t>30*864e5; };
+    const stale=out.filter(x=>old(x.s.at)).length, idle=B.filter(x=>flOk(x.s.st)&&!(x.u&&x.u.n)).length, no=SG?SG.filter(x=>!x.ok).length:0, noR=SG?SG.filter(x=>!x.ok&&!x.note).length:0;
+    const rb={}; BR.forEach(x=>{ const b=String(x.brokenBus||'').replace(/\D/g,''); if(b) rb[b]=(rb[b]||0)+1; }); const rep=Object.values(rb).filter(n=>n>1).length;
+    const F=[[stale,'حافلة خارج التشغيل ما تحدّثت حالتها من أكثر من 30 يوم','راجع الحالة','p_fo'],[idle,'حافلة جاهزة ما اشتغلت آخر 30 يوم','راجع الاستخدام','p_fu'],[no,'واجب ما اعتُمدت فيه الحافلة المقترحة'+(noR?' ('+noR+' بدون سبب)':''),'راجع الأسباب','p_fsn'],[rep,'حافلة تعطلت أكثر من مرة في الفترة','راجع الأعطال','p_fb']].filter(x=>x[0]>0);
+    const fol=F.length?F.map(x=>`<a class="dfol" data-j="${x[3]}"><span><b>${x[0]}</b> ${x[1]}</span><small>${x[2]} ‹</small></a>`).join(''):'<div class="dnone">ما فيه شي يحتاج متابعة 👍</div>';
+    return `<div class="dash">${card('عدد الحافلات المشغّلة يومياً','الأيام المكتملة فقط',line,'p_fd')}${card('أسباب الخروج من التشغيل حالياً','',bars,'p_fo')}${card('خارج التشغيل حسب الكراج المسجّل','',gar,'p_fg')}${card('ما يحتاج متابعة','',fol)}</div>`;
+  }
   async function rFleet(from,to){
     const err=j=>j&&j.error==='FORBIDDEN'?'تقرير الحافلات لمن عنده صلاحية «إدارة الأسطول»':j&&/UNKNOWN_ACTION/.test(j.error||'')?'السيرفر يحتاج التحديث (Code.gs و Fleet.gs)':(j&&j.error)||'خطأ في الاتصال';
     const [f,sp,sr]=await Promise.all([NWAuth.call('fleetGet',{}).catch(()=>null),NWAuth.call('supportRange',{from,to}).catch(()=>null),NWAuth.call('fleetSugRep',{from,to}).catch(()=>null)]);
@@ -313,13 +354,18 @@
     const S=f.status||{}, U=f.usage||{}, B=FL_NUMS.map(b=>({b,c:flCat(b),s:S[b]||{},u:U[b]||null}));
     const ready=B.filter(x=>flOk(x.s.st)), out=B.filter(x=>!flOk(x.s.st));
     const TD=ymd(new Date()), DD=Object.keys(f.days||{}).filter(d=>d>=from&&d<=to).sort(), dv=DD.filter(d=>d!==TD).map(d=>f.days[d]), avg=dv.length?Math.round(dv.reduce((a,x)=>a+x,0)/dv.length):0;
-    const BR=(sp&&sp.ok&&sp.items)||[], SG=(sr&&sr.ok)?sr.rows:null, sOk=SG?SG.filter(x=>x.bus===x.sug).length:0;
+    const BR=(sp&&sp.ok&&sp.items)||[], SG0=(sr&&sr.ok)?sr.rows:null;
+    // نفس حساب «إدارة الأسطول»: الحافلة وقت الاقتراح (bus0) — والاقتراح المكرر لنفس الحافلة بنفس اليوم ما ينحسب على المرحّل
+    let SG=null, SGR=0; if(SG0){ const L=SG0.map(x=>Object.assign({},x,{ok:(x.bus0||x.bus)===x.sug,by:x.by0||x.by,at:x.at0||x.at})).sort((a,b)=>(a.d+a.at).localeCompare(b.d+b.at)), seen=new Set();
+      L.forEach(x=>{ if(x.ok) return; const k=x.d+'|'+x.sug; if(seen.has(k)) x.rep=1; else seen.add(k); }); SGR=L.filter(x=>x.rep).length; SG=L.filter(x=>!x.rep); }
+    const sOk=SG?SG.filter(x=>x.ok).length:0;
     const cut=Object.keys(f.days||{}).sort()[0];
     let h=`<div class="kpis">${kpi(nf(B.length),'إجمالي الحافلات','var(--c3)','🚍','VIP '+B.filter(x=>x.c==='VIP').length+' · Standard '+B.filter(x=>x.c==='Standard').length+' · Wheelchair '+B.filter(x=>x.c==='Wheelchair').length)}
       ${kpi(pct(ready.length,B.length)+'%','الجاهزية (الحين)','var(--c2)','✅',nf(ready.length)+' جاهزة · '+nf(out.length)+' خارج التشغيل')}
       ${kpi(dv.length?nf(avg):'—','متوسط التشغيل اليومي','var(--c4)','📅',dv.length?'الأعلى '+Math.max(...dv)+' · الأقل '+Math.min(...dv)+' · '+dv.length+' يوم':'ما فيه بيانات تشغيل في الفترة')}
       ${kpi(nf(BR.length),'أعطال (حافلات إسناد)','var(--c1)','🛠',nf(new Set(BR.map(x=>x.brokenBus).filter(Boolean)).size)+' حافلة تعطلت')}
-      ${kpi(SG?pct(sOk,SG.length)+'%':'—','اعتماد الحافلة المقترحة','#7c3aed','💡',SG?nf(sOk)+' من '+nf(SG.length)+' واجب':'السيرفر يحتاج التحديث')}</div>
+      ${kpi(SG?pct(sOk,SG.length)+'%':'—','اعتماد الحافلة المقترحة','#7c3aed','💡',SG?nf(sOk)+' من '+nf(SG.length)+' واجب'+(SGR?' · '+nf(SGR)+' مكرر ما انحسب':''):'السيرفر يحتاج التحديث')}</div>
+      ${flDash({B,out,DD,TD,f,SG,BR})}
       <div class="note">الجاهزية والحالات = الوضع الحالي في «إدارة الأسطول» (مو حسب الفترة) · التشغيل اليومي = عدد الحافلات بدون تكرار اللي انعيّنت كل يوم (متوفر لآخر 30 يوم${cut&&from<cut?' — الفترة اللي قبل '+esc(cut)+' ما تظهر':''}).</div>`;
     h+=table('fd','التشغيل اليومي','كم حافلة اشتغلت كل يوم',[['التاريخ',r=>r.d],['اليوم',r=>['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][new Date(r.d+'T12:00:00').getDay()]],['حافلات اشتغلت',r=>r.n,1,r=>r.d===TD?r.n+' <small style="color:var(--muted)">(اليوم — قيد التعيين)</small>':String(r.n)],['الفرق عن المتوسط',r=>r.d===TD?'':r.n-avg,1,r=>{ if(r.d===TD) return '—'; const v=r.n-avg; return v>0?'<b dir="ltr" style="color:#2563eb">+'+v+'</b>':v<0?'<b dir="ltr" style="color:#dc2626">'+v+'</b>':'0'; }]],DD.map(d=>({d,n:f.days[d]})).reverse());
     const cats=['VIP','Standard','Wheelchair'], stL=['شغالة','احتياط',''].concat(FL_OUT);
@@ -335,7 +381,7 @@
       B.slice().sort((a,b)=>(a.u?a.u.n:0)-(b.u?b.u.n:0)||a.b.localeCompare(b.b)),{f:['الجاهزة اللي ما اشتغلت',r=>flOk(r.s.st)&&!(r.u&&r.u.n)]});
     const MV=B.filter(x=>x.s.mv);
     if(MV.length) h+=table('fm','الحافلات المنقولة بين الكراجات 🔁','آخر نقل مسجّل لكل حافلة',[['الحافلة',r=>r.b],['الفئة',r=>r.c],['الكراج المسجّل',r=>r.s.gar||''],['نُقلت إلى',r=>r.s.mv],['وقت النقل',r=>r.s.mvAt||''],['آخر تشغيل',r=>r.u&&r.u.last||'']],MV.sort((a,b)=>String(b.s.mvAt).localeCompare(String(a.s.mvAt))));
-    if(SG){ const NO=SG.filter(x=>x.bus!==x.sug), BY={}; SG.forEach(x=>{ const o=BY[x.by||'—']=BY[x.by||'—']||{by:x.by||'—',n:0,ok:0}; o.n++; if(x.bus===x.sug) o.ok++; });
+    if(SG){ const NO=SG.filter(x=>!x.ok), BY={}; SG.forEach(x=>{ const o=BY[x.by||'—']=BY[x.by||'—']||{by:x.by||'—',n:0,ok:0}; o.n++; if(x.ok) o.ok++; });
       h+=`<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">`+
         table('fsb','اعتماد الحافلة المقترحة حسب المرحّل','',[['سكّنها',r=>r.by],['لها اقتراح',r=>r.n,1],['اعتمد',r=>r.ok,1],['النسبة',r=>pct(r.ok,r.n),1,r=>pill(pct(r.ok,r.n),80,50)]],Object.values(BY).sort((a,b)=>b.n-a.n))+
         table('fsr','أسباب عدم اعتماد المقترحة','',[['السبب',r=>r.k],['العدد',r=>r.n,1]],cnt(NO,x=>(x.note||'بدون سبب').split(' — ')[0]))+`</div>`;
