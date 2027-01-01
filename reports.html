@@ -106,6 +106,7 @@
     </div>
     <button class="btn" id="go">عرض</button>
     <button class="btn light" id="print">🖨️ طباعة / PDF</button>
+    <button class="btn light" id="xlAll" title="كل جداول التقرير في ملف واحد — كل جدول في ورقة">📥 Excel كامل</button>
   </div>
   <div id="out"><div class="msg">جاري التحميل...</div></div>
 </div>
@@ -178,6 +179,26 @@
         .then(()=>shiftXls($('fFrom').value,$('fTo').value)).then(r=>{ sx.textContent='✅ نزل الملف ('+r.emps+' موظف · '+r.recs+' وردية)'; setTimeout(()=>{ sx.textContent=t0; sx.disabled=false; },4000); })
         .catch(err=>{ sx.textContent=t0; sx.disabled=false; alert('⚠️ ما قدرنا نطلع الملف: '+(err&&err.message||err)); }); }
   });
+  // 📥 Excel كامل: ورقة «الملخص» (المؤشرات) + ورقة لكل جدول ظاهر في التقرير — كل الصفوف
+  async function loadXL(){ if(!window.XLSX){ await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }).catch(()=>{}); } return !!window.XLSX; }
+  function fitCols(aoa){ const w=[]; aoa.forEach(r=>r.forEach((v,i)=>{ const n=String(v==null?'':v).length; w[i]=Math.min(60,Math.max(w[i]||8,n+2)); })); return w.map(x=>({wch:x})); }
+  async function exportAll(btn){ const ids=[...document.querySelectorAll('#out table[data-t]')].map(t=>t.dataset.t).filter(id=>window.__T&&window.__T[id]);
+    if(!ids.length) return alert('ما فيه جداول في التقرير — اضغط «عرض» أول.');
+    const t0=btn.textContent; btn.disabled=true; btn.textContent='⏳ جاري تجهيز الملف...';
+    try{ if(!(await loadXL())) throw new Error('ما قدرنا نحمّل مكتبة Excel — تأكد من النت');
+      const tab=((document.querySelector('.tab.on')||{}).textContent||'تقرير').replace(/[^\p{L}\p{N} ]/gu,'').trim()||'تقرير', f=$('fFrom').value, t=$('fTo').value;
+      const wb=XLSX.utils.book_new(), used=new Set(), nm=x=>{ let b=String(x).replace(/[\[\]:*?\/\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,28)||'ورقة', n=b, i=2; while(used.has(n)) n=b.slice(0,25)+' '+(i++); used.add(n); return n; };
+      const S=[['تقرير '+tab],['الفترة',f+' إلى '+t],['تاريخ الإصدار',new Date().toLocaleString('en-GB')],['بواسطة',(window.NWAuth&&NWAuth.name)||''],[],['المؤشر','القيمة','تفاصيل']];
+      document.querySelectorAll('#out .kpi').forEach(k=>{ const g=s=>{ const e=k.querySelector(s); return e?e.textContent.trim():''; }; S.push([g('span'),g('b'),g('small')]); });
+      S.push([],['الأوراق في الملف','عدد الصفوف']); ids.forEach(id=>S.push([window.__T[id].title.replace(/<[^>]+>/g,'').trim(),window.__T[id].rows.length]));
+      const ws0=XLSX.utils.aoa_to_sheet(S); ws0['!views']=[{RTL:true}]; ws0['!cols']=fitCols(S); XLSX.utils.book_append_sheet(wb,ws0,nm('الملخص'));
+      ids.forEach(id=>{ const T=window.__T[id], aoa=[T.cols.map(c=>String(c[0]).replace(/<[^>]+>/g,'').trim())].concat(T.rows.map(r=>T.cols.map(c=>{ const v=c[1](r); return v==null?'':v; })));
+        const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!views']=[{RTL:true}]; ws['!cols']=fitCols(aoa); ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,aoa.length-1),c:Math.max(0,aoa[0].length-1)}})};
+        XLSX.utils.book_append_sheet(wb,ws,nm(T.title.replace(/<[^>]+>/g,''))); });
+      XLSX.writeFile(wb,('تقرير '+tab).replace(/\s+/g,'_')+'_'+f+'_'+t+'.xlsx');
+      btn.textContent='✅ نزل الملف ('+(ids.length+1)+' ورقة)'; setTimeout(()=>{ btn.textContent=t0; btn.disabled=false; },3500);
+    }catch(e){ btn.textContent=t0; btn.disabled=false; alert('⚠️ ما قدرنا نطلع الملف: '+(e&&e.message||e)); } }
+  document.getElementById('xlAll').addEventListener('click',e=>exportAll(e.currentTarget));
   async function exportXl(id){ const T=window.__T[id]; if(!T) return;
     if(!window.XLSX){ await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }).catch(()=>{}); }
     const aoa=[T.cols.map(c=>c[0])].concat(T.rows.map(r=>T.cols.map(c=>c[1](r))));
