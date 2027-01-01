@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3d5c">
+<meta name="theme-color" content="#0b1f3a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,118 +11,202 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="منصة إدارة العمليات">
 <title>تسجيل الدخول · منصة إدارة العمليات</title>
+<script>try{ if(localStorage.getItem('hubLang')==='en'){ document.documentElement.lang='en'; document.documentElement.dir='ltr'; } }catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    /* نفس خلفية الصفحة الرئيسية (الحافلات ليلاً) — مضمّنة داخل الملف */
-    --bg-image: url('bg-buses.jpg?v=1');
-    --navy:#0b3d5c; --navy-2:#082c43; --accent:#f59e0b; --err:#b91c1c; --ok:#15803d;
+    --navy:#0b3d5c; --navy-2:#082c43; --ink:#0f172a; --muted:#64748b; --orange:#f47b20;
+    --err:#b91c1c; --ok:#15803d; --line:rgba(15,23,42,.12);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
+  html,body{margin:0;min-height:100%}
   body{
-    font-family:Tajawal,system-ui,sans-serif;color:#0f172a;
-    background:linear-gradient(180deg,rgba(8,16,34,.15),rgba(8,16,34,.50)),var(--bg-image) 63% center/cover no-repeat fixed, var(--navy);
-    display:flex;align-items:center;justify-content:center;padding:24px 16px;
-    min-height:100vh;padding-top:max(24px,env(safe-area-inset-top));
+    font-family:Tajawal,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+    background:#0b1f3a url('bg-buses.jpg?v=1') 60% center/cover no-repeat fixed;
+    display:flex;flex-direction:column;
   }
-  .card{
-    width:100%;max-width:400px;background:rgba(255,255,255,.97);border-radius:20px;
-    box-shadow:0 20px 50px rgba(0,0,0,.35);padding:28px 24px 22px;
-  }
-  .brand{text-align:center;margin-bottom:20px}
-  .logo{width:64px;height:64px;border-radius:18px;background:var(--navy);color:#fff;
-    display:inline-flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:10px}
-  h1{margin:0;font-size:22px;font-weight:800;color:var(--navy)}
-  .sub{margin:4px 0 0;color:#64748b;font-size:14px}
-  .en{display:block;font-size:12px;color:#94a3b8;font-weight:500}
-  label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px;color:#1e293b}
+  /* تدرج كحلي شفاف: أغمق جهة الهوية، والحافلات تبان */
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:linear-gradient(to left, rgba(6,18,38,.55) 0%, rgba(6,18,38,.35) 45%, rgba(6,18,38,.78) 100%)}
+  html[dir=ltr] body::before{background:linear-gradient(to right, rgba(6,18,38,.55) 0%, rgba(6,18,38,.35) 45%, rgba(6,18,38,.78) 100%)}
+  .wrap{position:relative;z-index:1;flex:1;display:grid;grid-template-columns:480px 1fr;align-items:center;gap:6vw;
+    padding:40px clamp(20px,6vw,110px) 90px;max-width:1700px;width:100%;margin:0 auto}
+
+  /* ===== بطاقة الدخول (زجاجية خفيفة) ===== */
+  .card{width:100%;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+    border:1px solid rgba(255,255,255,.6);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.38);padding:22px 32px 26px}
+  .ctop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .lang{display:inline-flex;background:rgba(15,23,42,.06);border-radius:999px;padding:3px}
+  .lang button{border:0;background:none;font:inherit;font-size:13px;font-weight:800;color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer}
+  .lang button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .help{border:1px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-size:13px;font-weight:800;border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .help .q{width:20px;height:20px;border-radius:50%;background:var(--orange);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+  .brand{text-align:center;margin:6px 0 18px}
+  .brand img{width:112px;height:112px;object-fit:contain;border-radius:22px;background:#fff;box-shadow:0 6px 18px rgba(11,61,92,.18)}
+  .hi{margin:14px 0 2px;font-size:24px;font-weight:900;color:var(--navy)}
+  .hs{margin:0;color:var(--muted);font-size:14.5px}
+  label{display:block;font-weight:800;font-size:14px;margin:14px 0 6px;color:#1e293b}
   .field{position:relative}
-  input{
-    width:100%;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:12px;font:inherit;font-size:16px;
-    background:#f8fafc;outline:none;transition:border-color .15s, box-shadow .15s
-  }
+  .field .ic{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#94a3b8;pointer-events:none}
+  input[type=text],input[type=password],input:not([type]){
+    width:100%;padding:14px 46px;border:1.5px solid #cbd5e1;border-radius:13px;font:inherit;font-size:16px;
+    background:rgba(248,250,252,.95);outline:none;transition:border-color .15s, box-shadow .15s}
   input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,61,92,.15);background:#fff}
-  input[dir=ltr]{text-align:right}
-  .eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:none;
-    font-size:18px;cursor:pointer;padding:6px;color:#64748b}
-  .btn{
-    width:100%;margin-top:20px;padding:14px;border:0;border-radius:12px;background:var(--navy);color:#fff;
-    font:inherit;font-size:17px;font-weight:800;cursor:pointer;transition:background .15s
-  }
-  .btn:hover{background:var(--navy-2)}
+  .field input:focus ~ .ic{color:var(--navy)}
+  input[dir=ltr]{text-align:start}
+  .eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;padding:6px;color:#64748b}
+  .caps{display:none;margin-top:6px;font-size:13px;font-weight:700;color:#b45309}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px}
+  .rem{display:inline-flex;align-items:center;gap:7px;cursor:pointer;color:#334155;font-weight:700;margin:0}
+  .rem input{width:17px;height:17px;accent-color:var(--navy);margin:0}
+  .btn{width:100%;margin-top:18px;padding:15px;border:0;border-radius:13px;background:var(--navy);color:#fff;
+    font:inherit;font-size:17px;font-weight:800;cursor:pointer;transition:background .15s, transform .05s}
+  .btn:hover{background:var(--navy-2)} .btn:active{transform:translateY(1px)}
   .btn:disabled{opacity:.6;cursor:wait}
-  .msg{margin-top:14px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
+  .msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:700;display:none}
   .msg.err{display:block;background:#fef2f2;color:var(--err);border:1px solid #fecaca}
   .msg.ok{display:block;background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
-  .link{display:block;text-align:center;margin-top:16px;color:var(--navy);font-size:14px;font-weight:700;
-    background:none;border:0;width:100%;cursor:pointer;font-family:inherit}
-  .hidden{display:none}
-  .foot{text-align:center;color:#94a3b8;font-size:12px;margin-top:18px}
-  @media (min-width:1000px){ body{background-position:0 0,center 65%} }
+  .link{background:none;border:0;cursor:pointer;font:inherit;color:var(--navy);font-size:14px;font-weight:800;padding:0}
+  .link.c{display:block;margin:16px auto 0}
+  .hidden{display:none!important}
+
+  /* ===== هوية المنصة ===== */
+  .hero{color:#fff;max-width:620px;justify-self:end}
+  html[dir=ltr] .hero{justify-self:start}
+  .hero .tag{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.3px;background:rgba(244,123,32,.95);padding:5px 12px;border-radius:999px}
+  .hero h2{margin:16px 0 4px;font-size:clamp(34px,3.6vw,52px);font-weight:900;line-height:1.15;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+  .hero .en2{font-size:clamp(16px,1.4vw,20px);font-weight:700;opacity:.85;letter-spacing:.2px}
+  .hero p{margin:18px 0 26px;font-size:18px;line-height:1.8;opacity:.92;max-width:520px}
+  .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;max-width:560px}
+  .mod{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:14px;padding:11px 14px;font-weight:800;font-size:15px}
+  .mod i{font-style:normal;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+
+  /* ===== الشريط السفلي ===== */
+  .foot{position:fixed;inset-inline:0;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:10px clamp(16px,4vw,48px) calc(10px + env(safe-area-inset-bottom));background:rgba(6,18,38,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    color:rgba(255,255,255,.78);font-size:13px;border-top:1px solid rgba(255,255,255,.08)}
+  .foot b{color:#fff}
+  .foot .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-inline-end:6px;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+
+  /* ===== نافذة المساعدة ===== */
+  .mdl{position:fixed;inset:0;z-index:20;background:rgba(2,8,23,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+  .mdl>div{background:#fff;border-radius:20px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+  .mdl h3{margin:0 0 10px;color:var(--navy);font-size:19px}
+  .mdl details{border-top:1px solid #e2e8f0} .mdl details:first-of-type{border-top:0}
+  .mdl summary{cursor:pointer;padding:12px 2px;font-weight:800;font-size:15px;list-style:none}
+  .mdl summary::-webkit-details-marker{display:none}
+  .mdl summary:before{content:'＋ ';color:var(--muted)} .mdl details[open] summary:before{content:'－ '}
+  .mdl .a{padding:0 18px 12px;font-size:14.5px;line-height:1.85;color:#334155}
+
+  @media (max-width:1000px){
+    .wrap{grid-template-columns:1fr;justify-items:center;padding:24px 16px 96px}
+    .hero{display:none}
+    .card{max-width:440px;padding:18px 20px 22px}
+    .brand img{width:96px;height:96px}
+    body::before{background:linear-gradient(180deg, rgba(6,18,38,.35), rgba(6,18,38,.7))!important}
+    .foot{justify-content:center;text-align:center;font-size:12px}
+  }
 </style>
-<script src="i18n.js"></script>
-<script src="i18n/common.js"></script>
-<script src="i18n/login.js"></script>
 </head>
 <body>
-<main class="card">
-  <div class="brand">
-    <img src="icon-192.png" alt="Northwest Bus" style="width:90px;height:90px;object-fit:contain;border-radius:18px;margin-bottom:10px">
-    <h1>منصة إدارة العمليات</h1>
-    <p class="sub">Northwest Bus<span class="en">Operations Management Platform</span></p>
-  </div>
-
-  <!-- تسجيل الدخول -->
-  <form id="loginForm" autocomplete="on" novalidate>
-    <label for="u">اسم المستخدم <span class="en">Username</span></label>
-    <input id="u" name="username" dir="ltr" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
-
-    <label for="p">كلمة المرور <span class="en">Password</span></label>
-    <div class="field">
-      <input id="p" name="password" type="password" dir="ltr" autocomplete="current-password" required>
-      <button type="button" class="eye" data-for="p" aria-label="إظهار كلمة المرور">👁</button>
+<div class="wrap">
+  <main class="card">
+    <div class="ctop">
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ar">ع</button><button type="button" data-lang="en">EN</button></div>
+      <button type="button" class="help" id="helpBtn"><span class="q">?</span><span data-t="help">مساعدة</span></button>
+    </div>
+    <div class="brand">
+      <img src="icon-192.png" alt="Northwest Bus">
+      <div class="hi" data-t="hi">مرحباً بعودتك 👋</div>
+      <p class="hs" data-t="hs">سجّل دخولك لمنصة إدارة العمليات</p>
     </div>
 
-    <button class="btn" id="loginBtn" type="submit">دخول · Sign in</button>
-    <div class="msg" id="loginMsg"></div>
-    <button type="button" class="link" id="toChange">تغيير كلمة المرور</button>
-  </form>
+    <!-- تسجيل الدخول -->
+    <form id="loginForm" autocomplete="on" novalidate>
+      <label for="u" data-t="user">اسم المستخدم</label>
+      <div class="field">
+        <input id="u" name="username" dir="ltr" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      </div>
 
-  <!-- تغيير كلمة المرور -->
-  <form id="changeForm" class="hidden" novalidate>
-    <label for="cu">اسم المستخدم <span class="en">Username</span></label>
-    <input id="cu" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      <label for="p" data-t="pass">كلمة المرور</label>
+      <div class="field">
+        <input id="p" name="password" type="password" dir="ltr" autocomplete="current-password" required>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <button type="button" class="eye" data-for="p" aria-label="إظهار كلمة المرور">👁</button>
+      </div>
+      <div class="caps" data-caps="p" data-t="caps">⇪ زر الأحرف الكبيرة (Caps Lock) شغّال</div>
 
-    <label for="op">كلمة المرور الحالية <span class="en">Current password</span></label>
-    <div class="field">
-      <input id="op" type="password" dir="ltr" autocomplete="current-password" required>
-      <button type="button" class="eye" data-for="op">👁</button>
+      <div class="row">
+        <label class="rem"><input type="checkbox" id="rem"> <span data-t="rem">تذكّر اسم المستخدم</span></label>
+        <button type="button" class="link" id="toChange" data-t="chg">تغيير كلمة المرور</button>
+      </div>
+
+      <button class="btn" id="loginBtn" type="submit" data-t="in">دخول</button>
+      <div class="msg" id="loginMsg" role="alert"></div>
+    </form>
+
+    <!-- تغيير كلمة المرور -->
+    <form id="changeForm" class="hidden" novalidate>
+      <label for="cu" data-t="user">اسم المستخدم</label>
+      <div class="field"><input id="cu" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+
+      <label for="op" data-t="cur">كلمة المرور الحالية</label>
+      <div class="field"><input id="op" type="password" dir="ltr" autocomplete="current-password" required>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <button type="button" class="eye" data-for="op">👁</button></div>
+
+      <label for="np" data-t="new">كلمة المرور الجديدة</label>
+      <div class="field"><input id="np" type="password" dir="ltr" autocomplete="new-password" required>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg>
+        <button type="button" class="eye" data-for="np">👁</button></div>
+
+      <label for="np2" data-t="conf">تأكيد كلمة المرور الجديدة</label>
+      <div class="field"><input id="np2" type="password" dir="ltr" autocomplete="new-password" required>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg></div>
+      <div class="caps" data-caps="np" data-t="caps">⇪ زر الأحرف الكبيرة (Caps Lock) شغّال</div>
+
+      <button class="btn" id="changeBtn" type="submit" data-t="save">حفظ كلمة المرور</button>
+      <div class="msg" id="changeMsg" role="alert"></div>
+      <button type="button" class="link c" id="toLogin" data-t="back">← رجوع لتسجيل الدخول</button>
+    </form>
+  </main>
+
+  <section class="hero" aria-hidden="false">
+    <span class="tag">Northwest Bus · نورث ويست باص</span>
+    <h2 data-t="ht">منصة إدارة العمليات</h2>
+    <div class="en2" data-t="he">Operations Management Platform</div>
+    <p data-t="hp">إدارة متكاملة لعمليات النقل، بكفاءة واحترافية.</p>
+    <div class="mods">
+      <div class="mod"><i>🚌</i><span data-t="m1">إدارة الرحلات</span></div>
+      <div class="mod"><i>📡</i><span data-t="m2">مركز التحكم CDC</span></div>
+      <div class="mod"><i>👨‍✈️</i><span data-t="m3">إدارة السائقين</span></div>
+      <div class="mod"><i>📊</i><span data-t="m4">مؤشرات الأداء</span></div>
+      <div class="mod"><i>🔄</i><span data-t="m5">تسليم الورديات</span></div>
     </div>
+  </section>
+</div>
 
-    <label for="np">كلمة المرور الجديدة <span class="en">New password</span></label>
-    <div class="field">
-      <input id="np" type="password" dir="ltr" autocomplete="new-password" required>
-      <button type="button" class="eye" data-for="np">👁</button>
-    </div>
+<footer class="foot">
+  <span>© <span id="yr">2027</span> <b data-t="co">نورث ويست باص</b> · <span data-t="rights">جميع الحقوق محفوظة</span></span>
+  <span><span class="dot"></span><span data-t="ver">منصة إدارة العمليات</span> · <span dir="ltr">v2027.1</span></span>
+</footer>
 
-    <label for="np2">تأكيد كلمة المرور الجديدة <span class="en">Confirm</span></label>
-    <input id="np2" type="password" dir="ltr" autocomplete="new-password" required>
-
-    <button class="btn" id="changeBtn" type="submit">حفظ كلمة المرور</button>
-    <div class="msg" id="changeMsg"></div>
-    <button type="button" class="link" id="toLogin">← رجوع لتسجيل الدخول</button>
-  </form>
-
-  <div class="foot">Northwest Bus · Operations</div>
-</main>
+<div class="mdl hidden" id="helpM" role="dialog" aria-modal="true"><div>
+  <h3 data-t="hT">❓ مساعدة تسجيل الدخول</h3>
+  <div id="helpL"></div>
+  <div style="text-align:end;margin-top:12px"><button type="button" class="btn" style="width:auto;padding:10px 22px;margin:0;font-size:15px" id="helpX" data-t="close">تم</button></div>
+</div></div>
 
 <script>
   /* ====== الإعدادات ====== */
   const AUTH_URL = 'https://script.google.com/macros/s/AKfycbweMNQs14aIiDJ-yH9yu3KXubnfsrtFnuC58eIryvWUwLe6kB_-cA_p6a6TRazK--Ft/exec';
   const HOME     = './';                          // صفحة الهب بعد الدخول
   const KEY      = 'nw_auth_v1';
+  const REM      = 'nwRememberU';                 // تذكّر اسم المستخدم (بدون كلمة المرور)
   const ALLOWED_PREFIX = 'https://op.nwbus.sa/';
 
   const $ = id => document.getElementById(id);
@@ -133,6 +217,55 @@
     if (n && n.startsWith(ALLOWED_PREFIX)) return n;
     return HOME;
   })();
+
+  /* ====== اللغة (نفس اختيار المنصة: hubLang) ====== */
+  const TX = {
+    help:['مساعدة','Help'], hi:['مرحباً بعودتك 👋','Welcome back 👋'], hs:['سجّل دخولك لمنصة إدارة العمليات','Sign in to the Operations Management Platform'],
+    user:['اسم المستخدم','Username'], pass:['كلمة المرور','Password'], caps:['⇪ زر الأحرف الكبيرة (Caps Lock) شغّال','⇪ Caps Lock is on'],
+    rem:['تذكّر اسم المستخدم','Remember username'], chg:['تغيير كلمة المرور','Change password'], in:['دخول','Sign in'],
+    cur:['كلمة المرور الحالية','Current password'], new:['كلمة المرور الجديدة','New password'], conf:['تأكيد كلمة المرور الجديدة','Confirm new password'],
+    save:['حفظ كلمة المرور','Save password'], back:['← رجوع لتسجيل الدخول','← Back to sign in'],
+    ht:['منصة إدارة العمليات','Operations Management Platform'], he:['Operations Management Platform','منصة إدارة العمليات'], hp:['إدارة متكاملة لعمليات النقل، بكفاءة واحترافية.','Integrated management of transport operations — efficient and professional.'],
+    m1:['إدارة الرحلات','Trip management'], m2:['مركز التحكم CDC','Control Center CDC'], m3:['إدارة السائقين','Driver management'], m4:['مؤشرات الأداء','Performance KPIs'], m5:['تسليم الورديات','Shift handover'],
+    co:['نورث ويست باص','Northwest Bus'], rights:['جميع الحقوق محفوظة','All rights reserved'], ver:['منصة إدارة العمليات','Operations Management Platform'],
+    hT:['❓ مساعدة تسجيل الدخول','❓ Sign-in help'], close:['تم','Done'],
+    checking:['جاري التحقق...','Checking...'], saving:['جاري الحفظ...','Saving...'],
+    welcome:['أهلاً','Welcome'], closed:['تم تسجيل الدخول ✅ ارجع للصفحة السابقة وأكمل عملك','Signed in ✅ go back to the previous page and continue'],
+    fill:['عبّئ كل الخانات','Fill in all fields'], nomatch:['كلمتا المرور الجديدتان غير متطابقتين','The new passwords do not match'],
+    changed:['تم تغيير كلمة المرور ✅ سجّل الدخول بالكلمة الجديدة','Password changed ✅ sign in with the new password'], title:['تسجيل الدخول · منصة إدارة العمليات','Sign in · Operations Management Platform']
+  };
+  const ERRORS = {
+    MISSING:  ['اكتب اسم المستخدم وكلمة المرور','Enter your username and password'],
+    INVALID:  ['اسم المستخدم أو كلمة المرور غير صحيحة','Incorrect username or password'],
+    LOCKED:   ['تم إيقاف المحاولات مؤقتاً بسبب كثرة الأخطاء، حاول بعد 15 دقيقة','Too many attempts — try again in 15 minutes'],
+    DISABLED: ['هذا الحساب موقوف، راجع الإدارة','This account is disabled — contact management'],
+    SHORT:    ['كلمة المرور الجديدة قصيرة جداً','The new password is too short'],
+    SERVER:   ['حدث خطأ في الخادم، حاول مرة ثانية','Server error — please try again'],
+    NETWORK:  ['تعذّر الاتصال — تأكد من الإنترنت وحاول مرة ثانية','Connection failed — check your internet and try again']
+  };
+  const HELP = [
+    ['نسيت كلمة المرور، وش أسوي؟','I forgot my password — what do I do?','كلّم مديرك أو مسؤول النظام يعيد تعيين كلمة المرور، وبعدها غيّرها من «تغيير كلمة المرور» هنا.','Ask your manager or the system administrator to reset it, then change it here with "Change password".'],
+    ['يقول «اسم المستخدم أو كلمة المرور غير صحيحة»','It says "Incorrect username or password"','تأكد إن زر الأحرف الكبيرة (Caps Lock) مطفي، وإن اللغة إنجليزي وأنت تكتب كلمة المرور. اضغط 👁 عشان تشوف اللي كتبته.','Make sure Caps Lock is off and the keyboard is in English. Tap 👁 to see what you typed.'],
+    ['الحساب انقفل بعد محاولات كثيرة','My account is locked after many attempts','بعد عدة محاولات غلط يتوقف الدخول 15 دقيقة للحماية. انتظر وجرّب مرة ثانية، ولو ما تذكر كلمة المرور كلّم مديرك.','After several wrong attempts sign-in is paused for 15 minutes. Wait and try again, or ask your manager if you forgot the password.'],
+    ['النظام يطلّعني بعد فترة','The system signs me out after a while','الدخول ينتهي بعد فترة بدون استخدام عشان حماية حسابك، خصوصاً في أجهزة الكراجات المشتركة. سجّل دخولك مرة ثانية وترجع لنفس الصفحة.','Your session ends after inactivity to protect your account, especially on shared garage devices. Sign in again and you return to the same page.'],
+    ['أحط «تذكّر اسم المستخدم» في جهاز مشترك؟','Should I use "Remember username" on a shared device?','يحفظ اسم المستخدم بس، وما يحفظ كلمة المرور أبداً. في الجهاز المشترك الأفضل تطفيه.','It saves only the username, never the password. On shared devices it is better to leave it off.'],
+    ['مين أكلّم لو عندي مشكلة؟','Who do I contact if I have a problem?','كلّم مشرفك المباشر أو غرفة العمليات، وهم يرفعونها لمسؤول النظام.','Contact your direct supervisor or the operations room; they will escalate it to the system administrator.']
+  ];
+  let LANG = 'ar';
+  try { LANG = localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+  const t = k => (TX[k] || [k, k])[LANG === 'en' ? 1 : 0];
+  function applyLang() {
+    const E = LANG === 'en';
+    document.documentElement.lang = E ? 'en' : 'ar'; document.documentElement.dir = E ? 'ltr' : 'rtl';
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+    $('helpL').innerHTML = HELP.map(h => `<details><summary>${E ? h[1] : h[0]}</summary><div class="a">${E ? h[3] : h[2]}</div></details>`).join('');
+    ['loginMsg', 'changeMsg'].forEach(id => { $(id).className = 'msg'; $(id).textContent = ''; });
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { LANG = b.dataset.lang; try { localStorage.setItem('hubLang', LANG); } catch (e) {} applyLang(); });
+  $('yr').textContent = new Date().getFullYear();
+  applyLang();
 
   function store(token) { try { localStorage.setItem(KEY, JSON.stringify({ token, at: Date.now() })); } catch (e) {} }
   function stored() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
@@ -145,27 +278,22 @@
     } catch (e) { return null; }
   }
 
-  // إذا كان مسجّل دخول مسبقًا، ادخله مباشرة
+  // إذا كان مسجّل دخول مسبقاً، ادخله مباشرة
   (function () {
     const s = stored(), p = s && s.token && decode(s.token);
     if (p && p.exp > Date.now() && NEXT !== 'close') location.replace(NEXT);
-    if (p) { $('u').value = p.u; $('cu').value = p.u; }
+    let ru = ''; try { ru = localStorage.getItem(REM) || ''; } catch (e) {}
+    $('rem').checked = !!ru;
+    const u0 = ru || (p && p.u) || '';
+    if (u0) { $('u').value = u0; $('cu').value = u0; }
+    setTimeout(() => ($('u').value ? $('p') : $('u')).focus(), 50);
   })();
 
-  const ERRORS = {
-    MISSING:  'اكتب اسم المستخدم وكلمة المرور',
-    INVALID:  'اسم المستخدم أو كلمة المرور غير صحيحة',
-    LOCKED:   'تم إيقاف المحاولات مؤقتًا بسبب كثرة الأخطاء، حاول بعد 15 دقيقة',
-    DISABLED: 'هذا الحساب موقوف، راجع الإدارة',
-    SHORT:    'كلمة المرور الجديدة قصيرة جدًا',
-    SERVER:   'حدث خطأ في الخادم، حاول مرة ثانية',
-    NETWORK:  'تعذّر الاتصال — تأكد من الإنترنت وحاول مرة ثانية'
-  };
   function errText(r) {
-    let t = ERRORS[r.error] || ERRORS.SERVER;
-    if (r.error === 'INVALID' && r.left > 0 && r.left <= 3) t += ` (باقي ${r.left} محاولات)`;
-    if (r.error === 'SHORT' && r.min) t += ` (أقل شيء ${r.min} أحرف)`;
-    return t;
+    let x = (ERRORS[r.error] || ERRORS.SERVER)[LANG === 'en' ? 1 : 0];
+    if (r.error === 'INVALID' && r.left > 0 && r.left <= 3) x += LANG === 'en' ? ` (${r.left} attempts left)` : ` (باقي ${r.left} محاولات)`;
+    if (r.error === 'SHORT' && r.min) x += LANG === 'en' ? ` (at least ${r.min} characters)` : ` (أقل شيء ${r.min} أحرف)`;
+    return x;
   }
   function show(el, text, type) { el.textContent = text; el.className = 'msg ' + type; }
 
@@ -180,9 +308,20 @@
   document.querySelectorAll('.eye').forEach(b => b.addEventListener('click', () => {
     const i = $(b.dataset.for); i.type = i.type === 'password' ? 'text' : 'password';
   }));
+  // تنبيه Caps Lock
+  [['p', 'p'], ['op', 'np'], ['np', 'np'], ['np2', 'np']].forEach(([id, c]) => {
+    const w = document.querySelector(`[data-caps="${c}"]`), f = e => { if (e.getModifierState) w.style.display = e.getModifierState('CapsLock') ? 'block' : 'none'; };
+    $(id).addEventListener('keydown', f); $(id).addEventListener('keyup', f); $(id).addEventListener('blur', () => { w.style.display = 'none'; });
+  });
+
+  // المساعدة
+  $('helpBtn').onclick = () => $('helpM').classList.remove('hidden');
+  $('helpX').onclick = () => $('helpM').classList.add('hidden');
+  $('helpM').addEventListener('click', e => { if (e.target === $('helpM')) $('helpM').classList.add('hidden'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('helpM').classList.add('hidden'); });
 
   // تبديل النماذج
-  $('toChange').onclick = () => { $('loginForm').classList.add('hidden'); $('changeForm').classList.remove('hidden'); $('cu').value ||= $('u').value; };
+  $('toChange').onclick = () => { $('loginForm').classList.add('hidden'); $('changeForm').classList.remove('hidden'); $('cu').value ||= $('u').value; $('op').focus(); };
   $('toLogin').onclick  = () => { $('changeForm').classList.add('hidden'); $('loginForm').classList.remove('hidden'); };
 
   // الدخول
@@ -190,18 +329,19 @@
     e.preventDefault();
     const msg = $('loginMsg'), btn = $('loginBtn');
     const username = $('u').value.trim(), password = $('p').value;
-    if (!username || !password) return show(msg, ERRORS.MISSING, 'err');
+    if (!username || !password) return show(msg, ERRORS.MISSING[LANG === 'en' ? 1 : 0], 'err');
 
-    btn.disabled = true; btn.textContent = 'جاري التحقق...';
+    btn.disabled = true; btn.textContent = t('checking');
     const r = await post({ action: 'login', username, password });
-    btn.disabled = false; btn.textContent = 'دخول · Sign in';
+    btn.disabled = false; btn.textContent = t('in');
 
     if (!r.ok) { show(msg, errText(r), 'err'); $('p').select(); return; }
+    try { if ($('rem').checked) localStorage.setItem(REM, username); else localStorage.removeItem(REM); } catch (e2) {}
     store(r.token);
-    show(msg, `أهلًا ${r.user.name} 👋`, 'ok');
+    show(msg, `${t('welcome')} ${r.user.name} 👋`, 'ok');
 
     if (NEXT === 'close') {
-      show(msg, 'تم تسجيل الدخول ✅ ارجع للصفحة السابقة وأكمل عملك', 'ok');
+      show(msg, t('closed'), 'ok');
       setTimeout(() => window.close(), 1200);
     } else {
       setTimeout(() => location.replace(NEXT), 400);
@@ -213,15 +353,15 @@
     e.preventDefault();
     const msg = $('changeMsg'), btn = $('changeBtn');
     const username = $('cu').value.trim(), oldPassword = $('op').value, newPassword = $('np').value;
-    if (!username || !oldPassword || !newPassword) return show(msg, 'عبّئ كل الخانات', 'err');
-    if (newPassword !== $('np2').value) return show(msg, 'كلمتا المرور الجديدتان غير متطابقتين', 'err');
+    if (!username || !oldPassword || !newPassword) return show(msg, t('fill'), 'err');
+    if (newPassword !== $('np2').value) return show(msg, t('nomatch'), 'err');
 
-    btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+    btn.disabled = true; btn.textContent = t('saving');
     const r = await post({ action: 'changePassword', username, oldPassword, newPassword });
-    btn.disabled = false; btn.textContent = 'حفظ كلمة المرور';
+    btn.disabled = false; btn.textContent = t('save');
 
     if (!r.ok) return show(msg, errText(r), 'err');
-    show(msg, 'تم تغيير كلمة المرور ✅ سجّل الدخول بالكلمة الجديدة', 'ok');
+    show(msg, t('changed'), 'ok');
     $('op').value = $('np').value = $('np2').value = '';
     setTimeout(() => { $('toLogin').click(); $('u').value = username; $('p').value = ''; $('p').focus(); }, 1500);
   });
@@ -231,8 +371,8 @@
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
   var st=matchMedia('(display-mode: standalone)').matches||navigator.standalone; if(st) return;
   var b=document.createElement('button'); b.type='button'; b.id='nwInst';
-  b.textContent='📲 تثبيت التطبيق على الجوال';
-  b.style.cssText='display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;border:0;border-radius:999px;padding:11px 20px;background:#f47b20;color:#fff;font:700 15px Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer';
+  b.textContent=(localStorage.getItem('hubLang')==='en')?'📲 Install the app on your phone':'📲 تثبيت التطبيق على الجوال';
+  b.style.cssText='display:none;position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:5;border:0;border-radius:999px;padding:11px 20px;background:#f47b20;color:#fff;font:700 15px Tajawal,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer';
   document.body.appendChild(b); var d=null;
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); d=e; b.style.display='block'; });
   b.onclick=function(){ if(!d) return; d.prompt(); d.userChoice.finally(function(){ d=null; b.style.display='none'; }); };
