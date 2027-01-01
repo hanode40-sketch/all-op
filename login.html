@@ -94,12 +94,20 @@
   /* ===== نافذة المساعدة ===== */
   .mdl{position:fixed;inset:0;z-index:20;background:rgba(2,8,23,.55);display:flex;align-items:center;justify-content:center;padding:16px}
   .mdl>div{background:#fff;border-radius:20px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
-  .mdl h3{margin:0 0 10px;color:var(--navy);font-size:19px}
+  .mdl>div{max-width:580px}
+  .mdl .mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .mdl h3{margin:0;color:var(--navy);font-size:21px}
+  .mdl .mx{border:0;background:#f1f5f9;color:#334155;width:36px;height:36px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer;flex:none}
+  .mdl .mx:hover{background:#e2e8f0}
   .mdl details{border-top:1px solid #e2e8f0} .mdl details:first-of-type{border-top:0}
-  .mdl summary{cursor:pointer;padding:12px 2px;font-weight:800;font-size:15px;list-style:none}
+  .mdl summary{cursor:pointer;padding:12px 2px;font-weight:800;font-size:16.5px;list-style:none;display:flex;align-items:center;gap:10px;color:#0f172a}
   .mdl summary::-webkit-details-marker{display:none}
-  .mdl summary:before{content:'＋ ';color:var(--muted)} .mdl details[open] summary:before{content:'－ '}
-  .mdl .a{padding:0 18px 12px;font-size:14.5px;line-height:1.85;color:#334155}
+  .mdl summary:after{content:'＋';margin-inline-start:auto;color:var(--muted);font-weight:900}
+  .mdl details[open] summary{color:var(--orange)} .mdl details[open] summary:after{content:'－';color:var(--orange)}
+  .mdl .hq{font-style:normal;width:32px;height:32px;border-radius:9px;background:#fff7ed;color:var(--orange);display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .mdl .hq svg{width:18px;height:18px}
+  .mdl details[open] .hq{background:var(--orange);color:#fff}
+  .mdl .a{padding:0 44px 14px;font-size:15.5px;line-height:1.9;color:#334155}
 
   @media (max-width:1000px){
     .wrap{grid-template-columns:1fr;justify-items:center;padding:24px 16px 96px}
@@ -198,9 +206,9 @@
 </footer>
 
 <div class="mdl hidden" id="helpM" role="dialog" aria-modal="true"><div>
-  <h3 data-t="hT">❓ مساعدة تسجيل الدخول</h3>
+  <div class="mh"><h3 data-t="hT">❓ مساعدة تسجيل الدخول</h3><button type="button" class="mx" id="helpX2" aria-label="إغلاق">×</button></div>
   <div id="helpL"></div>
-  <div style="text-align:end;margin-top:12px"><button type="button" class="btn" style="width:auto;padding:10px 22px;margin:0;font-size:15px" id="helpX" data-t="close">تم</button></div>
+  <div style="text-align:end;margin-top:12px"><button type="button" class="btn" style="width:auto;padding:10px 22px;margin:0;font-size:15px" id="helpX" data-t="close">إغلاق</button></div>
 </div></div>
 
 <script>
@@ -230,7 +238,7 @@
     ht:['منصة إدارة العمليات','Operations Management Platform'], he:['Operations Management Platform','منصة إدارة العمليات'], hp:['إدارة متكاملة لعمليات النقل، بكفاءة واحترافية.','Integrated management of transport operations — efficient and professional.'],
     m1:['إدارة الرحلات','Trip management'], m2:['مركز التحكم CDC','Control Center CDC'], m3:['إدارة السائقين','Driver management'], m4:['مؤشرات الأداء','Performance KPIs'], m5:['تسليم الورديات','Shift handover'], m6:['إدارة الأسطول','Fleet management'],
     co:['نورث ويست باص','Northwest Bus'], rights:['جميع الحقوق محفوظة','All rights reserved'], ver:['منصة إدارة العمليات','Operations Management Platform'],
-    hT:['❓ مساعدة تسجيل الدخول','❓ Sign-in help'], close:['تم','Done'],
+    hT:['❓ مساعدة تسجيل الدخول','❓ Sign-in help'], close:['إغلاق','Close'],
     checking:['جاري التحقق...','Checking...'], saving:['جاري الحفظ...','Saving...'],
     welcome:['أهلاً','Welcome'], closed:['تم تسجيل الدخول ✅ ارجع للصفحة السابقة وأكمل عملك','Signed in ✅ go back to the previous page and continue'],
     fill:['عبّئ كل الخانات','Fill in all fields'], nomatch:['كلمتا المرور الجديدتان غير متطابقتين','The new passwords do not match'],
@@ -245,13 +253,20 @@
     SERVER:   ['حدث خطأ في الخادم، حاول مرة ثانية','Server error — please try again'],
     NETWORK:  ['تعذّر الاتصال — تأكد من الإنترنت وحاول مرة ثانية','Connection failed — check your internet and try again']
   };
+  const HI = {
+    key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M17 6l3 3M15 8l2 2"/></svg>', alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>', lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>', clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>', globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>', shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>', devices:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h6"/><rect x="17" y="8" width="5" height="11" rx="1"/></svg>', wifi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/></svg>', support:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/><path d="M20 20c0 1.5-2 2-5 2"/></svg>'
+  };
   const HELP = [
-    ['نسيت كلمة المرور، وش أسوي؟','I forgot my password — what do I do?','كلّم مديرك أو مسؤول النظام يعيد تعيين كلمة المرور، وبعدها غيّرها من «تغيير كلمة المرور» هنا.','Ask your manager or the system administrator to reset it, then change it here with "Change password".'],
-    ['يقول «اسم المستخدم أو كلمة المرور غير صحيحة»','It says "Incorrect username or password"','تأكد إن زر الأحرف الكبيرة (Caps Lock) مطفي، وإن اللغة إنجليزي وأنت تكتب كلمة المرور. اضغط 👁 عشان تشوف اللي كتبته.','Make sure Caps Lock is off and the keyboard is in English. Tap 👁 to see what you typed.'],
-    ['الحساب انقفل بعد محاولات كثيرة','My account is locked after many attempts','بعد عدة محاولات غلط يتوقف الدخول 15 دقيقة للحماية. انتظر وجرّب مرة ثانية، ولو ما تذكر كلمة المرور كلّم مديرك.','After several wrong attempts sign-in is paused for 15 minutes. Wait and try again, or ask your manager if you forgot the password.'],
-    ['النظام يطلّعني بعد فترة','The system signs me out after a while','الدخول ينتهي بعد فترة بدون استخدام عشان حماية حسابك، خصوصاً في أجهزة الكراجات المشتركة. سجّل دخولك مرة ثانية وترجع لنفس الصفحة.','Your session ends after inactivity to protect your account, especially on shared garage devices. Sign in again and you return to the same page.'],
-    ['أحط «تذكّر اسم المستخدم» في جهاز مشترك؟','Should I use "Remember username" on a shared device?','يحفظ اسم المستخدم بس، وما يحفظ كلمة المرور أبداً. في الجهاز المشترك الأفضل تطفيه.','It saves only the username, never the password. On shared devices it is better to leave it off.'],
-    ['مين أكلّم لو عندي مشكلة؟','Who do I contact if I have a problem?','كلّم مشرفك المباشر أو غرفة العمليات، وهم يرفعونها لمسؤول النظام.','Contact your direct supervisor or the operations room; they will escalate it to the system administrator.']
+    ['key','ماذا أفعل إذا نسيت كلمة المرور؟','What should I do if I forget my password?','تواصل مع مديرك أو مسؤول النظام لإعادة تعيين كلمة المرور، ثم غيّرها من «تغيير كلمة المرور» في هذه الصفحة.','Ask your manager or the system administrator to reset it, then change it here using "Change password".'],
+    ['alert','تظهر رسالة «اسم المستخدم أو كلمة المرور غير صحيحة»','I get "Incorrect username or password"','تأكد أن زر الأحرف الكبيرة (Caps Lock) مطفأ، وأن لوحة المفاتيح على اللغة الإنجليزية أثناء كتابة كلمة المرور. اضغط 👁 لتشاهد ما كتبته.','Make sure Caps Lock is off and the keyboard is in English. Tap 👁 to see what you typed.'],
+    ['lock','لماذا تم قفل حسابي؟','Why was my account locked?','بعد عدة محاولات خاطئة يتوقف الدخول لمدة 15 دقيقة لحماية الحساب. انتظر ثم حاول مجدداً، وإذا لم تتذكر كلمة المرور تواصل مع مديرك. وإذا ظهرت رسالة «هذا الحساب موقوف» فراجع الإدارة.','After several wrong attempts sign-in is paused for 15 minutes to protect the account. Wait and try again, or ask your manager if you forgot the password. If it says "account disabled", contact management.'],
+    ['clock','لماذا يتم تسجيل خروجي تلقائياً؟','Why am I signed out automatically?','ينتهي الدخول بعد ساعتين دون أي استخدام، وذلك لحماية حسابك خاصة في أجهزة الكراجات المشتركة. سجّل دخولك مجدداً وستعود إلى نفس الصفحة.','Your session ends after two hours without activity, to protect your account on shared garage devices. Sign in again and you return to the same page.'],
+    ['globe','كيف أغيّر لغة النظام؟','How do I change the language?','اضغط «ع» أو «EN» أعلى بطاقة الدخول. يُحفظ اختيارك ويستمر داخل المنصة، ويمكنك تغييره لاحقاً من زر 🌐 في القائمة الجانبية أو من قائمة اسمك.','Tap "ع" or "EN" at the top of the sign-in card. Your choice is saved and continues inside the platform; you can change it later from 🌐 in the side menu or your name menu.'],
+    ['shield','لماذا لا تظهر لي بعض البرامج أو الصلاحيات؟','Why can\'t I see some programs or permissions?','تظهر لك البرامج المسموحة لك فقط حسب صلاحياتك. إذا احتجت برنامجاً أو صلاحية تسجيل، اطلبها من مديرك ليضيفها من الإعدادات.','You only see the programs you have access to. If you need a program or recording access, ask your manager to add it from Settings.'],
+    ['devices','هل يمكنني الدخول من أكثر من جهاز؟','Can I sign in from more than one device?','نعم، يمكنك الدخول من الجوال والكمبيوتر في نفس الوقت بنفس الحساب. احرص على تسجيل الخروج من الأجهزة المشتركة بعد الانتهاء.','Yes, you can use the same account on your phone and computer at the same time. Sign out of shared devices when you finish.'],
+    ['user','هل أستخدم «تذكّر اسم المستخدم» في جهاز مشترك؟','Should I use "Remember username" on a shared device?','الخيار يحفظ اسم المستخدم فقط ولا يحفظ كلمة المرور أبداً، لكن يُفضّل إيقافه في الأجهزة المشتركة.','It saves only the username, never the password, but it is better to leave it off on shared devices.'],
+    ['wifi','ماذا أفعل إذا لم تفتح المنصة؟','What if the platform does not open?','تأكد من اتصال الإنترنت، ثم حدّث الصفحة. إذا استمرت المشكلة جرّب متصفحاً آخر (Chrome أو Safari)، أو امسح بيانات الموقع من إعدادات المتصفح ثم سجّل الدخول مجدداً.','Check your internet connection and refresh the page. If it continues, try another browser (Chrome or Safari) or clear the site data in browser settings and sign in again.'],
+    ['support','كيف أتواصل مع الدعم الفني؟','How do I contact technical support?','تواصل مع مشرفك المباشر أو غرفة العمليات، وسيقومون برفع المشكلة إلى مسؤول النظام.','Contact your direct supervisor or the operations room; they will escalate it to the system administrator.']
   ];
   let LANG = 'ar';
   try { LANG = localStorage.getItem('hubLang') === 'en' ? 'en' : 'ar'; } catch (e) {}
@@ -262,7 +277,7 @@
     document.title = t('title');
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
-    $('helpL').innerHTML = HELP.map(h => `<details><summary>${E ? h[1] : h[0]}</summary><div class="a">${E ? h[3] : h[2]}</div></details>`).join('');
+    $('helpL').innerHTML = HELP.map(h => `<details><summary><i class="hq">${HI[h[0]]}</i><span>${E ? h[2] : h[1]}</span></summary><div class="a">${E ? h[4] : h[3]}</div></details>`).join('');
     ['loginMsg', 'changeMsg'].forEach(id => { $(id).className = 'msg'; $(id).textContent = ''; });
   }
   document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { LANG = b.dataset.lang; try { localStorage.setItem('hubLang', LANG); } catch (e) {} applyLang(); });
@@ -318,7 +333,7 @@
 
   // المساعدة
   $('helpBtn').onclick = () => $('helpM').classList.remove('hidden');
-  $('helpX').onclick = () => $('helpM').classList.add('hidden');
+  $('helpX').onclick = $('helpX2').onclick = () => $('helpM').classList.add('hidden');
   $('helpM').addEventListener('click', e => { if (e.target === $('helpM')) $('helpM').classList.add('hidden'); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('helpM').classList.add('hidden'); });
 
