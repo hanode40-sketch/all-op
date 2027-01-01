@@ -97,8 +97,8 @@
   var mo = null, pend = [], timer = 0;
   var FLN = 0, FLT = 0;
   function flush() {
-    timer = 0; var list = pend; pend = [];
-    var nw = Date.now(); if (nw - FLT > 1000) { FLT = nw; FLN = 0; } if (++FLN > 40) return;   // حماية من حلقة ترجمة لا نهائية مع مترجم ثاني في الصفحة (تعليق)
+    var nw = Date.now(); if (nw - FLT > 1000) { FLT = nw; FLN = 0; } if (++FLN > 120) { timer = setTimeout(flush, 1000); return; }   // كثير بثانية وحدة = حلقة ← نكمّل بعد ثانية بدل ما تتعلق الصفحة
+    timer = 0; var list = pend; pend = [];   // حماية من حلقة ترجمة لا نهائية مع مترجم ثاني في الصفحة (تعليق)
     if (LANG !== 'en' && !list.some(function (n) { return TXT.has(n); })) return;
     BUSY = true;
     try { list.forEach(function (n) { if (n.isConnected !== false) walk(n); }); } finally { BUSY = false; mo.takeRecords(); }
