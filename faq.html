@@ -13,6 +13,11 @@
   body{margin:0;background:var(--nw-bg,#eef2f8);color:var(--nw-ink,#0f172a);font-family:var(--nw-font,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif);-webkit-font-smoothing:antialiased;padding:20px 14px 60px}
   .top{position:sticky;top:0;z-index:50;margin:-20px -14px 16px;padding:14px 18px 12px;border-radius:0 0 16px 16px;background:var(--nw-hero,#13274f);color:#fff;box-shadow:0 8px 24px rgba(19,39,79,.18)}
   .top h1{margin:0;font-size:22px}
+  .top{position:sticky}
+  .bk{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);z-index:3;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:800;color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;cursor:pointer}
+  .bk:hover{background:rgba(255,255,255,.22)}
+  .bk .ar{font-size:16px;line-height:1}
+  @media(max-width:640px){.bk{position:static;transform:none;margin-bottom:8px}.bk .t{display:none}}
   .top .en{font-size:13px;opacity:.8;margin-top:3px}
   .wrap{max-width:980px;margin:0 auto}
   .sbar{display:flex;gap:8px;align-items:center;background:var(--nw-card,#fff);border:1px solid var(--nw-line,#e5e7eb);border-radius:14px;padding:6px 12px;margin-bottom:12px;box-shadow:var(--nw-shadow,0 1px 2px rgba(15,23,42,.06))}
@@ -41,7 +46,7 @@
 </style>
 </head>
 <body>
-<div class="top"><div class="wrap"><h1 id="tt"></h1><div class="en" id="ts"></div></div></div>
+<div class="top"><a class="bk" id="bk" href="./"><span class="ar" id="bkA">→</span><span class="t" id="bkT"></span></a><div class="wrap"><h1 id="tt"></h1><div class="en" id="ts"></div></div></div>
 <div class="wrap" data-noi18n>
   <div class="sbar">🔎<input id="q" type="search" autocomplete="off"></div>
   <div class="chips" id="chips"></div>
@@ -212,6 +217,7 @@ var CUR = '';
 var norm = function (s) { return String(s || '').replace(/<[^>]+>/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْـ]/g, '').toLowerCase(); };
 function render() {
   var E = en(), q = norm($('q').value.trim()), any = false;
+  if (window.backUi) backUi();
   document.documentElement.setAttribute('dir', E ? 'ltr' : 'rtl');
   document.documentElement.setAttribute('lang', E ? 'en' : 'ar');
   document.title = E ? 'FAQ · Operations Management Platform' : 'الأسئلة الشائعة · منصة إدارة العمليات';
@@ -235,6 +241,21 @@ function render() {
 $('chips').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b) return; CUR = b.getAttribute('data-s'); history.replaceState(null, '', CUR ? '#' + CUR : location.pathname); render(); window.scrollTo(0, 0); });
 $('q').addEventListener('input', render);
 window.addEventListener('storage', function (e) { if (!e || e.key === 'hubLang') render(); });
+var BACK = (function () {
+  var r = '', k = 'nwFaqBack';
+  try { var u = new URL(document.referrer); if (u.origin === location.origin && !/\/faq\.html$/.test(u.pathname)) r = u.href; } catch (e) {}
+  try { if (r) sessionStorage.setItem(k, r); else r = sessionStorage.getItem(k) || ''; } catch (e) {}
+  return r;
+})();
+window.backUi = function () {
+  var E = en(); $('bk').href = BACK || './';
+  $('bkT').textContent = BACK ? (E ? 'Back' : 'رجوع') : (E ? 'Home' : 'الرئيسية');
+  $('bkA').textContent = E ? '←' : '→';
+  $('bk').title = E ? 'Back to the page you were on' : 'رجوع للصفحة اللي كنت فيها';
+};
+$('bk').addEventListener('click', function (e) { if (BACK && history.length > 1 && document.referrer === BACK) { e.preventDefault(); history.back(); } });
+window.addEventListener('storage', function (e) { if (!e || e.key === 'hubLang') backUi(); });
+backUi();
 function fromHash() { var h = location.hash.slice(1); CUR = S.some(function (s) { return s[0] === h && VIS[s[4]](); }) ? h : ''; render(); }
 window.addEventListener('hashchange', fromHash);
 fromHash();
