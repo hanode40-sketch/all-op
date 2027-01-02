@@ -675,7 +675,7 @@ function sb6(r) {
 const sb6Txt = x => LANG === 'en'
   ? (x.over ? `🔴 Over ${SB_MAX} days without a trip (${x.n} days)` : x.left === 0 ? `⏰ Day ${SB_MAX} today — no trip scheduled` : `⏰ ${x.left} day(s) left to ${SB_MAX} days — no trip scheduled`)
   : (x.over ? `🔴 تجاوز ${SB_MAX} أيام بدون رحلة (${x.n} يوم)` : x.left === 0 ? `⏰ اليوم السادس — ما له رحلة في الروستر` : `⏰ باقي ${x.left === 1 ? 'يوم واحد' : x.left === 2 ? 'يومين' : x.left + ' أيام'} ويتجاوز ${SB_MAX} أيام — ما له رحلة`);
-/* تحديث الكراج المسجل تلقائياً: السائق اللي في راحة أو استعداد اليوم، وآخر رحلة له انتهت في كراج ثاني
+/* تحديث الكراج المسجل تلقائياً: السائق اللي في راحة أو استعداد اليوم (أو يشتغل اليوم وبكرة راحة)، وآخر رحلة له انتهت في كراج ثاني
    → كراجه يتعدّل في الشيت لمكانه الحالي (ويتسجل في سجل السائقين). يشتغل لما يفتح الصفحة أحد عنده صلاحية تعديل */
 let DEPSYNC = '';
 async function syncDepots() {
@@ -683,6 +683,12 @@ async function syncDepots() {
     if (!canEdit || !ROSTER_N || $('fDate').value !== today()) return;
     await loadTrips(); if (!Object.keys(TRIP_END).length) return;
     const ch = D.filter(r => r[C.ST] === 'operation' && offLoc(r)).map(r => { const l = lastTrip(r), d = l && endDepot(tripEnd(l.code)); return d && d !== dep(r) ? [r[C.IQ], d, l.code + ' (' + l.date + ')'] : null; }).filter(Boolean);
+    // يشتغل اليوم وبكرة راحة (روستر بكرة مرفوع وما له فيه رحلة) → كراجه = نهاية رحلة اليوم، من الحين
+    const tm = addD(today(), 1), ST = SETS0[tm];
+    if (ST && Object.keys(ST).length) D.forEach(r => { const iq = r[C.IQ];
+      if (r[C.ST] !== 'operation' || isOut(r) || ST[iq] || ch.some(x => x[0] === iq)) return;
+      const code = SWIN[iq] ? SWIN[iq].trip : SWOUT[iq] ? '' : ROSTER[iq]; if (!code) return;
+      const d = endDepot(tripEnd(code)); if (d && d !== dep(r)) ch.push([iq, d, code + ' (' + today() + ') — ' + L2('بكرة راحة', 'rest tomorrow')]); });
     if (!ch.length) return;
     const key = today() + '|' + ch.map(x => x[0] + x[1]).join(',');
     if (DEPSYNC === key) return; DEPSYNC = key;
